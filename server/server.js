@@ -1,8 +1,9 @@
 import { WebSocketServer } from "ws";
-import { mintToken, getWallet } from "./tokens.js";
+import { mintToken, getWallet, pruneWallet } from "./tokens.js";
 import { getEntities } from "./entities.js";
 import { computeAttentionMatrix } from "./attention.js";
 import { applyDriver, listDrivers, getDriver } from "./drivers.js";
+import { pruneTokens, AttentionMemory, calculateEntropy } from "./decay.js";
 
 const PORT = 3000;
 const TICK_MS = 100;
@@ -21,6 +22,7 @@ let cars = {
 };
 
 const playerByWS = new Map();
+const attentionMemory = new AttentionMemory(100);
 let attentionHistory = [];
 let lastMintAt = 0;
 const MINT_COOLDOWN_MS = 500;
@@ -37,9 +39,15 @@ function simulateCars() {
   if (cars.carB.x === MIN_X || cars.carB.x === MAX_X) cars.carB.v *= -1;
 }
 
-function updateAttentionAndMaybeMint(globalAttention) {
+function updateAttentionAndMaybeMint(globalAttention, currentTick) {
   const top1 = globalAttention?.[0]?.target ?? null;
   if (!top1) return;
+
+  // Track in memory
+  attentionMemory.push({
+    tick: currentTick,
+    top: top1
+  });
 
   attentionHistory.push(top1);
   if (attentionHistory.length > WINDOW) attentionHistory.shift();
@@ -53,7 +61,7 @@ function updateAttentionAndMaybeMint(globalAttention) {
         target: attentionHistory[0],
         duration_ticks: WINDOW,
         window_ms: WINDOW * TICK_MS
-      });
+      }, currentTick);
       lastMintAt = now;
     }
     attentionHistory = [];
@@ -71,7 +79,7 @@ wss.on("connection", (ws) => {
   playerByWS.set(ws, { 
     playerId: null, 
     heads: defaultHeads(),
-    driver: "engineer" // default driver
+    driver: "engineer"
   });
   console.log("🔌 Client connected");
 
@@ -90,7 +98,7 @@ wss.on("connection", (ws) => {
         ws.send(JSON.stringify({ 
           type: "JOINED", 
           playerId: st.playerId,
-          drivers: listDrivers() // Send available drivers
+          drivers: listDrivers()
         }));
       }
 
@@ -129,7 +137,6 @@ setInterval(() => {
     driver: "engineer" 
   };
 
-  // Apply driver bias to heads
   const rawHeads = playerState.heads;
   const driver = playerState.driver;
   const effectiveHeads = applyDriver(rawHeads, driver);
@@ -138,20 +145,32 @@ setInterval(() => {
   const entities = getEntities(tick, cars);
   const att = computeAttentionMatrix(cars, effectiveHeads, entities);
 
-  // Mint tokens based on effective (biased) attention
-  updateAttentionAndMaybeMint(att.global);
+  // Update attention & mint tokens
+  updateAttentionAndMaybeMint(att.global, tick);
+
+  // DECAY: Prune expired tokens every 100 ticks
+  if (tick % 100 === 0) {
+    const wallet = getWallet();
+    const validTokens = pruneTokens(wallet, tick);
+    pruneWallet(validTokens);
+  }
+
+  // Calculate entropy
+  const entropy = calculateEntropy(att.global);
+
+  // Get memory stats
+  const memoryStats = attentionMemory.getStats();
 
   const snapshot = {
     type: "STATE",
     tick,
     ts: Date.now(),
     cars,
-    rawHeads,           // Player's raw slider values
-    effectiveHeads,     // After driver bias applied
-    driver,             // Current driver ID
-    driverMeta,         // Full driver object (name, description, etc)
+    rawHeads,
+    effectiveHeads,
+    driver,
+    driverMeta,
     drivers: listDrivers(),
-  drivers: listDrivers(),
     entities,
     attentionMatrix: {
       headKeys: att.headKeys,
@@ -159,6 +178,8 @@ setInterval(() => {
       matrix: att.matrix
     },
     attention: att.global,
+    entropy: entropy.toFixed(2),
+    memory: memoryStats,
     wallet: getWallet()
   };
 

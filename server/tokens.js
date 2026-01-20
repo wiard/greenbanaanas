@@ -1,22 +1,11 @@
 import crypto from "crypto";
 
-/**
- * tokens.js — Automotionverse (v0)
- *
- * Tokens ontstaan door "compressie" (server events).
- * Dit is bewust simpel: in-memory wallet + dedupe/cooldowns.
- * Later: persisteren (SQLite), signing, marketplace, export assets.
- */
-
 const wallet = [];
-
-// Dedupe & throttling
-const lastMintByKey = new Map(); // key -> timestamp
-const COOLDOWN_MS = 3000;        // per token-key (type+target) max 1 mint per 3 sec
-const MAX_WALLET = 200;          // voorkom onbeperkte groei tijdens dev
+const lastMintByKey = new Map();
+const COOLDOWN_MS = 3000;
+const MAX_WALLET = 200;
 
 function stableStringify(obj) {
-  // deterministische stringify voor fingerprinting
   return JSON.stringify(obj, Object.keys(obj).sort());
 }
 
@@ -25,46 +14,41 @@ function fingerprint(type, data) {
   return crypto.createHash("sha256").update(payload).digest("hex").slice(0, 16);
 }
 
-function makeToken(type, data) {
+function makeToken(type, data, tick) {
   const fp = fingerprint(type, data);
   return {
     id: `tok_${Date.now()}_${fp}`,
     type,
     data,
     fp,
-    ts: Date.now()
+    ts: Date.now(),
+    tick: tick || 0  // Track which tick it was minted
   };
 }
 
-/**
- * Mint een token als hij niet net gemint is (cooldown) en niet identiek bestaat.
- */
-export function mintToken(type, data) {
+export function mintToken(type, data, tick = 0) {
   if (!type) return;
   if (!data || typeof data !== "object") data = { value: data };
 
   const key = `${type}:${data.target ?? "unknown"}`;
   const now = Date.now();
 
-  // cooldown per key
   const last = lastMintByKey.get(key) ?? 0;
   if (now - last < COOLDOWN_MS) {
-    return; // te snel achter elkaar
+    return;
   }
 
-  const token = makeToken(type, data);
+  const token = makeToken(type, data, tick);
 
-  // hard dedupe op fingerprint
   const exists = wallet.some(t => t.fp === token.fp && t.type === token.type);
   if (exists) {
-    lastMintByKey.set(key, now); // zet toch cooldown om spam te remmen
+    lastMintByKey.set(key, now);
     return;
   }
 
   wallet.push(token);
   lastMintByKey.set(key, now);
 
-  // trim wallet (dev safety)
   if (wallet.length > MAX_WALLET) {
     wallet.splice(0, wallet.length - MAX_WALLET);
   }
@@ -73,23 +57,17 @@ export function mintToken(type, data) {
     id: token.id,
     type: token.type,
     fp: token.fp,
+    tick: token.tick,
     data: token.data
   });
 
   return token;
 }
 
-/**
- * Lees-only wallet snapshot (kopie).
- */
 export function getWallet() {
   return wallet.slice();
 }
 
-/**
- * Burn: verwijder token uit wallet op id.
- * (Later: crafting, merch-exports, escrow)
- */
 export function burnToken(tokenId) {
   const idx = wallet.findIndex(t => t.id === tokenId);
   if (idx === -1) return false;
@@ -98,9 +76,17 @@ export function burnToken(tokenId) {
   return true;
 }
 
-/**
- * Dev helper: reset wallet (handig tijdens testen)
- */
+export function pruneWallet(validTokens) {
+  const before = wallet.length;
+  wallet.length = 0;
+  wallet.push(...validTokens);
+  const removed = before - wallet.length;
+  if (removed > 0) {
+    console.log(`🧹 PRUNED ${removed} expired token(s)`);
+  }
+  return removed;
+}
+
 export function resetWallet() {
   wallet.length = 0;
   lastMintByKey.clear();

@@ -85,14 +85,15 @@ export function initUI() {
 
     ctx.fillStyle = "#111";
     ctx.font = "bold 14px system-ui";
-    ctx.fillText("HEATMAP  (heads × entities)", pad, 18);
+    ctx.fillText(`HEATMAP (top ${entityIds.length})`, pad, 18);
 
-    ctx.font = "12px system-ui";
+    ctx.font = "11px system-ui";
     ctx.fillStyle = "#444";
     entityIds.forEach((eid, j) => {
       const label = entitiesMeta?.find(e => e.id === eid)?.label ?? eid;
-      const x = left + j * cellW + 6;
-      ctx.fillText(label, x, top - 8);
+      const x = left + j * cellW + 4;
+      const shortLabel = label.length > 10 ? label.slice(0, 9) + '…' : label;
+      ctx.fillText(shortLabel, x, top - 8);
     });
 
     headKeys.forEach((hk, i) => {
@@ -108,18 +109,18 @@ export function initUI() {
         const yy = y;
 
         ctx.fillStyle = colorFor(v);
-        drawRoundedRect(ctx, x + 2, yy + 4, cellW - 6, cellH - 8, 10);
+        drawRoundedRect(ctx, x + 2, yy + 4, cellW - 6, cellH - 8, 8);
         ctx.fill();
 
         ctx.fillStyle = v > 0.6 ? "rgba(0,0,0,0.85)" : "rgba(0,0,0,0.65)";
-        ctx.font = "bold 12px system-ui";
-        ctx.fillText(v.toFixed(2), x + 10, yy + 24);
+        ctx.font = "bold 11px system-ui";
+        ctx.fillText(v.toFixed(2), x + 8, yy + 24);
       });
     });
 
     ctx.strokeStyle = "rgba(0,0,0,0.06)";
     ctx.lineWidth = 1;
-    drawRoundedRect(ctx, left - 8, top + 2, (cellW * entityIds.length) + 8, (cellH * headKeys.length) + 2, 14);
+    drawRoundedRect(ctx, left - 8, top + 2, (cellW * entityIds.length) + 8, (cellH * headKeys.length) + 2, 12);
     ctx.stroke();
   }
 
@@ -127,7 +128,7 @@ export function initUI() {
     const s = window.latestState;
 
     if (!s) {
-      ui.innerHTML = `<div><b>Waiting for server…</b><div style="color:#666;font-size:12px;">No STATE received yet.</div></div>`;
+      ui.innerHTML = `<div><b>Waiting for server…</b></div>`;
       return;
     }
 
@@ -146,12 +147,11 @@ export function initUI() {
     }
 
     const wallet = s.wallet || [];
-    const attTop = s.attention?.slice(0, 3) || [];
+    const attTop = s.attention?.slice(0, 8) || [];
     const driverMeta = s.driverMeta || null;
     const rawHeads = s.rawHeads || heads;
     const effectiveHeads = s.effectiveHeads || heads;
 
-    // Build driver buttons
     let driverHTML = '';
     if (availableDrivers.length > 0) {
       driverHTML = `
@@ -236,10 +236,10 @@ export function initUI() {
       <div id="heatmap_mount"></div>
 
       <h3 style="margin:14px 0 8px 0;">TOP ATTENTION (global)</h3>
-      ${attTop.map(a => `
+      ${attTop.map((a, i) => `
         <div style="display:flex; justify-content:space-between; padding:4px 0; border-bottom:1px dashed #eee;">
-          <div>${a.target}</div>
-          <div>${Number(a.weight).toFixed(2)}</div>
+          <div><b>${i+1}.</b> ${a.target}</div>
+          <div>${Number(a.weight).toFixed(3)}</div>
         </div>
       `).join("")}
 
@@ -259,9 +259,23 @@ export function initUI() {
     const canvas = ensureCanvas();
     mount.appendChild(canvas);
 
+    // FILTER: Only show top 8 entities in heatmap
     const hm = s.attentionMatrix;
-    if (hm?.headKeys && hm?.entityIds && hm?.matrix) {
-      drawHeatmap(canvas, hm.headKeys, hm.entityIds, hm.matrix, s.entities);
+    if (hm?.headKeys && hm?.entityIds && hm?.matrix && s.attention) {
+      const topEntityIndices = s.attention
+        .slice(0, 8)
+        .map(a => hm.entityIds.indexOf(a.target))
+        .filter(i => i !== -1);
+      
+      const filteredEntityIds = topEntityIndices.map(i => hm.entityIds[i]);
+      const filteredMatrix = hm.matrix.map(row => 
+        topEntityIndices.map(i => row[i])
+      );
+      const filteredEntities = s.entities?.filter(e => 
+        filteredEntityIds.includes(e.id)
+      ) || [];
+      
+      drawHeatmap(canvas, hm.headKeys, filteredEntityIds, filteredMatrix, filteredEntities);
     }
 
     ["performance","efficiency","innovation","heritage"].forEach((k) => {
@@ -274,7 +288,6 @@ export function initUI() {
       };
     });
 
-    // Bind driver buttons
     document.querySelectorAll('.driver-btn').forEach(btn => {
       btn.onclick = () => {
         const driverId = btn.getAttribute('data-driver');
