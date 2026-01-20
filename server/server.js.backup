@@ -2,6 +2,7 @@ import { WebSocketServer } from "ws";
 import { mintToken, getWallet } from "./tokens.js";
 import { getEntities } from "./entities.js";
 import { computeAttentionMatrix } from "./attention.js";
+import { applyDriver, listDrivers } from "./drivers.js";
 
 const PORT = 3000;
 const TICK_MS = 100;
@@ -10,7 +11,7 @@ const MIN_X = 60;
 const MAX_X = 740;
 
 const wss = new WebSocketServer({ port: PORT });
-console.log(`✅ Automotionverse server listening on ws://localhost:${PORT}`);
+console.log(`✅ Greenbanaanas server listening on ws://localhost:${PORT}`);
 
 let tick = 0;
 
@@ -67,18 +68,30 @@ function broadcast(obj) {
 }
 
 wss.on("connection", (ws) => {
-  playerByWS.set(ws, { playerId: null, heads: defaultHeads() });
+  playerByWS.set(ws, { 
+    playerId: null, 
+    heads: defaultHeads(),
+    driver: "engineer" // default driver
+  });
   console.log("🔌 Client connected");
 
   ws.on("message", (raw) => {
     try {
       const msg = JSON.parse(raw.toString());
-      const st = playerByWS.get(ws) || { playerId: null, heads: defaultHeads() };
+      const st = playerByWS.get(ws) || { 
+        playerId: null, 
+        heads: defaultHeads(),
+        driver: "engineer"
+      };
 
       if (msg.type === "JOIN") {
         st.playerId = msg.playerId || ("player_" + Math.floor(Math.random() * 10000));
         playerByWS.set(ws, st);
-        ws.send(JSON.stringify({ type: "JOINED", playerId: st.playerId }));
+        ws.send(JSON.stringify({ 
+          type: "JOINED", 
+          playerId: st.playerId,
+          drivers: listDrivers() // Send available drivers
+        }));
       }
 
       if (msg.type === "SET_HEADS" && msg.heads) {
@@ -90,6 +103,12 @@ wss.on("connection", (ws) => {
           heritage:    clamp(Number(h.heritage    ?? st.heads.heritage), 0, 1)
         };
         playerByWS.set(ws, st);
+      }
+
+      if (msg.type === "SET_DRIVER" && msg.driver) {
+        st.driver = msg.driver;
+        playerByWS.set(ws, st);
+        console.log(`🎭 Player ${st.playerId} switched to driver: ${msg.driver}`);
       }
     } catch {}
   });
@@ -105,12 +124,19 @@ setInterval(() => {
   simulateCars();
 
   const firstClient = [...wss.clients][0];
-  const heads = firstClient ? (playerByWS.get(firstClient)?.heads ?? defaultHeads()) : defaultHeads();
+  const playerState = playerByWS.get(firstClient) || { 
+    heads: defaultHeads(), 
+    driver: "engineer" 
+  };
+
+  // Apply driver bias to heads
+  const rawHeads = playerState.heads;
+  const driver = playerState.driver;
+  const effectiveHeads = applyDriver(rawHeads, driver);
 
   const entities = getEntities(tick, cars);
-  const att = computeAttentionMatrix(cars, heads, entities);
+  const att = computeAttentionMatrix(cars, effectiveHeads, entities);
 
-  // mint op basis van GLOBAL attention (mix van heads)
   updateAttentionAndMaybeMint(att.global);
 
   const snapshot = {
@@ -118,14 +144,16 @@ setInterval(() => {
     tick,
     ts: Date.now(),
     cars,
-    heads,
-    entities,          // labels + tags
+    rawHeads,           // Player's raw input
+    effectiveHeads,     // After driver bias
+    driver,             // Current driver
+    entities,
     attentionMatrix: {
       headKeys: att.headKeys,
       entityIds: att.entityIds,
       matrix: att.matrix
     },
-    attention: att.global, // global top list (handig)
+    attention: att.global,
     wallet: getWallet()
   };
 

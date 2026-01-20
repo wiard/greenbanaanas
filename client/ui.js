@@ -8,11 +8,21 @@ export function initUI() {
   const ui = document.getElementById("ui");
 
   const heads = { performance: 0.25, efficiency: 0.25, innovation: 0.25, heritage: 0.25 };
+  let currentDriver = "engineer";
+  let availableDrivers = [];
   let initializedFromServer = false;
 
   function sendHeads() {
     if (window.socket && window.socket.readyState === 1) {
       window.socket.send(JSON.stringify({ type: "SET_HEADS", heads }));
+    }
+  }
+
+  function sendDriver(driverId) {
+    if (window.socket && window.socket.readyState === 1) {
+      window.socket.send(JSON.stringify({ type: "SET_DRIVER", driver: driverId }));
+      currentDriver = driverId;
+      render();
     }
   }
 
@@ -54,8 +64,6 @@ export function initUI() {
   }
 
   function colorFor(v) {
-    // v 0..1 -> mooie gradient (cool->warm)
-    // hue 210 (blue) -> 20 (orange)
     const hue = 210 - (190 * v);
     const sat = 85;
     const light = 92 - (45 * v);
@@ -69,19 +77,16 @@ export function initUI() {
 
     ctx.clearRect(0, 0, W, H);
 
-    // layout
     const pad = 12;
     const top = 30;
     const left = 120;
     const cellW = Math.floor((W - left - pad) / entityIds.length);
     const cellH = 34;
 
-    // title
     ctx.fillStyle = "#111";
     ctx.font = "bold 14px system-ui";
     ctx.fillText("HEATMAP  (heads × entities)", pad, 18);
 
-    // column labels
     ctx.font = "12px system-ui";
     ctx.fillStyle = "#444";
     entityIds.forEach((eid, j) => {
@@ -90,34 +95,28 @@ export function initUI() {
       ctx.fillText(label, x, top - 8);
     });
 
-    // rows
     headKeys.forEach((hk, i) => {
       const y = top + i * cellH;
 
-      // row label
       ctx.font = "12px system-ui";
       ctx.fillStyle = "#222";
       ctx.fillText(hk, pad, y + 22);
 
-      // cells
       entityIds.forEach((eid, j) => {
-        const v = matrix[i][j]; // 0..1
+        const v = matrix[i][j];
         const x = left + j * cellW;
         const yy = y;
 
-        // background cell
         ctx.fillStyle = colorFor(v);
         drawRoundedRect(ctx, x + 2, yy + 4, cellW - 6, cellH - 8, 10);
         ctx.fill();
 
-        // value
         ctx.fillStyle = v > 0.6 ? "rgba(0,0,0,0.85)" : "rgba(0,0,0,0.65)";
         ctx.font = "bold 12px system-ui";
         ctx.fillText(v.toFixed(2), x + 10, yy + 24);
       });
     });
 
-    // subtle grid border
     ctx.strokeStyle = "rgba(0,0,0,0.06)";
     ctx.lineWidth = 1;
     drawRoundedRect(ctx, left - 8, top + 2, (cellW * entityIds.length) + 8, (cellH * headKeys.length) + 2, 14);
@@ -132,27 +131,106 @@ export function initUI() {
       return;
     }
 
-    if (!initializedFromServer && s.heads) {
-      heads.performance = clamp01(s.heads.performance ?? heads.performance);
-      heads.efficiency  = clamp01(s.heads.efficiency  ?? heads.efficiency);
-      heads.innovation  = clamp01(s.heads.innovation  ?? heads.innovation);
-      heads.heritage    = clamp01(s.heads.heritage    ?? heads.heritage);
+    if (!initializedFromServer) {
+      if (s.rawHeads) {
+        heads.performance = clamp01(s.rawHeads.performance ?? heads.performance);
+        heads.efficiency  = clamp01(s.rawHeads.efficiency  ?? heads.efficiency);
+        heads.innovation  = clamp01(s.rawHeads.innovation  ?? heads.innovation);
+        heads.heritage    = clamp01(s.rawHeads.heritage    ?? heads.heritage);
+      }
       initializedFromServer = true;
+    }
+
+    if (s.drivers && s.drivers.length > 0) {
+      availableDrivers = s.drivers;
     }
 
     const wallet = s.wallet || [];
     const attTop = s.attention?.slice(0, 3) || [];
+    const driverMeta = s.driverMeta || null;
+    const rawHeads = s.rawHeads || heads;
+    const effectiveHeads = s.effectiveHeads || heads;
+
+    // Build driver buttons
+    let driverHTML = '';
+    if (availableDrivers.length > 0) {
+      driverHTML = `
+        <h3 style="margin:14px 0 8px 0;">🎭 DRIVER (persona)</h3>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:10px;">
+          ${availableDrivers.map(d => `
+            <button 
+              class="driver-btn" 
+              data-driver="${d.id}"
+              style="
+                padding:10px 12px;
+                border-radius:8px;
+                border:2px solid ${d.id === currentDriver ? d.color : '#ddd'};
+                background:${d.id === currentDriver ? d.color + '22' : '#fff'};
+                cursor:pointer;
+                font-size:13px;
+                font-weight:${d.id === currentDriver ? 'bold' : 'normal'};
+                transition: all 0.2s;
+              "
+            >
+              ${d.name}
+            </button>
+          `).join('')}
+        </div>
+      `;
+      
+      if (driverMeta) {
+        driverHTML += `
+          <div style="margin:8px 0; padding:8px; background:#f9fafb; border-radius:8px; font-size:12px;">
+            <div style="color:#666;">${driverMeta.description}</div>
+            <div style="margin-top:6px; color:#888; font-size:11px;">
+              Bias: 
+              ${Object.entries(driverMeta.bias).map(([k, v]) => {
+                const sign = v > 0 ? '+' : '';
+                const color = v > 0 ? '#059669' : v < 0 ? '#dc2626' : '#666';
+                return `<span style="color:${color};">${k} ${sign}${v.toFixed(2)}</span>`;
+              }).join(' • ')}
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    let headsComparisonHTML = '';
+    if (s.rawHeads && s.effectiveHeads) {
+      const hasBias = JSON.stringify(rawHeads) !== JSON.stringify(effectiveHeads);
+      if (hasBias) {
+        headsComparisonHTML = `
+          <div style="margin:8px 0; padding:6px; background:#fef3c7; border-left:3px solid #f59e0b; border-radius:4px; font-size:11px;">
+            <b>Driver effect:</b> Your heads are biased by ${driverMeta?.name || currentDriver}
+            <div style="margin-top:4px; display:grid; grid-template-columns:repeat(4, 1fr); gap:4px;">
+              ${Object.keys(rawHeads).map(k => {
+                const raw = rawHeads[k].toFixed(2);
+                const eff = effectiveHeads[k].toFixed(2);
+                const diff = (effectiveHeads[k] - rawHeads[k]).toFixed(2);
+                const color = diff > 0 ? '#059669' : diff < 0 ? '#dc2626' : '#666';
+                return `<div>${k}: ${raw} → <span style="color:${color};">${eff}</span></div>`;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      }
+    }
 
     ui.innerHTML = `
       <div style="color:#666;font-size:12px;">last tick: <b>${s.tick ?? "-"}</b></div>
 
-      <h3 style="margin:10px 0 10px 0;">HEADS (stuur attention)</h3>
+      ${driverHTML}
+
+      <h3 style="margin:14px 0 8px 0;">HEADS (stuur attention)</h3>
       ${sliderRow("Performance", "performance", heads.performance)}
       ${sliderRow("Efficiency",  "efficiency",  heads.efficiency)}
       ${sliderRow("Innovation",  "innovation",  heads.innovation)}
       ${sliderRow("Heritage",    "heritage",    heads.heritage)}
+      
+      ${headsComparisonHTML}
+      
       <div style="margin:8px 0 0 0; color:#666; font-size:12px;">
-        Pro tip: schuif één head naar 1.00 en kijk hoe de heatmap “kantelt”.
+        Pro tip: schuif één head naar 1.00 en kijk hoe de heatmap "kantelt".
       </div>
 
       <div id="heatmap_mount"></div>
@@ -177,7 +255,6 @@ export function initUI() {
       `).join("")}
     `;
 
-    // mount + draw heatmap
     const mount = document.getElementById("heatmap_mount");
     const canvas = ensureCanvas();
     mount.appendChild(canvas);
@@ -187,7 +264,6 @@ export function initUI() {
       drawHeatmap(canvas, hm.headKeys, hm.entityIds, hm.matrix, s.entities);
     }
 
-    // bind sliders
     ["performance","efficiency","innovation","heritage"].forEach((k) => {
       const el = document.getElementById(`head_${k}`);
       if (!el) return;
@@ -195,6 +271,14 @@ export function initUI() {
         heads[k] = clamp01(el.value);
         sendHeads();
         render();
+      };
+    });
+
+    // Bind driver buttons
+    document.querySelectorAll('.driver-btn').forEach(btn => {
+      btn.onclick = () => {
+        const driverId = btn.getAttribute('data-driver');
+        sendDriver(driverId);
       };
     });
   }

@@ -2,7 +2,7 @@ import { WebSocketServer } from "ws";
 import { mintToken, getWallet } from "./tokens.js";
 import { getEntities } from "./entities.js";
 import { computeAttentionMatrix } from "./attention.js";
-import { applyDriver, listDrivers } from "./drivers.js";
+import { applyDriver, listDrivers, getDriver } from "./drivers.js";
 
 const PORT = 3000;
 const TICK_MS = 100;
@@ -133,10 +133,12 @@ setInterval(() => {
   const rawHeads = playerState.heads;
   const driver = playerState.driver;
   const effectiveHeads = applyDriver(rawHeads, driver);
+  const driverMeta = getDriver(driver);
 
   const entities = getEntities(tick, cars);
   const att = computeAttentionMatrix(cars, effectiveHeads, entities);
 
+  // Mint tokens based on effective (biased) attention
   updateAttentionAndMaybeMint(att.global);
 
   const snapshot = {
@@ -144,9 +146,12 @@ setInterval(() => {
     tick,
     ts: Date.now(),
     cars,
-    rawHeads,           // Player's raw input
-    effectiveHeads,     // After driver bias
-    driver,             // Current driver
+    rawHeads,           // Player's raw slider values
+    effectiveHeads,     // After driver bias applied
+    driver,             // Current driver ID
+    driverMeta,         // Full driver object (name, description, etc)
+    drivers: listDrivers(),
+  drivers: listDrivers(),
     entities,
     attentionMatrix: {
       headKeys: att.headKeys,
