@@ -98,3 +98,12 @@ For more information about the Greenbanaanas initiative, visit our platforms or 
 ---
 
 *Built with 🍌 by the Greenbanaanas team*
+
+## 🌟 Vision & Roadmap
+
+Want to dive deeper into our vision of LLM-powered NFTs and the future of blockchain gaming?
+
+👉 **[Read our full VISION document](VISION.md)**
+
+Discover how autonomous agents, cross-chain travel, and intelligent gameplay come together to create truly living digital assets.
+
