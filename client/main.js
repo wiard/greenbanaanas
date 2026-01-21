@@ -6,20 +6,24 @@ let started = false;
 function connect() {
   // Detecteer development vs production
   let wsUrl;
-  if (location.port === '8081') {
-    // Development: HTTP server op 8081, WebSocket op 3000
+  
+  // Als localhost of 127.0.0.1, gebruik altijd port 3000 voor WebSocket
+  if (location.hostname === 'localhost' || location.hostname === '127.0.0.1') {
+    // Development: WebSocket op localhost:3000
     wsUrl = "ws://localhost:3000";
+    console.log("[ws] Development mode - connecting to ws://localhost:3000");
   } else {
     // Production: gebruik location.host met /ws path
     const proto = location.protocol === "https:" ? "wss" : "ws";
     wsUrl = `${proto}://${location.host}/ws`;
+    console.log("[ws] Production mode - connecting to", wsUrl);
   }
   
   const socket = new WebSocket(wsUrl);
   window.socket = socket;
 
   socket.onopen = () => {
-    console.log("[ws] open");
+    console.log("[ws] ✅ Connected!");
     socket.send(JSON.stringify({
       type: "JOIN",
       playerId: "player_" + Math.floor(Math.random() * 10000)
@@ -34,7 +38,7 @@ function connect() {
       started = true;
       startGame();
       initUI();
-      console.log("[app] started");
+      console.log("[app] 🎮 Game started!");
     }
 
     if (data?.type === "STATE" && (data.tick % 20 === 0)) {
@@ -42,9 +46,12 @@ function connect() {
     }
   };
 
-  socket.onerror = (e) => console.log("[ws] error", e);
+  socket.onerror = (e) => {
+    console.error("[ws] ❌ Error:", e);
+  };
+  
   socket.onclose = () => {
-    console.log("[ws] close -> reconnect in 1s");
+    console.log("[ws] 🔌 Disconnected - reconnecting in 1s...");
     setTimeout(connect, 1000);
   };
 }

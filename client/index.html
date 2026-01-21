@@ -4,27 +4,72 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <title>Automotionverse</title>
+  <title>Automotoverse</title>
+  
+  <!-- Phaser -->
   <script src="https://cdn.jsdelivr.net/npm/phaser@3/dist/phaser.js"></script>
+  
+  <!-- Google Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  
   <style>
-	* {
+/* ========================================
+   VOID THEME - INLINE VERSION
+   ======================================== */
+:root {
+  --void-black: #0a0a0f;
+  --void-dark: #12121a;
+  --neon-green: #00ff9f;
+  --neon-pink: #ff6b9d;
+  --neon-blue: #4d9fff;
+  --warning-red: #ff4d4d;
+  --signal-grey: #404047;
+  --font-mono: 'JetBrains Mono', 'Courier New', monospace;
+}
+
+* {
   box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
 }
 
 body { 
-  font-family: system-ui, -apple-system, sans-serif; 
-  margin: 0; 
-  padding: 0; 
+  font-family: var(--font-mono);
+  background: var(--void-black);
+  color: var(--neon-green);
   overflow-x: hidden;
-  background: #f5f5f5;
+  min-height: 100vh;
 }
 
+/* Scanlines overlay */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 9999;
+  background: repeating-linear-gradient(
+    0deg,
+    rgba(0, 0, 0, 0.15),
+    rgba(0, 0, 0, 0.15) 1px,
+    transparent 1px,
+    transparent 2px
+  );
+  opacity: 0.3;
+}
+
+/* Main wrapper */
 #wrap { 
   display: flex;
   flex-direction: column;
-  gap: 12px; 
-  padding: 8px;
+  gap: 16px; 
+  padding: 12px;
   max-width: 100vw;
+  position: relative;
+  z-index: 1;
 }
 
 /* Desktop layout */
@@ -32,84 +77,339 @@ body {
   #wrap {
     display: grid;
     grid-template-columns: 820px 1fr;
-    padding: 12px;
+    padding: 16px;
+    gap: 20px;
   }
 }
 
-#game { 
-  border: 1px solid #ddd; 
-  border-radius: 10px; 
+/* Header text */
+.small { 
+  color: var(--signal-grey);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: 8px;
+  text-shadow: 0 0 10px currentColor;
+}
+
+/* CRT Screen wrapper */
+.crt-screen {
+  background: var(--void-dark);
+  border: 2px solid var(--signal-grey);
+  border-radius: 12px;
+  position: relative;
+  box-shadow: 
+    inset 0 0 100px rgba(0, 255, 159, 0.05),
+    0 0 40px rgba(0, 255, 159, 0.1);
   overflow: hidden;
-  width: 100%;
-  max-width: 100%;
-  background: white;
+}
+
+.crt-screen::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    transparent 0%,
+    rgba(0, 255, 159, 0.1) 50%,
+    transparent 100%
+  );
+  animation: scan 8s linear infinite;
+  pointer-events: none;
+  opacity: 0.05;
+  z-index: 1;
+}
+
+@keyframes scan {
+  0% { transform: translateY(-100%); }
+  100% { transform: translateY(100%); }
+}
+
+/* Game container */
+#game { 
+  position: relative;
+  z-index: 2;
 }
 
 #game canvas {
   width: 100% !important;
   height: auto !important;
   display: block;
+  border-radius: 10px;
 }
 
+/* UI Panel */
 #ui { 
-  border: 1px solid #ddd; 
-  border-radius: 10px; 
-  padding: 12px; 
-  background: white;
-  width: 100%;
+  background: var(--void-dark);
+  border: 2px solid var(--signal-grey);
+  border-radius: 12px;
+  padding: 16px;
+  position: relative;
+  box-shadow: 
+    inset 0 0 100px rgba(0, 255, 159, 0.05),
+    0 0 40px rgba(0, 255, 159, 0.1);
   overflow-x: hidden;
 }
 
-/* Responsive sliders */
-input[type="range"] {
-  width: 100%;
-  max-width: 100%;
-}
-
-/* Responsive buttons */
-button, .driver-btn {
-  min-height: 44px;
-  font-size: 14px !important;
-  touch-action: manipulation;
-}
-
+/* Rows */
 .row { 
   display: flex; 
   justify-content: space-between; 
-  padding: 4px 0; 
-  border-bottom: 1px dashed #eee;
+  padding: 8px 0; 
+  border-bottom: 1px dashed var(--signal-grey);
   flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
 }
 
-.small { 
-  color: #666; 
-  font-size: 11px; 
+.row:last-child {
+  border-bottom: none;
 }
 
+/* Labels and text */
+label {
+  color: var(--signal-grey);
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  display: block;
+  margin-bottom: 4px;
+}
+
+/* Sliders */
+input[type="range"] {
+  width: 100%;
+  max-width: 100%;
+  height: 6px;
+  background: var(--void-black);
+  border-radius: 3px;
+  outline: none;
+  border: 1px solid var(--signal-grey);
+  -webkit-appearance: none;
+}
+
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  background: var(--neon-green);
+  cursor: pointer;
+  border-radius: 50%;
+  box-shadow: 0 0 10px var(--neon-green);
+}
+
+input[type="range"]::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  background: var(--neon-green);
+  cursor: pointer;
+  border-radius: 50%;
+  border: none;
+  box-shadow: 0 0 10px var(--neon-green);
+}
+
+input[type="range"]::-webkit-slider-runnable-track {
+  background: linear-gradient(
+    to right, 
+    var(--neon-green) 0%, 
+    var(--neon-green) var(--value, 50%), 
+    var(--void-black) var(--value, 50%)
+  );
+  height: 6px;
+  border-radius: 3px;
+}
+
+/* Buttons */
+button, .driver-btn {
+  background: transparent;
+  border: 2px solid var(--neon-green);
+  color: var(--neon-green);
+  padding: 10px 20px;
+  font-family: var(--font-mono);
+  font-weight: 600;
+  font-size: 14px !important;
+  cursor: pointer;
+  border-radius: 4px;
+  transition: all 0.3s ease;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  min-height: 44px;
+  touch-action: manipulation;
+}
+
+button:hover, .driver-btn:hover {
+  background: var(--neon-green);
+  color: var(--void-black);
+  box-shadow: 0 0 20px var(--neon-green), 0 0 40px var(--neon-green);
+  transform: scale(1.02);
+}
+
+button:active, .driver-btn:active {
+  transform: scale(0.98);
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none !important;
+}
+
+/* Tokens */
 .token { 
-  padding: 6px 8px; 
-  margin: 6px 0; 
-  border: 1px solid #eee; 
+  padding: 8px 12px; 
+  margin: 8px 0; 
+  border: 1px solid var(--neon-green);
   border-radius: 8px;
   word-break: break-word;
+  background: rgba(0, 255, 159, 0.05);
+  font-size: 12px;
+  color: var(--neon-green);
 }
 
-/* Heatmap responsive */
+.token:hover {
+  background: rgba(0, 255, 159, 0.1);
+  box-shadow: 0 0 15px rgba(0, 255, 159, 0.2);
+}
+
+/* Heatmap */
 canvas#heatmap {
   max-width: 100% !important;
   height: auto !important;
+  border: 1px solid var(--signal-grey);
+  border-radius: 8px;
+  background: var(--void-black);
+}
+
+/* Value displays */
+.value-display {
+  color: var(--neon-green);
+  font-weight: 700;
+  font-size: 14px;
+  text-shadow: 0 0 10px var(--neon-green);
+}
+
+/* Stats */
+.stat {
+  color: var(--neon-blue);
+  font-weight: 600;
+}
+
+/* Highlights */
+.highlight {
+  color: var(--neon-pink);
+  text-shadow: 0 0 10px var(--neon-pink);
+}
+
+/* Glitch effect for title */
+@keyframes glitch {
+  0%, 90%, 100% { transform: translate(0); }
+  92% { transform: translate(-2px, 2px); }
+  94% { transform: translate(2px, -2px); }
+  96% { transform: translate(-2px, -2px); }
+  98% { transform: translate(2px, 2px); }
+}
+
+.glitch {
+  animation: glitch 3s infinite;
+}
+
+/* Header title */
+h1, h2, h3 {
+  color: var(--neon-green);
+  text-shadow: 0 0 20px var(--neon-green);
+  margin-bottom: 12px;
+  letter-spacing: 0.05em;
+}
+
+/* Links */
+a {
+  color: var(--neon-green);
+  text-decoration: none;
+  transition: color 0.3s ease;
+}
+
+a:hover {
+  color: var(--neon-pink);
+  text-shadow: 0 0 15px var(--neon-pink);
+}
+
+/* Scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--void-black);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--signal-grey);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--neon-green);
+}
+
+/* Selection */
+::selection {
+  background: var(--neon-green);
+  color: var(--void-black);
+}
+
+/* Loading state */
+.loading::after {
+  content: '.';
+  animation: loading-dots 1.5s infinite;
+}
+
+@keyframes loading-dots {
+  0%, 100% { content: '.'; }
+  33% { content: '..'; }
+  66% { content: '...'; }
+}
+
+/* Mobile optimizations */
+@media (max-width: 768px) {
+  body {
+    font-size: 14px;
+  }
+  
+  #wrap {
+    padding: 8px;
+    gap: 12px;
+  }
+  
+  #ui {
+    padding: 12px;
+  }
+  
+  h1 {
+    font-size: 1.5rem;
+  }
+  
+  button, .driver-btn {
+    font-size: 12px !important;
+  }
+}
+
+/* Print styles */
+@media print {
+  body::before { display: none; }
+  .crt-screen { border: 1px solid #000; }
 }
   </style>
 </head>
 <body>
   <div id="wrap">
     <div>
-      <div class="small">Game (Phaser) — cars are rectangles for now (no images needed yet)</div>
-      <div id="game"></div>
+      <div class="small">🏎️ Automotoverse — Attention Engine Game</div>
+      <div class="crt-screen" id="game"></div>
     </div>
     <div>
-      <div class="small">Attention + Wallet</div>
-      <div id="ui">Waiting for server…</div>
+      <div class="small">⚙️ Attention Controls + Memory Wallet</div>
+      <div id="ui" class="loading">Initializing system</div>
     </div>
   </div>
 
