@@ -125,3 +125,8 @@ Want to understand the deeper vision behind Greenbanaanas?
 
 Discover our philosophy on NFTs as living entities with consciousness, blockchain as rails through the digital void, and the Ready Player One vision for Web3.
 
+## 📱 Anonymous Entry
+How do you enter a transparent blockchain world while staying anonymous?
+👉 **[Read our BURNER_PHONES document](BURNER_PHONES.md)**
+Discover how burner phones become your gateway to the void - temporary identities, mysterious scenarios, and true privacy on transparent rails. 555-VOID-#### is calling.
+
