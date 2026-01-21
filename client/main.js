@@ -1,8 +1,11 @@
 import { startGame } from "./game.js";
 import { initUI } from "./ui.js";
 
+let started = false;
+
 function connect() {
-  const socket = new WebSocket("ws://localhost:3000");
+  const proto = location.protocol === "https:" ? "wss" : "ws";
+  const socket = new WebSocket(`${proto}://${location.host}/ws`);
   window.socket = socket;
 
   socket.onopen = () => {
@@ -17,7 +20,13 @@ function connect() {
     const data = JSON.parse(msg.data);
     window.latestState = data;
 
-    // ultra duidelijke debug: elke 20 ticks
+    if (!started && data?.type === "STATE") {
+      started = true;
+      startGame();
+      initUI();
+      console.log("[app] started");
+    }
+
     if (data?.type === "STATE" && (data.tick % 20 === 0)) {
       console.log("[STATE]", data.tick, "carA.x", data.cars?.carA?.x);
     }
@@ -31,5 +40,3 @@ function connect() {
 }
 
 connect();
-startGame();
-initUI();
