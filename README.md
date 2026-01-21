@@ -107,3 +107,12 @@ Want to dive deeper into our vision of LLM-powered NFTs and the future of blockc
 
 Discover how autonomous agents, cross-chain travel, and intelligent gameplay come together to create truly living digital assets.
 
+
+## 🎯 Strategic Positioning
+
+Understanding why most "AI NFT" projects fail and how we're building infrastructure that actually works:
+
+👉 **[Read our STRATEGY document](STRATEGY.md)**
+
+Learn how we apply lessons from Palantir, build verifiable AI, and create the infrastructure layer for intelligent blockchain gaming.
+
