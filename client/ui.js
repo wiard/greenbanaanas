@@ -1,3 +1,7 @@
+import { drawOntologyGraph, getConceptCount } from './ontology-viz.js';
+import { renderInferenceChain } from './inference-display.js';
+import { renderConceptActivity } from './concept-meter.js';
+
 function clamp01(x) {
   x = Number(x);
   if (Number.isNaN(x)) return 0;
@@ -11,6 +15,7 @@ export function initUI() {
   let currentDriver = "engineer";
   let availableDrivers = [];
   let initializedFromServer = false;
+  let showOntology = false; // Toggle for ontology panel
 
   function sendHeads() {
     if (window.socket && window.socket.readyState === 1) {
@@ -233,6 +238,95 @@ export function initUI() {
         Pro tip: schuif één head naar 1.00 en kijk hoe de heatmap "kantelt".
       </div>
 
+      <!-- ONTOLOGY TOGGLE BUTTON -->
+      <button 
+        id="toggle-ontology"
+        style="
+          margin: 16px 0;
+          padding: 12px;
+          width: 100%;
+          background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+          color: white;
+          border: none;
+          border-radius: 10px;
+          cursor: pointer;
+          font-weight: bold;
+          font-size: 13px;
+          box-shadow: 0 4px 12px rgba(102,126,234,0.3);
+          transition: all 0.3s;
+        "
+        onmouseover="this.style.transform='translateY(-2px)'; this.style.boxShadow='0 6px 16px rgba(102,126,234,0.4)'"
+        onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 4px 12px rgba(102,126,234,0.3)'"
+      >
+        ${showOntology ? '🧠 Hide Ontological Reasoning' : '🧠 Show Ontological Reasoning'}
+      </button>
+
+      <!-- ONTOLOGY PANEL (conditional) -->
+      ${showOntology ? `
+        <div style="
+          margin: 12px 0;
+          padding: 20px;
+          background: linear-gradient(135deg, rgba(102,126,234,0.08) 0%, rgba(118,75,162,0.08) 100%);
+          border: 2px solid #667eea;
+          border-radius: 16px;
+          box-shadow: 0 8px 24px rgba(102,126,234,0.15);
+        ">
+          <h2 style="
+            margin: 0 0 16px 0;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+          ">
+            🧠 Ontological Reasoning Engine
+          </h2>
+          
+          <!-- Knowledge Base Stats -->
+          <div style="
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 12px;
+            margin-bottom: 20px;
+          ">
+            <div style="padding: 12px; background: white; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.05);">
+              <div style="font-size: 11px; color: #999; text-transform: uppercase;">Concepts</div>
+              <div style="font-size: 24px; font-weight: bold; color: #667eea;">${getConceptCount()}</div>
+            </div>
+            <div style="padding: 12px; background: white; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.05);">
+              <div style="font-size: 11px; color: #999; text-transform: uppercase;">Inferences</div>
+              <div style="font-size: 24px; font-weight: bold; color: #764ba2;">${s.tick || 0}</div>
+            </div>
+            <div style="padding: 12px; background: white; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.05);">
+              <div style="font-size: 11px; color: #999; text-transform: uppercase;">Patterns</div>
+              <div style="font-size: 24px; font-weight: bold; color: #4CAF50;">${wallet.length}</div>
+            </div>
+          </div>
+          
+          <!-- Concept Network Graph -->
+          <div style="background: white; border-radius: 12px; padding: 16px; margin-bottom: 20px; box-shadow: 0 4px 12px rgba(0,0,0,0.08);">
+            <h4 style="margin: 0 0 12px 0; color: #333;">
+              🕸️ Concept Network
+            </h4>
+            <canvas 
+              id="ontology-graph" 
+              width="400" 
+              height="300" 
+              style="display: block; width: 100%; height: auto;"
+            ></canvas>
+          </div>
+          
+          <!-- Inference Chain -->
+          <div style="background: white; border-radius: 12px; padding: 16px; margin-bottom: 20px; box-shadow: 0 4px 12px rgba(0,0,0,0.08);">
+            ${renderInferenceChain(s)}
+          </div>
+          
+          <!-- Concept Activity -->
+          <div style="background: white; border-radius: 12px; padding: 16px; box-shadow: 0 4px 12px rgba(0,0,0,0.08);">
+            ${renderConceptActivity(s)}
+          </div>
+        </div>
+      ` : ''}
+
       <div id="heatmap_mount"></div>
 
       <h3 style="margin:14px 0 8px 0;">TOP ATTENTION (global)</h3>
@@ -278,6 +372,7 @@ export function initUI() {
       drawHeatmap(canvas, hm.headKeys, filteredEntityIds, filteredMatrix, filteredEntities);
     }
 
+    // Slider event listeners
     ["performance","efficiency","innovation","heritage"].forEach((k) => {
       const el = document.getElementById(`head_${k}`);
       if (!el) return;
@@ -288,12 +383,32 @@ export function initUI() {
       };
     });
 
+    // Driver button event listeners
     document.querySelectorAll('.driver-btn').forEach(btn => {
       btn.onclick = () => {
         const driverId = btn.getAttribute('data-driver');
         sendDriver(driverId);
       };
     });
+
+    // Ontology toggle event listener
+    const toggleBtn = document.getElementById('toggle-ontology');
+    if (toggleBtn) {
+      toggleBtn.onclick = () => {
+        showOntology = !showOntology;
+        render();
+      };
+    }
+
+    // Draw ontology graph if visible
+    if (showOntology) {
+      setTimeout(() => {
+        const ontologyCanvas = document.getElementById('ontology-graph');
+        if (ontologyCanvas) {
+          drawOntologyGraph(ontologyCanvas, s);
+        }
+      }, 10);
+    }
   }
 
   setInterval(render, 250);
