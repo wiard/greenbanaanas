@@ -4,8 +4,18 @@ import { initUI } from "./ui.js";
 let started = false;
 
 function connect() {
-  const proto = location.protocol === "https:" ? "wss" : "ws";
-  const socket = new WebSocket(`${proto}://${location.host}/ws`);
+  // Detecteer development vs production
+  let wsUrl;
+  if (location.port === '8081') {
+    // Development: HTTP server op 8081, WebSocket op 3000
+    wsUrl = "ws://localhost:3000";
+  } else {
+    // Production: gebruik location.host met /ws path
+    const proto = location.protocol === "https:" ? "wss" : "ws";
+    wsUrl = `${proto}://${location.host}/ws`;
+  }
+  
+  const socket = new WebSocket(wsUrl);
   window.socket = socket;
 
   socket.onopen = () => {
