@@ -198,7 +198,7 @@ Effect: +20% handling in urban tracks
 Minted: After 50 successful drift combos
 ```
 
-**2. $BANANA (Economy token)**
+**2. $GREENBANAANA (Economy token)**
 ```
 Earn: Play games, complete challenges
 Spend: Upgrades, new NFTs, world access
@@ -207,7 +207,7 @@ Trade: On DEX across all supported chains
 
 **Economic Flow:**
 ```
-Play → Earn Pattern Tokens → Convert to $BANANA →
+Play → Earn Pattern Tokens → Convert to $GREENBANAANA →
 Buy Upgrades / Trade NFTs / Access Premium Worlds
 ```
 
@@ -313,7 +313,7 @@ function chargeNFT(uint256 tokenId, Token[] memory newMemories) {
 - [ ] Autonomous NFT behaviors
 - [ ] NFT-to-NFT trading & learning
 - [ ] Community governance (DAO)
-- [ ] $BANANA token launch
+- [ ] $GREENBANAANA token launch
 
 ---
 
