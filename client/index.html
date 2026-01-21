@@ -2,13 +2,40 @@
 <html>
 <head>
   <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="apple-mobile-web-app-capable" content="yes">
   <title>Automotionverse</title>
   <script src="https://cdn.jsdelivr.net/npm/phaser@3/dist/phaser.js"></script>
   <style>
-    body { font-family: system-ui, -apple-system, sans-serif; margin: 0; padding: 0; }
-    #wrap { display: grid; grid-template-columns: 820px 1fr; gap: 12px; padding: 12px; }
-    #game { border: 1px solid #ddd; border-radius: 10px; overflow: hidden; }
-    #ui { border: 1px solid #ddd; border-radius: 10px; padding: 12px; }
+    body { 
+      font-family: system-ui, -apple-system, sans-serif; 
+      margin: 0; 
+      padding: 0; 
+      overflow-x: hidden;
+    }
+    #wrap { 
+      display: grid; 
+      grid-template-columns: 1fr; 
+      gap: 12px; 
+      padding: 12px; 
+    }
+    @media (min-width: 1024px) {
+      #wrap {
+        grid-template-columns: 820px 1fr;
+      }
+    }
+    #game { 
+      border: 1px solid #ddd; 
+      border-radius: 10px; 
+      overflow: hidden;
+      width: 100%;
+      max-width: 820px;
+    }
+    #ui { 
+      border: 1px solid #ddd; 
+      border-radius: 10px; 
+      padding: 12px; 
+    }
     .row { display:flex; justify-content:space-between; padding: 4px 0; border-bottom: 1px dashed #eee; }
     .small { color:#666; font-size: 12px; }
     .token { padding: 6px 8px; margin: 6px 0; border: 1px solid #eee; border-radius: 8px; }
