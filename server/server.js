@@ -11,7 +11,7 @@ const WINDOW = 20;
 const MIN_X = 60;
 const MAX_X = 740;
 
-const wss = new WebSocketServer({ port: PORT });
+const wss = new WebSocketServer({ port: PORT, host: '0.0.0.0' });
 console.log(`✅ Greenbanaanas server listening on ws://localhost:${PORT}`);
 
 let tick = 0;
