@@ -2,7 +2,7 @@ node_modules/
 .DS_Store
 .env
 *.log
-package-lock.json
 *.bak
 *.backup
 *before*
+.env.*
