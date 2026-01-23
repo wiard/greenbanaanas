@@ -1,4 +1,5 @@
 import { WebSocketServer } from "ws";
+import { makeWorldState, worldTick } from "./world/world.js";
 import { mintToken, getWallet, pruneWallet } from "./tokens.js";
 import { getEntities } from "./entities.js";
 import { computeAttentionMatrix } from "./attention.js";
@@ -15,6 +16,7 @@ const wss = new WebSocketServer({ port: PORT, host: '0.0.0.0' });
 console.log(`✅ Greenbanaanas server listening on ws://localhost:${PORT}`);
 
 let tick = 0;
+const worldState = makeWorldState();
 
 let cars = {
   carA: { x: 100, v: 1.2, tags: ["electric", "regen", "range"] },
@@ -129,6 +131,13 @@ wss.on("connection", (ws) => {
 
 setInterval(() => {
   tick += 1;
+
+  // WORLD: Genesis → Fields → Triggers → Events
+  const worldEvent = worldTick(worldState);
+  if (worldEvent) {
+    broadcast({ type: "WORLD_EVENT", tick, event: worldEvent });
+  }
+
   simulateCars();
 
   const firstClient = [...wss.clients][0];

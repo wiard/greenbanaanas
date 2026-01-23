@@ -6,3 +6,37 @@ node_modules/
 *.backup
 *before*
 .env.*
+
+# Next.js / Turbopack build output
+.next/
+**/.next/
+
+# Node logs / misc
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Local backups created on server
+*.bak.*
+*.bak_*
+
+# OS junk
+.DS_Store
+
+# Next.js / Turbopack build output
+.next/
+**/.next/
+
+# Node logs / misc
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Local backups created on server
+*.bak.*
+*.bak_*
+
+# OS junk
+.DS_Store
