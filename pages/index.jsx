@@ -117,8 +117,10 @@ const VoidHub = () => {
         const message = JSON.parse(event.data);
         console.log('📲 Received:', message);
 
-        if (message.type === 'scenario') {
-          setScenarios(prev => [message.data, ...prev].slice(0, 50));
+        if (message.type === 'scenario' || message.type === 'scenario_generated') {
+          const scenarioData = message.type === 'scenario_generated' ? message.data.scenario : message.data;
+          console.log('📋 Adding scenario:', scenarioData);
+          setScenarios(prev => [scenarioData, ...prev].slice(0, 50));
         } else if (message.type === 'scenario_processed') {
           setScenarios(prev => prev.map(s => 
             s.id === message.data.id 
@@ -456,7 +458,7 @@ const VoidHub = () => {
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
           <AnimatePresence mode="popLayout">
-            {scenarios.map((scenario) => (
+        {scenarios.map((scenario) => (
               <motion.div
                 key={scenario.id}
                 initial={{ opacity: 0, x: 50, height: 0 }}
@@ -473,23 +475,6 @@ const VoidHub = () => {
                   overflow: 'hidden'
                 }}
               >
-                {/* Processing indicator */}
-                {scenario.processing && (
-                  <motion.div
-                    animate={{ x: ['-100%', '200%'] }}
-                    transition={{ duration: 1.5, repeat: Infinity, ease: 'linear' }}
-                    style={{
-                      position: 'absolute',
-                      top: 0,
-                      left: 0,
-                      width: '50%',
-                      height: '100%',
-                      background: 'linear-gradient(90deg, transparent 0%, rgba(0, 255, 65, 0.1) 50%, transparent 100%)',
-                      pointerEvents: 'none'
-                    }}
-                  />
-                )}
-
                 <div style={{
                   display: 'flex',
                   justifyContent: 'space-between',
@@ -499,45 +484,57 @@ const VoidHub = () => {
                   <div style={{
                     fontSize: '9px',
                     opacity: 0.5,
-                    letterSpacing: '0.1em'
+                    letterSpacing: '0.1em',
+                    color: scenario.scenario_type === 'combat' ? '#ff0080' : 
+                           scenario.scenario_type === 'puzzle' ? '#00d4ff' : '#00ff41'
                   }}>
-                    {scenario.phone}
+                    {scenario.scenario_type?.toUpperCase() || 'SCENARIO'}
                   </div>
                   <div style={{
                     fontSize: '8px',
                     opacity: 0.4
                   }}>
-                    {new Date(scenario.timestamp).toLocaleTimeString()}
+                    {scenario.created_at ? new Date(scenario.created_at).toLocaleTimeString() : ''}
                   </div>
                 </div>
 
                 <div style={{
                   marginBottom: '8px',
-                  lineHeight: '1.6',
-                  opacity: 0.9
+                  fontWeight: 'bold',
+                  color: '#00ff41'
                 }}>
-                  {scenario.text}
+                  {scenario.title}
                 </div>
 
-                {scenario.processing ? (
-                  <div style={{
-                    fontSize: '9px',
-                    opacity: 0.5,
-                    fontStyle: 'italic'
-                  }}>
-                    Processing in {scenario.portal}...
+                <div style={{
+                  marginBottom: '12px',
+                  lineHeight: '1.6',
+                  opacity: 0.7,
+                  fontSize: '10px'
+                }}>
+                  {scenario.description?.substring(0, 150)}{scenario.description?.length > 150 ? '...' : ''}
+                </div>
+
+                <div style={{
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  fontSize: '9px',
+                  opacity: 0.5
+                }}>
+                  <div>
+                    Difficulty: {'█'.repeat(scenario.difficulty || 5)}{'░'.repeat(10 - (scenario.difficulty || 5))}
                   </div>
-                ) : (
-                  <div style={{
-                    fontSize: '9px',
-                    opacity: 0.6,
-                    color: '#00ff41'
-                  }}>
-                    ✓ {scenario.response}
+                  <div>
+                    NFT #{scenario.generator_nft_id}
                   </div>
-                )}
+                </div>
               </motion.div>
             ))}
+
+
+
+
+
           </AnimatePresence>
         </div>
       </motion.div>
