@@ -130,3 +130,8 @@ How do you enter a transparent blockchain world while staying anonymous?
 👉 **[Read our BURNER_PHONES document](BURNER_PHONES.md)**
 Discover how burner phones become your gateway to the void - temporary identities, mysterious scenarios, and true privacy on transparent rails. 555-VOID-#### is calling.
 
+
+## 📊 Documentation
+
+- [NFT Architecture & Economics](docs/nft-economics/NFT_ARCHITECTURE.md) - Complete analysis of NFT hierarchy, blockchain strategy, and tokenomics
+
