@@ -25,18 +25,60 @@ export default function PhonePage({ params }: { params: { number: string } }) {
   const unreadCount = scenarios.filter((s) => !s.read).length;
   
   useEffect(() => {
-    // Simulate receiving scenarios periodically
-    const interval = setInterval(() => {
+    // Generate real scenarios via API with fallback to mock
+    const interval = setInterval(async () => {
       if (Math.random() > 0.7) { // 30% chance every 10 seconds
-        const newScenario = generateMockScenario();
-        addScenario(newScenario);
-        playSound('notification');
-        vibrate(200);
+        try {
+          // Call actual API to generate scenario
+          const response = await fetch('https://world.greenbanaanas.com/api/scenarios/generate', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              phone: phoneNumber,
+              playerId: 'player-' + Math.random().toString(36).substr(2, 9),
+              scenarioType: ['combat', 'puzzle', 'exploration'][Math.floor(Math.random() * 3)]
+            })
+          });
+          
+          if (response.ok) {
+            const data = await response.json();
+            console.log('✅ Real scenario generated:', data);
+            
+            // Convert API scenario to burnerphone format
+            const riskLevel = data.scenario.difficulty >= 8 ? 'HIGH' : data.scenario.difficulty >= 5 ? 'MEDIUM' : 'LOW';
+            const scenario = {
+              id: data.scenario.id.toString(),
+              caller: 'VOID-NETWORK',
+              hook: data.scenario.title,
+              briefing: data.scenario.description,
+              payment: data.scenario.difficulty * 10,
+              risk: riskLevel as 'LOW' | 'MEDIUM' | 'HIGH',
+              timestamp: Date.now(),
+              read: false
+            };
+            addScenario(scenario);
+            playSound('notification');
+            vibrate(200);
+          } else {
+            console.log('⚠️ API failed, using mock scenario');
+            const newScenario = generateMockScenario();
+            addScenario(newScenario);
+            playSound('notification');
+            vibrate(200);
+          }
+        } catch (error) {
+          console.error('Failed to generate scenario:', error);
+          // Fallback to mock on error
+          const newScenario = generateMockScenario();
+          addScenario(newScenario);
+          playSound('notification');
+          vibrate(200);
+        }
       }
     }, 10000);
     
     return () => clearInterval(interval);
-  }, [addScenario]);
+  }, [addScenario, phoneNumber]);
   
   const handleBurn = () => {
     playSound('burn');
@@ -98,60 +140,51 @@ export default function PhonePage({ params }: { params: { number: string } }) {
             <div className="text-xs text-signal-grey mb-2">CURRENT RAIL:</div>
             <select
               value={currentChain}
-              onChange={(e) => setChain(e.target.value)}
-              className="w-full bg-void-dark border-2 border-signal-grey text-neon-green p-2 font-mono text-sm focus:border-neon-green outline-none"
+              onChange={(e) => setChain(e.target.value as any)}
+              className="w-full bg-void-dark text-neon-green border-2 border-signal-grey p-2 focus:border-neon-green outline-none font-mono"
             >
               {Object.entries(chainInfo).map(([key, info]) => (
                 <option key={key} value={key}>
-                  🌐 {info.name} ({info.focus})
+                  {info.name} - {info.focus}
                 </option>
               ))}
             </select>
+            <div className="text-xs text-signal-grey mt-2">
+              Network: {chainInfo[currentChain as keyof typeof chainInfo].name}
+            </div>
           </div>
-          
-          {/* Tabs */}
-          <div className="flex gap-4 mb-6 border-b-2 border-signal-grey">
-            <button
-              onClick={() => setActiveTab('inbox')}
-              className={`pb-2 px-4 font-mono text-sm transition-all ${
-                activeTab === 'inbox'
-                  ? 'text-neon-green border-b-2 border-neon-green -mb-[2px]'
-                  : 'text-signal-grey hover:text-neon-green'
-              }`}
-            >
-              📬 INBOX {unreadCount > 0 && `(${unreadCount})`}
-            </button>
-            <button
-              onClick={() => setActiveTab('contacts')}
-              className={`pb-2 px-4 font-mono text-sm transition-all ${
-                activeTab === 'contacts'
-                  ? 'text-neon-green border-b-2 border-neon-green -mb-[2px]'
-                  : 'text-signal-grey hover:text-neon-green'
-              }`}
-            >
-              🤝 CONTACTS
-            </button>
-            <button
-              onClick={() => setActiveTab('history')}
-              className={`pb-2 px-4 font-mono text-sm transition-all ${
-                activeTab === 'history'
-                  ? 'text-neon-green border-b-2 border-neon-green -mb-[2px]'
-                  : 'text-signal-grey hover:text-neon-green'
-              }`}
-            >
-              📜 HISTORY
-            </button>
+
+          {/* Navigation tabs */}
+          <div className="flex border-2 border-signal-grey mb-6">
+            {(['inbox', 'contacts', 'history'] as const).map((tab) => (
+              <button
+                key={tab}
+                onClick={() => setActiveTab(tab)}
+                className={`flex-1 p-3 text-sm uppercase transition-all ${
+                  activeTab === tab
+                    ? 'bg-neon-green text-void-dark'
+                    : 'text-signal-grey hover:text-neon-green'
+                }`}
+              >
+                {tab}
+                {tab === 'inbox' && unreadCount > 0 && (
+                  <span className="ml-2 bg-warning-red text-white px-2 py-1 text-xs rounded-full">
+                    {unreadCount}
+                  </span>
+                )}
+              </button>
+            ))}
           </div>
-          
-          {/* Content */}
-          <div className="max-h-[400px] overflow-y-auto pr-2">
+
+          {/* Content area */}
+          <div className="space-y-4">
             {activeTab === 'inbox' && (
-              <div>
+              <>
                 {scenarios.length === 0 ? (
                   <div className="text-center text-signal-grey py-12">
-                    <div className="text-4xl mb-2">📱</div>
-                    <p className="text-sm">Waiting for incoming calls...</p>
-                    <p className="text-xs mt-2">Scenarios will find you.</p>
+                    <div className="text-4xl mb-4">📱</div>
+                    <p className="text-sm">No scenarios yet.</p>
+                    <p className="text-xs mt-2">The void will call when it&apos;s ready.</p>
                   </div>
                 ) : (
                   scenarios.map((scenario) => (
@@ -162,30 +195,37 @@ export default function PhonePage({ params }: { params: { number: string } }) {
                     />
                   ))
                 )}
-              </div>
+              </>
             )}
-            
+
             {activeTab === 'contacts' && (
               <div className="text-center text-signal-grey py-12">
-                <div className="text-4xl mb-2">🤝</div>
-                <p className="text-sm">No contacts yet.</p>
-                <p className="text-xs mt-2">Complete scenarios to meet others.</p>
+                <div className="text-4xl mb-4">👤</div>
+                <p className="text-sm">No contacts.</p>
+                <p className="text-xs mt-2">Anonymous by design.</p>
               </div>
             )}
-            
+
             {activeTab === 'history' && (
               <div className="text-center text-signal-grey py-12">
-                <div className="text-4xl mb-2">📜</div>
-                <p className="text-sm">No history yet.</p>
-                <p className="text-xs mt-2">Your journey is just beginning.</p>
+                <div className="text-4xl mb-4">📜</div>
+                <p className="text-sm">History encrypted.</p>
+                <p className="text-xs mt-2">Your actions live on-chain only.</p>
               </div>
             )}
           </div>
-          
-          {/* Footer */}
-          <div className="mt-6 pt-4 border-t-2 border-signal-grey text-xs text-signal-grey text-center">
-            <p>Active on {chainInfo[currentChain as keyof typeof chainInfo].name} Rails</p>
-            <p className="mt-1">Balance: 0 $GREENBANAANA</p>
+
+          {/* Quick actions */}
+          <div className="mt-8 pt-6 border-t-2 border-signal-grey">
+            <div className="text-xs text-signal-grey mb-3">QUICK ACTIONS:</div>
+            <div className="grid grid-cols-2 gap-3">
+              <button className="border-2 border-signal-grey text-signal-grey p-3 text-sm hover:border-neon-green hover:text-neon-green transition-all">
+                📡 BROADCAST
+              </button>
+              <button className="border-2 border-signal-grey text-signal-grey p-3 text-sm hover:border-neon-green hover:text-neon-green transition-all">
+                🔐 ENCRYPT
+              </button>
+            </div>
           </div>
         </>
       )}
