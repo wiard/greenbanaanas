@@ -90,3 +90,9 @@ Channel the ${personality} personality of ${nft.name}.`;
 });
 
 module.exports = router;
+
+// At the top, add:
+const rateLimit = require('../middleware/rateLimit');
+
+// Before router.post, add:
+router.use(rateLimit(3, 60000)); // Max 3 AI scenarios per minute
