@@ -135,3 +135,17 @@ Discover how burner phones become your gateway to the void - temporary identitie
 
 - [NFT Architecture & Economics](docs/nft-economics/NFT_ARCHITECTURE.md) - Complete analysis of NFT hierarchy, blockchain strategy, and tokenomics
 
+
+## 🌍 World Engine
+
+Greenbanaanas features a living, breathing metaverse powered by the World Engine - a dynamic system where pressure builds across zones, creating emergent gameplay without scripted scenarios.
+
+**[Read the full World Engine documentation →](docs/WORLD_ENGINE.md)**
+
+**Key features:**
+- 4 zones (Automotoverse, VOID HUB, Burner Phone, Quest Terminal)
+- 6 stress axes (scarcity, time, information, risk, trust, moral)
+- Organic event generation when zones become unstable
+- Player coalitions reduce event impact (cooperation matters)
+- Live monitoring at https://worldengine.greenbanaanas.com
+

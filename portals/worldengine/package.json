@@ -1,0 +1,16 @@
+{
+  "name": "greenbanaanas-worldengine",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev -p 3005 -H 0.0.0.0",
+    "build": "next build",
+    "start": "next start -p 3005 -H 0.0.0.0"
+  },
+  "dependencies": {
+    "framer-motion": "^12.28.1",
+    "next": "^16.1.4",
+    "react": "^19.2.3",
+    "react-dom": "^19.2.3"
+  }
+}

@@ -62,3 +62,28 @@ server.listen(PORT, () => {
   console.log(`📡 WebSocket server ready`);
   console.log(`🤖 AI Scenario Generator enabled`);
 });
+
+// World Engine Integration
+const worldEngine = require('./services/worldEngine');
+
+// Initialize and start world tick loop
+worldEngine.initializeWorldEngine().then(() => {
+  console.log('🌍 World Engine started');
+  
+  // Tick every 10 seconds
+  setInterval(async () => {
+    try {
+      await worldEngine.tickWorld(app.locals.broadcast);
+    } catch (error) {
+      console.error('World tick error:', error);
+    }
+  }, 10000);
+  
+  console.log('⏰ World tick loop active (10s interval)');
+});
+
+// World state endpoint
+app.get('/api/world/state', (req, res) => {
+  const state = worldEngine.getWorldState();
+  res.json(state || { error: 'Not initialized' });
+});
