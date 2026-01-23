@@ -1,0 +1,69 @@
+const express = require('express');
+const cors = require('cors');
+const http = require('http');
+const WebSocket = require('ws');
+require('dotenv').config();
+
+const phonesRouter = require('./routes/phones');
+
+const app = express();
+const PORT = process.env.PORT || 4000;
+
+// Create HTTP server
+const server = http.createServer(app);
+
+// WebSocket server
+const wss = new WebSocket.Server({ server });
+
+// Store connected clients
+const clients = new Set();
+
+wss.on('connection', (ws) => {
+  console.log('📡 WebSocket client connected');
+  clients.add(ws);
+  
+  ws.on('close', () => {
+    console.log('📡 WebSocket client disconnected');
+    clients.delete(ws);
+  });
+  
+  ws.on('error', (error) => {
+    console.error('WebSocket error:', error);
+    clients.delete(ws);
+  });
+});
+
+// Broadcast function - export so routes can use it
+app.locals.broadcast = (data) => {
+  const message = JSON.stringify(data);
+  clients.forEach((client) => {
+    if (client.readyState === WebSocket.OPEN) {
+      client.send(message);
+    }
+  });
+};
+
+// Middleware
+app.use(cors());
+app.use(express.json());
+
+// Routes
+app.use('/api/phones', phonesRouter);
+const scenariosRouter = require('./routes/scenarios');
+const nftsRouter = require('./routes/nfts');
+app.use('/api/scenarios', scenariosRouter);
+
+// Health check
+app.get('/health', (req, res) => {
+  res.json({ 
+    status: 'ok', 
+    timestamp: new Date(),
+    websocketClients: clients.size
+  });
+});
+
+// Start server
+server.listen(PORT, () => {
+  console.log(`🚀 Greenbanaanas API listening on port ${PORT}`);
+  console.log(`📡 WebSocket server ready`);
+});
