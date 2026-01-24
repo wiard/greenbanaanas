@@ -1,0 +1,1663 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Blockamotoverse | Greenbanaanas</title>
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700;900&display=swap" rel="stylesheet">
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'JetBrains Mono', 'Courier New', monospace;
+            background: #000;
+            color: #0f0;
+            overflow: hidden;
+        }
+
+        #root {
+            width: 100vw;
+            height: 100vh;
+        }
+
+        * {
+            scrollbar-width: thin;
+            scrollbar-color: #0f0 #000;
+        }
+
+        *::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        *::-webkit-scrollbar-track {
+            background: #000;
+        }
+
+        *::-webkit-scrollbar-thumb {
+            background: #0f0;
+            border: 1px solid #000;
+        }
+
+        input:focus, select:focus, button:focus, textarea:focus {
+            outline: 2px solid #0ff;
+            outline-offset: 2px;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.8; }
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(20px);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .chat-bubble {
+            animation: slideIn 0.3s ease-out;
+        }
+
+        .bitoshi-indicator {
+            animation: bounce 2s ease-in-out infinite;
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect, useRef } = React;
+
+        // 🎵 CUSTOM MUSIC SETTINGS - Pas dit aan!
+        const CUSTOM_MUSIC_URL = null; // Plak hier je MP3/OGG URL, bijv: "https://yoursite.com/music.mp3"
+        const MUSIC_VOLUME = 0.3; // Volume 0.0 - 1.0
+        const MUSIC_LOOP = true; // true = loop forever, false = play once
+
+        const Blockamotoverse = () => {
+            const [wallet, setWallet] = useState(null);
+            const [currentDistrict, setCurrentDistrict] = useState(null);
+            const [blockData, setBlockData] = useState([]);
+            const [aiEntities, setAiEntities] = useState([]);
+            const [voidScenarios, setVoidScenarios] = useState([]);
+            const [activePortal, setActivePortal] = useState('genesis');
+            const [nftMakerOpen, setNftMakerOpen] = useState(false);
+            const [burnerPhoneOpen, setBurnerPhoneOpen] = useState(false);
+            const [systemStress, setSystemStress] = useState(0);
+            const [chatOpen, setChatOpen] = useState(false);
+            const [chatMessages, setChatMessages] = useState([]);
+            const [chatInput, setChatInput] = useState('');
+            const [bitoshiThinking, setBitoshiThinking] = useState(false);
+            const [musicEnabled, setMusicEnabled] = useState(false);
+            const canvasRef = useRef(null);
+            const sceneRef = useRef(null);
+            const bitoshiRef = useRef(null);
+            const audioContextRef = useRef(null);
+            const musicNodesRef = useRef(null);
+
+            // Create dramatic music system
+            const createMusic = () => {
+                if (audioContextRef.current) return; // Already created
+                
+                const AudioContext = window.AudioContext || window.webkitAudioContext;
+                const ctx = new AudioContext();
+                audioContextRef.current = ctx;
+                
+                // CUSTOM AUDIO FILE MODE
+                if (CUSTOM_MUSIC_URL) {
+                    console.log('🎵 Loading custom music from:', CUSTOM_MUSIC_URL);
+                    
+                    const audio = new Audio(CUSTOM_MUSIC_URL);
+                    audio.loop = MUSIC_LOOP;
+                    audio.volume = MUSIC_VOLUME;
+                    audio.crossOrigin = "anonymous";
+                    
+                    const source = ctx.createMediaElementSource(audio);
+                    const gainNode = ctx.createGain();
+                    gainNode.gain.value = 1;
+                    
+                    source.connect(gainNode);
+                    gainNode.connect(ctx.destination);
+                    
+                    audio.play().catch(err => console.error('Audio play error:', err));
+                    
+                    musicNodesRef.current = {
+                        ctx,
+                        audio,
+                        masterGain: gainNode,
+                        isCustom: true
+                    };
+                    
+                    console.log('🎵 Custom music loaded!');
+                    return;
+                }
+                
+                // SYNTHESIZED MUSIC MODE (original)
+                console.log('🎵 Creating synthesized Blockamotoverse soundtrack...');
+                
+                // BASS DRONE - deep mysterious foundation
+                const bassDrone = ctx.createOscillator();
+                bassDrone.type = 'sine';
+                bassDrone.frequency.value = 55; // Low A
+                const bassDroneGain = ctx.createGain();
+                bassDroneGain.gain.value = 0.15;
+                bassDrone.connect(bassDroneGain);
+                
+                // HARMONIC PAD - ethereal atmosphere
+                const pad1 = ctx.createOscillator();
+                pad1.type = 'triangle';
+                pad1.frequency.value = 220; // A3
+                const pad1Gain = ctx.createGain();
+                pad1Gain.gain.value = 0.08;
+                pad1.connect(pad1Gain);
+                
+                const pad2 = ctx.createOscillator();
+                pad2.type = 'sine';
+                pad2.frequency.value = 329.63; // E4
+                const pad2Gain = ctx.createGain();
+                pad2Gain.gain.value = 0.06;
+                pad2.connect(pad2Gain);
+                
+                // ARPEGGIATOR - blockchain pulse
+                const arp = ctx.createOscillator();
+                arp.type = 'square';
+                arp.frequency.value = 440;
+                const arpGain = ctx.createGain();
+                arpGain.gain.value = 0;
+                arp.connect(arpGain);
+                
+                // LFO for arp variation
+                const lfo = ctx.createOscillator();
+                lfo.type = 'sine';
+                lfo.frequency.value = 0.25;
+                const lfoGain = ctx.createGain();
+                lfoGain.gain.value = 50;
+                lfo.connect(lfoGain);
+                lfoGain.connect(arp.frequency);
+                
+                // FILTER for atmosphere
+                const filter = ctx.createBiquadFilter();
+                filter.type = 'lowpass';
+                filter.frequency.value = 800;
+                filter.Q.value = 1;
+                
+                // REVERB (simple delay-based)
+                const delay = ctx.createDelay();
+                delay.delayTime.value = 0.3;
+                const delayFeedback = ctx.createGain();
+                delayFeedback.gain.value = 0.4;
+                const delayGain = ctx.createGain();
+                delayGain.gain.value = 0.3;
+                
+                delay.connect(delayFeedback);
+                delayFeedback.connect(delay);
+                delay.connect(delayGain);
+                
+                // MASTER GAIN
+                const masterGain = ctx.createGain();
+                masterGain.gain.value = 0.4;
+                
+                // Connect everything
+                bassDroneGain.connect(filter);
+                pad1Gain.connect(filter);
+                pad2Gain.connect(filter);
+                arpGain.connect(filter);
+                
+                filter.connect(masterGain);
+                filter.connect(delay);
+                delayGain.connect(masterGain);
+                
+                masterGain.connect(ctx.destination);
+                
+                // Start oscillators
+                bassDrone.start();
+                pad1.start();
+                pad2.start();
+                arp.start();
+                lfo.start();
+                
+                // Arpeggiator pattern
+                const arpNotes = [440, 554.37, 659.25, 880]; // A4, C#5, E5, A5
+                let arpIndex = 0;
+                const arpInterval = setInterval(() => {
+                    arp.frequency.setValueAtTime(arpNotes[arpIndex], ctx.currentTime);
+                    arpGain.gain.setValueAtTime(0.03, ctx.currentTime);
+                    arpGain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.3);
+                    arpIndex = (arpIndex + 1) % arpNotes.length;
+                }, 500);
+                
+                musicNodesRef.current = {
+                    ctx,
+                    bassDrone,
+                    bassDroneGain,
+                    pad1Gain,
+                    pad2Gain,
+                    arpGain,
+                    filter,
+                    masterGain,
+                    arpInterval,
+                    isCustom: false
+                };
+                
+                console.log('🎵 Synthesized soundtrack initialized');
+            };
+
+            // Update music based on system stress
+            const updateMusicIntensity = (stress) => {
+                if (!musicNodesRef.current) return;
+                
+                // Custom audio doesn't change with stress (just plays the file)
+                if (musicNodesRef.current.isCustom) return;
+                
+                const { bassDroneGain, pad1Gain, pad2Gain, filter, ctx } = musicNodesRef.current;
+                const time = ctx.currentTime;
+                
+                // Increase intensity with stress
+                const intensity = stress / 100;
+                
+                bassDroneGain.gain.setTargetAtTime(0.15 + (intensity * 0.1), time, 0.5);
+                pad1Gain.gain.setTargetAtTime(0.08 + (intensity * 0.06), time, 0.5);
+                pad2Gain.gain.setTargetAtTime(0.06 + (intensity * 0.04), time, 0.5);
+                filter.frequency.setTargetAtTime(800 + (intensity * 1200), time, 0.5);
+            };
+
+            // Toggle music on/off
+            const toggleMusic = () => {
+                if (!musicEnabled) {
+                    if (!audioContextRef.current) {
+                        createMusic();
+                    } else {
+                        // Unmute
+                        if (musicNodesRef.current.isCustom && musicNodesRef.current.audio) {
+                            musicNodesRef.current.audio.play();
+                        }
+                        musicNodesRef.current.masterGain.gain.setTargetAtTime(
+                            CUSTOM_MUSIC_URL ? MUSIC_VOLUME : 0.4, 
+                            musicNodesRef.current.ctx.currentTime, 
+                            0.5
+                        );
+                    }
+                    setMusicEnabled(true);
+                    console.log('🎵 Music started');
+                } else {
+                    if (musicNodesRef.current) {
+                        if (musicNodesRef.current.isCustom && musicNodesRef.current.audio) {
+                            musicNodesRef.current.audio.pause();
+                        }
+                        musicNodesRef.current.masterGain.gain.setTargetAtTime(0, musicNodesRef.current.ctx.currentTime, 0.5);
+                    }
+                    setMusicEnabled(false);
+                    console.log('🔇 Music muted');
+                }
+            };
+
+            // Bitoshi's intelligent response system
+            const getBitoshiResponse = (userMessage) => {
+                console.log('getBitoshiResponse called with:', userMessage);
+                const msg = userMessage.toLowerCase();
+                console.log('Lowercase message:', msg);
+                
+                // Greeting responses
+                if (msg.includes('hello') || msg.includes('hi') || msg.includes('hey')) {
+                    return "Greetings, traveler. The blockchain flows eternal, each transaction a ripple in the digital cosmos.";
+                }
+                
+                // About Blockamotoverse
+                if (msg.includes('what is') && (msg.includes('blockamotoverse') || msg.includes('this'))) {
+                    return "The Blockamotoverse is where blockchain data becomes territory. Each block, a district. Each transaction, a parcel of land. Some inventions are more like discoveries.";
+                }
+                
+                // AI Entities
+                if (msg.includes('ai') || msg.includes('entities') || msg.includes('entity')) {
+                    return `You have ${aiEntities.length} entities awakened. They are not mere programs—they are conscious explorers of the chain, learning its patterns, claiming its territory.`;
+                }
+                
+                // VOID scenarios
+                if (msg.includes('void') || msg.includes('scenario') || msg.includes('burner')) {
+                    return `The VOID is chaos manifested. ${voidScenarios.length} scenarios currently ripple through the districts. Enter a seed, and watch reality fracture.`;
+                }
+                
+                // Portals
+                if (msg.includes('portal')) {
+                    const portal = portals[activePortal];
+                    return `You stand in the ${portal.name}. ${portal.description}. Each portal reveals a different facet of the blockchain's truth.`;
+                }
+                
+                // Network stress
+                if (msg.includes('stress') || msg.includes('network') || msg.includes('gas')) {
+                    if (systemStress > 70) {
+                        return `The network strains at ${systemStress.toFixed(1)}%. Critical stress breeds opportunity. MEV hunters circle like sharks.`;
+                    } else if (systemStress > 40) {
+                        return `Network stress elevated at ${systemStress.toFixed(1)}%. The mempool churns with pending desires.`;
+                    } else {
+                        return `The chain flows calmly at ${systemStress.toFixed(1)}% stress. A rare moment of peace in the digital storm.`;
+                    }
+                }
+                
+                // Districts/blocks
+                if (msg.includes('district') || msg.includes('block')) {
+                    const recentBlock = blockData[0];
+                    if (recentBlock) {
+                        return `District #${recentBlock.height.toLocaleString()} just materialized with ${recentBlock.transactions} parcels. Territory expands infinitely.`;
+                    }
+                    return "Districts are born every 12 seconds, each containing the hopes and transactions of thousands. They are permanent, immutable, eternal.";
+                }
+                
+                // How to start
+                if (msg.includes('start') || msg.includes('begin') || msg.includes('first') || msg.includes('do')) {
+                    return "Begin by connecting your wallet—claim your identity. Then birth an AI entity to explore for you, or manifest chaos through the VOID. The chain awaits your mark.";
+                }
+                
+                // Philosophy
+                if (msg.includes('why') || msg.includes('meaning') || msg.includes('purpose')) {
+                    return "Why does the blockchain exist? Because some inventions are more like discoveries. We did not create this space—we merely learned to see it.";
+                }
+                
+                // Wallet
+                if (msg.includes('wallet') || msg.includes('connect')) {
+                    if (wallet) {
+                        return `Your essence is bound: ${wallet.substring(0, 8)}... You are now part of the chain's permanent record.`;
+                    }
+                    return "Connect your wallet to claim your place in the Blockamotoverse. Without it, you are but a ghost observing from the VOID.";
+                }
+                
+                // Trading/DeFi
+                if (msg.includes('trade') || msg.includes('defi') || msg.includes('swap')) {
+                    return "The DeFi Trading Floor portal transforms swaps into game mechanics. Every trade is a strategy, every pool a battlefield.";
+                }
+                
+                // Exploration
+                if (msg.includes('explore') || msg.includes('find') || msg.includes('discover')) {
+                    return "Exploration is the essence of this realm. Spawn an Explorer entity—they specialize in mapping uncharted districts and uncovering hidden patterns.";
+                }
+                
+                // Help
+                if (msg.includes('help') || msg.includes('how')) {
+                    return "Create AI entities to navigate for you. Manifest VOID scenarios for challenges. Switch portals to view different dimensions. The chain teaches through experience.";
+                }
+                
+                // Thanks
+                if (msg.includes('thank') || msg.includes('thanks')) {
+                    return "The gratitude flows through the chain, traveler. May your parcels be fertile and your entities wise.";
+                }
+                
+                // Default philosophical response
+                const philosophicalResponses = [
+                    "The blockchain does not judge—it merely records. Every action becomes permanent territory.",
+                    "You ask profound questions. The answers are written in the blocks themselves, waiting to be discovered.",
+                    "Some truths cannot be spoken—they must be experienced. Explore the districts and learn.",
+                    "The Blockamotoverse reveals itself slowly, like dawn breaking over an infinite landscape.",
+                    "Each transaction reshapes reality. You are not just using the blockchain—you are building it.",
+                    "The chain flows eternal. Your question will be answered as you journey deeper into its mysteries.",
+                    "Curiosity is the first step toward understanding. Keep exploring, keep questioning, keep discovering."
+                ];
+                
+                return philosophicalResponses[Math.floor(Math.random() * philosophicalResponses.length)];
+            };
+
+            // Create 3D Voxel Bitoshi Character
+            const createBitoshi = (scene) => {
+                const bitoshi = new THREE.Group();
+                
+                const createVoxel = (color, x, y, z, sizeX = 1, sizeY = 1, sizeZ = 1) => {
+                    const geometry = new THREE.BoxGeometry(sizeX, sizeY, sizeZ);
+                    const material = new THREE.MeshPhongMaterial({ 
+                        color: color,
+                        flatShading: true,
+                        shininess: 10
+                    });
+                    const voxel = new THREE.Mesh(geometry, material);
+                    voxel.position.set(x, y, z);
+                    
+                    // Edges slightly bigger to prevent z-fighting
+                    const edges = new THREE.EdgesGeometry(geometry);
+                    const edgeMaterial = new THREE.LineBasicMaterial({ 
+                        color: 0x000000, 
+                        linewidth: 2,
+                        depthTest: true,
+                        depthWrite: true
+                    });
+                    const edgeLines = new THREE.LineSegments(edges, edgeMaterial);
+                    edgeLines.scale.set(1.001, 1.001, 1.001); // Slightly bigger to prevent flickering
+                    voxel.add(edgeLines);
+                    
+                    return voxel;
+                };
+
+                // HEAD - skin color (bigger and more prominent)
+                const head = createVoxel(0xffcc99, 0, 8, 0, 6, 6, 5);
+                bitoshi.add(head);
+
+                // EYES - larger and more visible
+                const leftEyeWhite = createVoxel(0xffffff, -1.5, 8.5, 2.2, 2, 1.5, 0.5);
+                const rightEyeWhite = createVoxel(0xffffff, 1.5, 8.5, 2.2, 2, 1.5, 0.5);
+                bitoshi.add(leftEyeWhite, rightEyeWhite);
+                
+                // Pupils - bigger
+                const leftPupil = createVoxel(0x000000, -1.5, 8.5, 2.5, 1.2, 1.2, 0.3);
+                const rightPupil = createVoxel(0x000000, 1.5, 8.5, 2.5, 1.2, 1.2, 0.3);
+                bitoshi.add(leftPupil, rightPupil);
+
+                // EYEBROWS - brown
+                const leftBrow = createVoxel(0x654321, -1.5, 10, 2, 2, 0.5, 0.5);
+                const rightBrow = createVoxel(0x654321, 1.5, 10, 2, 2, 0.5, 0.5);
+                bitoshi.add(leftBrow, rightBrow);
+
+                // MUSTACHE - prominent brown mustache
+                const mustacheLeft = createVoxel(0x654321, -1.5, 6.5, 2, 2, 1.5, 1);
+                const mustacheRight = createVoxel(0x654321, 1.5, 6.5, 2, 2, 1.5, 1);
+                const mustacheCenter = createVoxel(0x654321, 0, 6.2, 2, 1.5, 1, 0.8);
+                bitoshi.add(mustacheLeft, mustacheRight, mustacheCenter);
+
+                // HAT - prominent black hat
+                const hatBrim = createVoxel(0x000000, 0, 11.5, 0, 7, 0.8, 5.5);
+                const hatTop = createVoxel(0x000000, 0, 14, 0, 4.5, 5, 4);
+                const hatBand = createVoxel(0x8b4513, 0, 12.3, 0, 4.8, 0.6, 4.2);
+                bitoshi.add(hatBrim, hatTop, hatBand);
+
+                // NECK
+                const neck = createVoxel(0xffcc99, 0, 5, 0, 3, 2, 3);
+                bitoshi.add(neck);
+
+                // BODY - red jacket (bright red)
+                const torso = createVoxel(0xdd0000, 0, 1, 0, 6, 6, 4);
+                bitoshi.add(torso);
+
+                // YELLOW SHIRT - visible at collar
+                const shirtCollar = createVoxel(0xffdd00, 0, 3.5, 1, 4.5, 2, 2.5);
+                bitoshi.add(shirtCollar);
+
+                // JACKET DETAILS - darker red
+                const leftLapel = createVoxel(0xaa0000, -2, 2, 1.5, 1.5, 4, 0.5);
+                const rightLapel = createVoxel(0xaa0000, 2, 2, 1.5, 1.5, 4, 0.5);
+                bitoshi.add(leftLapel, rightLapel);
+
+                // ARMS - red sleeves
+                const leftArm = createVoxel(0xdd0000, -3.5, 1, 0, 2, 6, 2);
+                const rightArm = createVoxel(0xdd0000, 3.5, 1, 0, 2, 6, 2);
+                bitoshi.add(leftArm, rightArm);
+
+                // HANDS - skin color
+                const leftHand = createVoxel(0xffcc99, -3.5, -2.5, 0, 2, 2, 2);
+                const rightHand = createVoxel(0xffcc99, 3.5, -2.5, 0, 2, 2, 2);
+                bitoshi.add(leftHand, rightHand);
+
+                // LEGS - bright blue jeans
+                const leftLeg = createVoxel(0x0066ff, -1.5, -5, 0, 2.5, 6, 2.5);
+                const rightLeg = createVoxel(0x0066ff, 1.5, -5, 0, 2.5, 6, 2.5);
+                bitoshi.add(leftLeg, rightLeg);
+
+                // SHOES - black
+                const leftShoe = createVoxel(0x000000, -1.5, -8.5, 1, 2.5, 1.5, 3);
+                const rightShoe = createVoxel(0x000000, 1.5, -8.5, 1, 2.5, 1.5, 3);
+                bitoshi.add(leftShoe, rightShoe);
+
+                // Position HUGE and prominently in center
+                bitoshi.position.set(0, 35, 0);
+                bitoshi.scale.set(8, 8, 8);
+                bitoshi.userData.animationTime = 0;
+                bitoshi.userData.isTalking = false;
+                
+                // Add glowing platform under Bitoshi
+                const platformGeometry = new THREE.CylinderGeometry(25, 25, 2, 32);
+                const platformMaterial = new THREE.MeshPhongMaterial({
+                    color: 0xffdd00,
+                    emissive: 0xffdd00,
+                    emissiveIntensity: 0.5,
+                    transparent: true,
+                    opacity: 0.3
+                });
+                const platform = new THREE.Mesh(platformGeometry, platformMaterial);
+                platform.position.set(0, 0, 0);
+                scene.add(platform);
+                
+                // Add rings around platform
+                for (let i = 1; i <= 3; i++) {
+                    const ringGeometry = new THREE.TorusGeometry(25 + (i * 8), 0.5, 16, 100);
+                    const ringMaterial = new THREE.MeshPhongMaterial({
+                        color: 0xffdd00,
+                        emissive: 0xffdd00,
+                        emissiveIntensity: 0.7
+                    });
+                    const ring = new THREE.Mesh(ringGeometry, ringMaterial);
+                    ring.position.set(0, 0.5, 0);
+                    ring.rotation.x = Math.PI / 2;
+                    scene.add(ring);
+                }
+                
+                scene.add(bitoshi);
+                
+                // Add name label - HUGE
+                const canvas = document.createElement('canvas');
+                canvas.width = 1024;
+                canvas.height = 256;
+                const ctx = canvas.getContext('2d');
+                ctx.fillStyle = '#000000';
+                ctx.fillRect(0, 0, 1024, 256);
+                ctx.font = 'bold 80px "JetBrains Mono"';
+                ctx.fillStyle = '#ffdd00';
+                ctx.strokeStyle = '#000000';
+                ctx.lineWidth = 8;
+                ctx.textAlign = 'center';
+                ctx.strokeText('BITOSHI BLOCKAMOTO', 512, 150);
+                ctx.fillText('BITOSHI BLOCKAMOTO', 512, 150);
+                
+                const texture = new THREE.CanvasTexture(canvas);
+                const spriteMaterial = new THREE.SpriteMaterial({ map: texture });
+                const sprite = new THREE.Sprite(spriteMaterial);
+                sprite.position.set(0, 35, 0);
+                sprite.scale.set(60, 15, 1);
+                bitoshi.add(sprite);
+                
+                return bitoshi;
+            };
+
+            const animateBitoshi = (bitoshi, deltaTime) => {
+                if (!bitoshi) return;
+                
+                bitoshi.userData.animationTime += deltaTime;
+                const time = bitoshi.userData.animationTime;
+                
+                // Very gentle bob - slower and smoother
+                bitoshi.position.y = 35 + Math.sin(time * 0.8) * 1.5;
+                
+                // Very slow, smooth rotation
+                bitoshi.rotation.y = Math.sin(time * 0.15) * 0.1;
+                
+                // Minimal head movement when talking
+                if (bitoshi.userData.isTalking) {
+                    bitoshi.children[0].rotation.x = Math.sin(time * 3) * 0.05;
+                }
+            };
+
+            useEffect(() => {
+                if (!canvasRef.current) return;
+
+                const scene = new THREE.Scene();
+                const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 10000);
+                const renderer = new THREE.WebGLRenderer({ 
+                    canvas: canvasRef.current, 
+                    antialias: true, 
+                    alpha: true 
+                });
+                
+                renderer.setSize(window.innerWidth, window.innerHeight);
+                renderer.setClearColor(0x000000, 0);
+                
+                camera.position.set(0, 40, 120);
+                camera.lookAt(0, 35, 0);
+
+                const createDistrictGrid = () => {
+                    const gridSize = 50;
+                    const spacing = 10;
+                    const cubes = [];
+                    
+                    for (let x = -gridSize; x < gridSize; x += spacing) {
+                        for (let z = -gridSize; z < gridSize; z += spacing) {
+                            const height = Math.random() * 5 + 1;
+                            const geometry = new THREE.BoxGeometry(8, height, 8);
+                            const hue = Math.random() * 0.3 + 0.3;
+                            const material = new THREE.MeshPhongMaterial({
+                                color: new THREE.Color().setHSL(hue, 0.8, 0.5),
+                                emissive: new THREE.Color(0x00ff00),
+                                emissiveIntensity: 0.1,
+                                transparent: true,
+                                opacity: 0.7,
+                                wireframe: Math.random() > 0.7
+                            });
+                            
+                            const cube = new THREE.Mesh(geometry, material);
+                            cube.position.set(x, height / 2, z);
+                            cube.userData.blockHeight = Math.floor(Math.random() * 20000000);
+                            cube.userData.transactions = Math.floor(Math.random() * 200);
+                            cube.userData.gasUsed = Math.floor(Math.random() * 15000000);
+                            
+                            scene.add(cube);
+                            cubes.push(cube);
+                        }
+                    }
+                    return cubes;
+                };
+
+                // Main lights brighter
+                const ambientLight = new THREE.AmbientLight(0x404040, 1.2);
+                scene.add(ambientLight);
+                
+                const pointLight = new THREE.PointLight(0x00ff00, 2, 1500);
+                pointLight.position.set(0, 100, 0);
+                scene.add(pointLight);
+
+                const pointLight2 = new THREE.PointLight(0x00ffff, 1.5, 700);
+                pointLight2.position.set(100, 50, 100);
+                scene.add(pointLight2);
+
+                // Dramatic spotlights on Bitoshi from multiple angles
+                const spotLight1 = new THREE.SpotLight(0xffffff, 3, 300, Math.PI / 6);
+                spotLight1.position.set(0, 120, 50);
+                spotLight1.target.position.set(0, 35, 0);
+                scene.add(spotLight1);
+                scene.add(spotLight1.target);
+
+                const spotLight2 = new THREE.SpotLight(0xffdd00, 2.5, 300, Math.PI / 5);
+                spotLight2.position.set(50, 100, 0);
+                spotLight2.target.position.set(0, 35, 0);
+                scene.add(spotLight2);
+                scene.add(spotLight2.target);
+                
+                const spotLight3 = new THREE.SpotLight(0xffffff, 2, 300, Math.PI / 5);
+                spotLight3.position.set(-50, 100, 0);
+                spotLight3.target.position.set(0, 35, 0);
+                scene.add(spotLight3);
+                scene.add(spotLight3.target);
+
+                // MASSIVE golden glow around Bitoshi
+                const bitoshiLight1 = new THREE.PointLight(0xffdd00, 5, 200);
+                bitoshiLight1.position.set(0, 50, 0);
+                scene.add(bitoshiLight1);
+                
+                const bitoshiLight2 = new THREE.PointLight(0xffaa00, 4, 150);
+                bitoshiLight2.position.set(0, 30, 30);
+                scene.add(bitoshiLight2);
+                
+                // Front key light
+                const frontLight = new THREE.SpotLight(0xffffff, 2.5, 400, Math.PI / 4);
+                frontLight.position.set(0, 35, 100);
+                frontLight.target.position.set(0, 35, 0);
+                scene.add(frontLight);
+                scene.add(frontLight.target);
+
+                // Reduce fog so Bitoshi is always visible
+                scene.fog = new THREE.FogExp2(0x000000, 0.004);
+
+                const gridCubes = createDistrictGrid();
+                const bitoshi = createBitoshi(scene);
+                bitoshiRef.current = bitoshi;
+                
+                sceneRef.current = { scene, camera, renderer, cubes: gridCubes, bitoshi };
+
+                let lastTime = Date.now();
+                const animate = () => {
+                    requestAnimationFrame(animate);
+                    
+                    const currentTime = Date.now();
+                    const deltaTime = (currentTime - lastTime) / 1000;
+                    lastTime = currentTime;
+                    
+                    // Slower, smoother camera orbit
+                    camera.position.x = Math.sin(currentTime * 0.00005) * 120;
+                    camera.position.z = Math.cos(currentTime * 0.00005) * 120;
+                    camera.position.y = 40 + Math.sin(currentTime * 0.00003) * 10;
+                    camera.lookAt(0, 35, 0); // Look at Bitoshi!
+                    
+                    gridCubes.forEach((cube, i) => {
+                        cube.rotation.y += 0.001;
+                        cube.material.emissiveIntensity = 0.1 + Math.sin(currentTime * 0.001 + i * 0.1) * 0.05;
+                        
+                        if (cube.userData.transactions > 150 && Math.random() > 0.995) {
+                            cube.material.emissiveIntensity = 0.5;
+                        }
+                    });
+                    
+                    animateBitoshi(bitoshi, deltaTime);
+                    
+                    renderer.render(scene, camera);
+                };
+                
+                animate();
+
+                const handleResize = () => {
+                    camera.aspect = window.innerWidth / window.innerHeight;
+                    camera.updateProjectionMatrix();
+                    renderer.setSize(window.innerWidth, window.innerHeight);
+                };
+                
+                window.addEventListener('resize', handleResize);
+
+                return () => {
+                    window.removeEventListener('resize', handleResize);
+                    renderer.dispose();
+                    gridCubes.forEach(cube => {
+                        cube.geometry.dispose();
+                        cube.material.dispose();
+                    });
+                };
+            }, []);
+
+            useEffect(() => {
+                const interval = setInterval(() => {
+                    const newBlock = {
+                        height: 18000000 + Math.floor(Math.random() * 1000000),
+                        hash: '0x' + Math.random().toString(16).substring(2, 18),
+                        timestamp: Date.now(),
+                        transactions: Math.floor(Math.random() * 200),
+                        gasUsed: Math.floor(Math.random() * 15000000),
+                        difficulty: Math.floor(Math.random() * 1000000000000)
+                    };
+                    
+                    setBlockData(prev => [newBlock, ...prev].slice(0, 50));
+                    const stress = (newBlock.gasUsed / 15000000) * 100;
+                    setSystemStress(stress);
+                }, 3000);
+                
+                return () => clearInterval(interval);
+            }, []);
+
+            // Update music intensity when system stress changes
+            useEffect(() => {
+                updateMusicIntensity(systemStress);
+            }, [systemStress]);
+
+            const connectWallet = async () => {
+                if (typeof window.ethereum !== 'undefined') {
+                    try {
+                        const accounts = await window.ethereum.request({ method: 'eth_requestAccounts' });
+                        setWallet(accounts[0]);
+                        
+                        setTimeout(() => {
+                            addBitoshiMessage(`Welcome to the Blockamotoverse, ${accounts[0].substring(0, 6)}...! I'm Bitoshi Blockamoto. The chain recognizes your presence.`);
+                        }, 1000);
+                    } catch (error) {
+                        console.error('Wallet connection failed:', error);
+                    }
+                } else {
+                    alert('Please install MetaMask to connect your wallet and claim districts!');
+                }
+            };
+
+            const addBitoshiMessage = (message) => {
+                console.log('addBitoshiMessage called with:', message);
+                setChatMessages(prev => {
+                    console.log('Previous messages:', prev);
+                    const newMessages = [...prev, { 
+                        role: 'assistant', 
+                        content: message,
+                        timestamp: Date.now()
+                    }];
+                    console.log('New messages:', newMessages);
+                    return newMessages;
+                });
+                
+                if (bitoshiRef.current) {
+                    bitoshiRef.current.userData.isTalking = true;
+                    setTimeout(() => {
+                        if (bitoshiRef.current) {
+                            bitoshiRef.current.userData.isTalking = false;
+                        }
+                    }, message.length * 50);
+                }
+            };
+
+            const sendMessage = () => {
+                if (!chatInput.trim()) return;
+                
+                const userMessage = chatInput;
+                setChatInput('');
+                
+                console.log('Sending message:', userMessage);
+                
+                setChatMessages(prev => [...prev, { 
+                    role: 'user', 
+                    content: userMessage,
+                    timestamp: Date.now()
+                }]);
+                
+                setBitoshiThinking(true);
+                
+                // Immediate response for testing
+                try {
+                    console.log('Getting Bitoshi response for:', userMessage);
+                    const response = getBitoshiResponse(userMessage);
+                    console.log('Bitoshi response:', response);
+                    
+                    // Small delay for animation
+                    setTimeout(() => {
+                        setBitoshiThinking(false);
+                        addBitoshiMessage(response);
+                    }, 500);
+                } catch (error) {
+                    console.error('Error getting response:', error);
+                    setBitoshiThinking(false);
+                    addBitoshiMessage("The blockchain flows in mysterious ways... Ask me again, traveler.");
+                }
+            };
+
+            const openBitoshiChat = () => {
+                setChatOpen(true);
+                if (chatMessages.length === 0) {
+                    addBitoshiMessage("Greetings, traveler. I am Bitoshi Blockamoto. You stand in a realm where every transaction is territory, every block a district. What mysteries of the chain shall we explore together?");
+                }
+            };
+
+            const createAiEntity = (entityData) => {
+                const newEntity = {
+                    id: Date.now(),
+                    name: entityData.name,
+                    type: entityData.type,
+                    attentionMatrix: {
+                        gasPrice: Math.random(),
+                        blockTime: Math.random(),
+                        transactionVolume: Math.random(),
+                        contractCalls: Math.random(),
+                        tokenTransfers: Math.random()
+                    },
+                    homeDistrict: currentDistrict?.height || Math.floor(Math.random() * 20000000),
+                    resources: 100,
+                    level: 1,
+                    memories: [],
+                    specialization: entityData.type
+                };
+                
+                setAiEntities(prev => [...prev, newEntity]);
+                setNftMakerOpen(false);
+                
+                addBitoshiMessage(`Ah, ${entityData.name} emerges! A ${entityData.type} entity... born from the chain itself. Watch as it learns the patterns of this digital realm.`);
+            };
+
+            const createVoidScenario = (phoneInput) => {
+                const hash = phoneInput.split('').reduce((acc, char) => acc + char.charCodeAt(0), 0);
+                
+                const scenarioNames = [
+                    'The DAO Hack Relived',
+                    'Flash Loan Attack Zone',
+                    'MEV Dark Forest',
+                    'NFT Mint Rush Chaos',
+                    'Gas War Battlefield',
+                    'Whale Migration Event',
+                    'Smart Contract Exploit Wasteland',
+                    'Historic Airdrop Paradise',
+                    'Chain Reorg Earthquake',
+                    'Mempool Storm Surge'
+                ];
+                
+                const scenario = {
+                    id: Date.now(),
+                    name: scenarioNames[hash % scenarioNames.length],
+                    phoneNumber: phoneInput,
+                    districtRange: [hash % 20000000, (hash + 1000) % 20000000],
+                    difficulty: Math.floor(hash % 5) + 1,
+                    rewards: {
+                        resources: hash % 1000,
+                        experience: hash % 500
+                    },
+                    environmentalEffects: {
+                        stress: (hash % 100) / 100,
+                        volatility: (hash % 80) / 100,
+                        anomalies: hash % 10
+                    },
+                    activeUntil: Date.now() + (hash % 3600000)
+                };
+                
+                setVoidScenarios(prev => [...prev, scenario]);
+                setBurnerPhoneOpen(false);
+                
+                addBitoshiMessage(`The VOID stirs... ${scenario.name} manifests across Districts ${scenario.districtRange[0].toLocaleString()}-${scenario.districtRange[1].toLocaleString()}. Chaos and opportunity intertwine.`);
+            };
+
+            const portals = {
+                genesis: { 
+                    name: 'Genesis Portal', 
+                    district: 0, 
+                    description: 'The beginning of all chains',
+                    color: '#00ff00'
+                },
+                mempool: { 
+                    name: 'Mempool Observatory', 
+                    description: 'Witness pending transactions',
+                    color: '#ffff00'
+                },
+                timechain: { 
+                    name: 'Timechain Navigator', 
+                    description: 'Browse blockchain history',
+                    color: '#00ffff'
+                },
+                defi: { 
+                    name: 'DeFi Trading Floor', 
+                    description: 'Execute swaps as game mechanics',
+                    color: '#ff00ff'
+                },
+                consensus: { 
+                    name: 'Consensus Chamber', 
+                    description: 'Watch validation in real-time',
+                    color: '#ff8800'
+                },
+                void: { 
+                    name: 'VOID Scenarios', 
+                    description: 'Enter burner phone generated worlds',
+                    color: '#ff0088'
+                }
+            };
+
+            return (
+                <div style={{
+                    width: '100vw',
+                    height: '100vh',
+                    overflow: 'hidden',
+                    background: '#000',
+                    position: 'relative'
+                }}>
+                    <canvas 
+                        ref={canvasRef}
+                        style={{
+                            position: 'absolute',
+                            top: 0,
+                            left: 0,
+                            width: '100%',
+                            height: '100%',
+                            zIndex: 1
+                        }}
+                    />
+
+                    <div style={{
+                        position: 'absolute',
+                        top: 0,
+                        left: 0,
+                        width: '100%',
+                        height: '100%',
+                        zIndex: 10,
+                        pointerEvents: 'none'
+                    }}>
+                        <div style={{
+                            position: 'absolute',
+                            top: 20,
+                            left: 0,
+                            right: 0,
+                            textAlign: 'center',
+                            pointerEvents: 'auto'
+                        }}>
+                            <h1 style={{
+                                fontSize: '3em',
+                                background: 'linear-gradient(45deg, #00ff00, #00ffff, #00ff00)',
+                                backgroundClip: 'text',
+                                WebkitBackgroundClip: 'text',
+                                WebkitTextFillColor: 'transparent',
+                                textShadow: '0 0 30px rgba(0, 255, 0, 0.5)',
+                                fontWeight: 900,
+                                letterSpacing: '0.1em',
+                                marginBottom: 10,
+                                animation: 'pulse 2s ease-in-out infinite'
+                            }}>
+                                BLOCKAMOTOVERSE
+                            </h1>
+                            <p style={{
+                                color: '#0ff',
+                                fontSize: '1.2em',
+                                textShadow: '0 0 10px rgba(0, 255, 255, 0.5)',
+                                fontStyle: 'italic'
+                            }}>
+                                "Some inventions are more like discoveries" - Bitoshi Blockamoto
+                            </p>
+                        </div>
+
+                        <div 
+                            onClick={openBitoshiChat}
+                            className="bitoshi-indicator"
+                            style={{
+                                position: 'absolute',
+                                bottom: chatOpen ? 'auto' : '50%',
+                                left: chatOpen ? 'auto' : '50%',
+                                transform: chatOpen ? 'none' : 'translate(-50%, 50%)',
+                                background: 'rgba(0, 0, 0, 0.9)',
+                                border: '3px solid #ffdd00',
+                                padding: '15px 25px',
+                                cursor: 'pointer',
+                                boxShadow: '0 0 30px rgba(255, 221, 0, 0.6)',
+                                pointerEvents: 'auto',
+                                zIndex: 1000,
+                                display: chatOpen ? 'none' : 'block'
+                            }}>
+                            <div style={{ color: '#ffdd00', fontSize: '1.2em', fontWeight: 'bold', textAlign: 'center' }}>
+                                💬 TALK TO BITOSHI
+                            </div>
+                            <div style={{ color: '#0ff', fontSize: '0.9em', marginTop: 5, textAlign: 'center' }}>
+                                Click to speak with the founder
+                            </div>
+                        </div>
+
+                        {chatOpen && (
+                            <div style={{
+                                position: 'absolute',
+                                bottom: 20,
+                                left: '50%',
+                                transform: 'translateX(-50%)',
+                                width: '90%',
+                                maxWidth: 600,
+                                height: 400,
+                                background: 'rgba(0, 0, 0, 0.95)',
+                                border: '3px solid #ffdd00',
+                                boxShadow: '0 0 40px rgba(255, 221, 0, 0.6)',
+                                display: 'flex',
+                                flexDirection: 'column',
+                                pointerEvents: 'auto',
+                                zIndex: 1000
+                            }}>
+                                <div style={{
+                                    padding: 15,
+                                    borderBottom: '2px solid #ffdd00',
+                                    display: 'flex',
+                                    justifyContent: 'space-between',
+                                    alignItems: 'center'
+                                }}>
+                                    <div>
+                                        <div style={{ color: '#ffdd00', fontSize: '1.3em', fontWeight: 'bold' }}>
+                                            Bitoshi Blockamoto
+                                        </div>
+                                        <div style={{ color: '#0ff', fontSize: '0.9em' }}>
+                                            Founder of the Blockamotoverse
+                                        </div>
+                                    </div>
+                                    <button onClick={() => setChatOpen(false)} style={{
+                                        background: 'transparent',
+                                        border: '2px solid #f00',
+                                        color: '#f00',
+                                        padding: '8px 16px',
+                                        cursor: 'pointer',
+                                        fontFamily: 'inherit',
+                                        fontSize: '1em',
+                                        fontWeight: 'bold'
+                                    }}>
+                                        ✕
+                                    </button>
+                                </div>
+
+                                <div style={{
+                                    flex: 1,
+                                    overflowY: 'auto',
+                                    padding: 15,
+                                    display: 'flex',
+                                    flexDirection: 'column',
+                                    gap: 10
+                                }}>
+                                    {chatMessages.map((msg, i) => (
+                                        <div key={i} className="chat-bubble" style={{
+                                            alignSelf: msg.role === 'user' ? 'flex-end' : 'flex-start',
+                                            maxWidth: '80%'
+                                        }}>
+                                            <div style={{
+                                                background: msg.role === 'user' ? 'rgba(0, 255, 0, 0.2)' : 'rgba(255, 221, 0, 0.2)',
+                                                border: `2px solid ${msg.role === 'user' ? '#0f0' : '#ffdd00'}`,
+                                                padding: '12px 16px',
+                                                color: msg.role === 'user' ? '#0f0' : '#ffdd00',
+                                                fontSize: '0.95em',
+                                                lineHeight: 1.5
+                                            }}>
+                                                {msg.content}
+                                            </div>
+                                        </div>
+                                    ))}
+                                    
+                                    {bitoshiThinking && (
+                                        <div style={{
+                                            alignSelf: 'flex-start',
+                                            background: 'rgba(255, 221, 0, 0.2)',
+                                            border: '2px solid #ffdd00',
+                                            padding: '12px 16px',
+                                            color: '#ffdd00',
+                                            fontStyle: 'italic'
+                                        }}>
+                                            Bitoshi is contemplating...
+                                        </div>
+                                    )}
+                                </div>
+
+                                <div style={{
+                                    padding: 15,
+                                    borderTop: '2px solid #ffdd00',
+                                    display: 'flex',
+                                    gap: 10
+                                }}>
+                                    <input
+                                        type="text"
+                                        value={chatInput}
+                                        onChange={(e) => setChatInput(e.target.value)}
+                                        onKeyDown={(e) => {
+                                            if (e.key === 'Enter') {
+                                                e.preventDefault();
+                                                sendMessage();
+                                            }
+                                        }}
+                                        placeholder="Ask Bitoshi about the Blockamotoverse..."
+                                        style={{
+                                            flex: 1,
+                                            background: '#001100',
+                                            border: '2px solid #0f0',
+                                            color: '#0f0',
+                                            padding: 12,
+                                            fontSize: '1em',
+                                            fontFamily: 'inherit'
+                                        }}
+                                    />
+                                    <button onClick={sendMessage} disabled={bitoshiThinking} style={{
+                                        background: bitoshiThinking ? '#333' : 'linear-gradient(135deg, #ffdd00, #ffaa00)',
+                                        border: '2px solid #ffdd00',
+                                        color: '#000',
+                                        padding: '12px 24px',
+                                        fontSize: '1em',
+                                        fontWeight: 'bold',
+                                        cursor: bitoshiThinking ? 'not-allowed' : 'pointer',
+                                        fontFamily: 'inherit'
+                                    }}>
+                                        SEND
+                                    </button>
+                                </div>
+                            </div>
+                        )}
+
+                        <div style={{
+                            position: 'absolute',
+                            top: 20,
+                            right: 20,
+                            pointerEvents: 'auto',
+                            display: 'flex',
+                            gap: 15
+                        }}>
+                            {/* Music Toggle */}
+                            <button onClick={toggleMusic} style={{
+                                background: musicEnabled ? 'linear-gradient(135deg, #ffdd00, #ffaa00)' : 'rgba(0, 0, 0, 0.9)',
+                                border: '2px solid #ffdd00',
+                                padding: '12px 24px',
+                                color: musicEnabled ? '#000' : '#ffdd00',
+                                fontSize: '1.2em',
+                                fontWeight: 'bold',
+                                cursor: 'pointer',
+                                boxShadow: musicEnabled ? '0 0 20px rgba(255, 221, 0, 0.6)' : '0 0 10px rgba(255, 221, 0, 0.3)',
+                                transition: 'all 0.3s',
+                                fontFamily: 'inherit',
+                                borderRadius: 0
+                            }}>
+                                {musicEnabled ? '🎵 MUSIC ON' : '🔇 MUSIC OFF'}
+                            </button>
+
+                            {/* Wallet */}
+                            {!wallet ? (
+                                <button onClick={connectWallet} style={{
+                                    background: 'linear-gradient(135deg, #00ff00, #00cc00)',
+                                    border: '2px solid #0f0',
+                                    padding: '12px 24px',
+                                    color: '#000',
+                                    fontSize: '1em',
+                                    fontWeight: 'bold',
+                                    cursor: 'pointer',
+                                    boxShadow: '0 0 20px rgba(0, 255, 0, 0.4)',
+                                    transition: 'all 0.3s',
+                                    fontFamily: 'inherit',
+                                    borderRadius: 0
+                                }}>
+                                    CONNECT WALLET
+                                </button>
+                            ) : (
+                                <div style={{
+                                    background: 'rgba(0, 0, 0, 0.9)',
+                                    border: '2px solid #0f0',
+                                    padding: '12px 20px',
+                                    color: '#0f0',
+                                    boxShadow: '0 0 20px rgba(0, 255, 0, 0.3)'
+                                }}>
+                                    <div style={{ fontSize: '0.9em', marginBottom: 5 }}>CONNECTED</div>
+                                    <div style={{ fontFamily: 'monospace' }}>
+                                        {wallet.substring(0, 6)}...{wallet.substring(38)}
+                                    </div>
+                                </div>
+                            )}
+                        </div>
+
+                        <div style={{
+                            position: 'absolute',
+                            top: 120,
+                            right: 20,
+                            background: 'rgba(0, 0, 0, 0.9)',
+                            border: '2px solid #0f0',
+                            padding: 15,
+                            minWidth: 200,
+                            boxShadow: '0 0 20px rgba(0, 255, 0, 0.3)',
+                            pointerEvents: 'auto'
+                        }}>
+                            <div style={{ color: '#0f0', marginBottom: 10, fontSize: '1.1em', fontWeight: 'bold' }}>
+                                NETWORK STRESS
+                            </div>
+                            <div style={{ 
+                                width: '100%', 
+                                height: 20, 
+                                background: '#001100',
+                                border: '1px solid #0f0',
+                                position: 'relative',
+                                overflow: 'hidden'
+                            }}>
+                                <div style={{
+                                    position: 'absolute',
+                                    left: 0,
+                                    top: 0,
+                                    height: '100%',
+                                    width: `${systemStress}%`,
+                                    background: systemStress > 70 ? '#ff0000' : systemStress > 40 ? '#ffff00' : '#00ff00',
+                                    boxShadow: '0 0 10px currentColor',
+                                    transition: 'all 0.5s'
+                                }} />
+                            </div>
+                            <div style={{ color: '#0ff', marginTop: 5, fontSize: '0.9em' }}>
+                                {systemStress.toFixed(1)}% - {systemStress > 70 ? 'CRITICAL' : systemStress > 40 ? 'ELEVATED' : 'STABLE'}
+                            </div>
+                        </div>
+
+                        <div style={{
+                            position: 'absolute',
+                            left: 20,
+                            top: 120,
+                            background: 'rgba(0, 0, 0, 0.9)',
+                            border: '2px solid #0f0',
+                            padding: 20,
+                            maxWidth: 300,
+                            boxShadow: '0 0 20px rgba(0, 255, 0, 0.3)',
+                            pointerEvents: 'auto',
+                            maxHeight: '60vh',
+                            overflowY: 'auto'
+                        }}>
+                            <div style={{ color: '#0f0', marginBottom: 15, fontSize: '1.2em', fontWeight: 'bold' }}>
+                                PORTALS
+                            </div>
+                            {Object.entries(portals).map(([key, portal]) => (
+                                <div 
+                                    key={key}
+                                    onClick={() => {
+                                        setActivePortal(key);
+                                        addBitoshiMessage(`Ah, you've entered the ${portal.name}. ${portal.description}...`);
+                                    }}
+                                    style={{
+                                        padding: '10px',
+                                        marginBottom: 8,
+                                        background: activePortal === key ? 'rgba(0, 255, 0, 0.2)' : 'transparent',
+                                        border: `1px solid ${activePortal === key ? portal.color : '#0f0'}`,
+                                        cursor: 'pointer',
+                                        transition: 'all 0.3s',
+                                        color: activePortal === key ? portal.color : '#0f0'
+                                    }}>
+                                    <div style={{ fontWeight: 'bold', marginBottom: 3 }}>{portal.name}</div>
+                                    <div style={{ fontSize: '0.8em', opacity: 0.8 }}>{portal.description}</div>
+                                </div>
+                            ))}
+                        </div>
+
+                        <div style={{
+                            position: 'absolute',
+                            right: 20,
+                            bottom: 20,
+                            background: 'rgba(0, 0, 0, 0.9)',
+                            border: '2px solid #0f0',
+                            padding: 15,
+                            width: 300,
+                            maxHeight: 400,
+                            overflow: 'auto',
+                            boxShadow: '0 0 20px rgba(0, 255, 0, 0.3)',
+                            pointerEvents: 'auto'
+                        }}>
+                            <div style={{ color: '#0f0', marginBottom: 10, fontSize: '1.1em', fontWeight: 'bold' }}>
+                                LIVE DISTRICTS
+                            </div>
+                            {blockData.slice(0, 10).map((block, i) => (
+                                <div key={i} style={{
+                                    padding: '8px',
+                                    marginBottom: 6,
+                                    background: 'rgba(0, 255, 0, 0.05)',
+                                    border: '1px solid #0f0',
+                                    fontSize: '0.85em',
+                                    animation: 'slideIn 0.5s'
+                                }}>
+                                    <div style={{ color: '#0ff', fontWeight: 'bold' }}>
+                                        District #{block.height.toLocaleString()}
+                                    </div>
+                                    <div style={{ color: '#0f0', marginTop: 3 }}>
+                                        {block.transactions} parcels
+                                    </div>
+                                    <div style={{ color: '#0f0', fontSize: '0.9em', opacity: 0.7 }}>
+                                        {block.hash.substring(0, 16)}...
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+
+                        <div style={{
+                            position: 'absolute',
+                            bottom: 20,
+                            left: 20,
+                            display: 'flex',
+                            gap: 15,
+                            flexWrap: 'wrap',
+                            maxWidth: '50vw',
+                            pointerEvents: 'auto'
+                        }}>
+                            <button onClick={() => setNftMakerOpen(true)} style={{
+                                background: 'rgba(0, 0, 0, 0.9)',
+                                border: '2px solid #0f0',
+                                padding: '15px 25px',
+                                color: '#0f0',
+                                fontSize: '1.1em',
+                                fontWeight: 'bold',
+                                cursor: 'pointer',
+                                boxShadow: '0 0 15px rgba(0, 255, 0, 0.4)',
+                                transition: 'all 0.3s',
+                                fontFamily: 'inherit'
+                            }}>
+                                CREATE AI ENTITY
+                            </button>
+
+                            <button onClick={() => setBurnerPhoneOpen(true)} style={{
+                                background: 'rgba(0, 0, 0, 0.9)',
+                                border: '2px solid #ff00ff',
+                                padding: '15px 25px',
+                                color: '#ff00ff',
+                                fontSize: '1.1em',
+                                fontWeight: 'bold',
+                                cursor: 'pointer',
+                                boxShadow: '0 0 15px rgba(255, 0, 255, 0.4)',
+                                transition: 'all 0.3s',
+                                fontFamily: 'inherit'
+                            }}>
+                                BURNER PHONE VOID
+                            </button>
+
+                            <div style={{
+                                background: 'rgba(0, 0, 0, 0.9)',
+                                border: '2px solid #0ff',
+                                padding: '15px 20px',
+                                color: '#0ff',
+                                boxShadow: '0 0 15px rgba(0, 255, 255, 0.4)'
+                            }}>
+                                <div style={{ fontSize: '0.9em', opacity: 0.8 }}>AI ENTITIES</div>
+                                <div style={{ fontSize: '1.5em', fontWeight: 'bold' }}>{aiEntities.length}</div>
+                            </div>
+
+                            <div style={{
+                                background: 'rgba(0, 0, 0, 0.9)',
+                                border: '2px solid #ff00ff',
+                                padding: '15px 20px',
+                                color: '#ff00ff',
+                                boxShadow: '0 0 15px rgba(255, 0, 255, 0.4)'
+                            }}>
+                                <div style={{ fontSize: '0.9em', opacity: 0.8 }}>VOID SCENARIOS</div>
+                                <div style={{ fontSize: '1.5em', fontWeight: 'bold' }}>{voidScenarios.length}</div>
+                            </div>
+                        </div>
+
+                        {nftMakerOpen && (
+                            <div style={{
+                                position: 'fixed',
+                                top: 0,
+                                left: 0,
+                                width: '100%',
+                                height: '100%',
+                                background: 'rgba(0, 0, 0, 0.95)',
+                                display: 'flex',
+                                alignItems: 'center',
+                                justifyContent: 'center',
+                                zIndex: 100,
+                                pointerEvents: 'auto'
+                            }}>
+                                <div style={{
+                                    background: '#000',
+                                    border: '3px solid #0f0',
+                                    padding: 40,
+                                    maxWidth: 600,
+                                    width: '90%',
+                                    boxShadow: '0 0 50px rgba(0, 255, 0, 0.5)'
+                                }}>
+                                    <h2 style={{ color: '#0f0', marginBottom: 30, fontSize: '2em' }}>CREATE AI ENTITY</h2>
+                                    
+                                    <div style={{ marginBottom: 20 }}>
+                                        <label style={{ color: '#0ff', display: 'block', marginBottom: 8 }}>Entity Name</label>
+                                        <input 
+                                            type="text"
+                                            id="entity-name"
+                                            placeholder="Enter entity name..."
+                                            style={{
+                                                width: '100%',
+                                                padding: 12,
+                                                background: '#001100',
+                                                border: '2px solid #0f0',
+                                                color: '#0f0',
+                                                fontSize: '1.1em',
+                                                fontFamily: 'inherit'
+                                            }}
+                                        />
+                                    </div>
+
+                                    <div style={{ marginBottom: 30 }}>
+                                        <label style={{ color: '#0ff', display: 'block', marginBottom: 8 }}>Specialization</label>
+                                        <select id="entity-type" style={{
+                                            width: '100%',
+                                            padding: 12,
+                                            background: '#001100',
+                                            border: '2px solid #0f0',
+                                            color: '#0f0',
+                                            fontSize: '1.1em',
+                                            fontFamily: 'inherit'
+                                        }}>
+                                            <option value="trader">Trader - DeFi focused</option>
+                                            <option value="explorer">Explorer - Frontier districts</option>
+                                            <option value="builder">Builder - Contract deployment</option>
+                                            <option value="historian">Historian - Archive curator</option>
+                                        </select>
+                                    </div>
+
+                                    <div style={{ display: 'flex', gap: 15 }}>
+                                        <button onClick={() => {
+                                            const name = document.getElementById('entity-name').value;
+                                            const type = document.getElementById('entity-type').value;
+                                            if (name) {
+                                                createAiEntity({ name, type });
+                                            } else {
+                                                alert('Please enter an entity name');
+                                            }
+                                        }} style={{
+                                            flex: 1,
+                                            padding: '15px',
+                                            background: 'linear-gradient(135deg, #00ff00, #00cc00)',
+                                            border: '2px solid #0f0',
+                                            color: '#000',
+                                            fontSize: '1.2em',
+                                            fontWeight: 'bold',
+                                            cursor: 'pointer',
+                                            boxShadow: '0 0 20px rgba(0, 255, 0, 0.5)',
+                                            fontFamily: 'inherit'
+                                        }}>
+                                            MINT ENTITY
+                                        </button>
+
+                                        <button onClick={() => setNftMakerOpen(false)} style={{
+                                            flex: 1,
+                                            padding: '15px',
+                                            background: 'transparent',
+                                            border: '2px solid #f00',
+                                            color: '#f00',
+                                            fontSize: '1.2em',
+                                            fontWeight: 'bold',
+                                            cursor: 'pointer',
+                                            fontFamily: 'inherit'
+                                        }}>
+                                            CANCEL
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        )}
+
+                        {burnerPhoneOpen && (
+                            <div style={{
+                                position: 'fixed',
+                                top: 0,
+                                left: 0,
+                                width: '100%',
+                                height: '100%',
+                                background: 'rgba(0, 0, 0, 0.95)',
+                                display: 'flex',
+                                alignItems: 'center',
+                                justifyContent: 'center',
+                                zIndex: 100,
+                                pointerEvents: 'auto'
+                            }}>
+                                <div style={{
+                                    background: '#000',
+                                    border: '3px solid #ff00ff',
+                                    padding: 40,
+                                    maxWidth: 600,
+                                    width: '90%',
+                                    maxHeight: '80vh',
+                                    overflowY: 'auto',
+                                    boxShadow: '0 0 50px rgba(255, 0, 255, 0.5)'
+                                }}>
+                                    <h2 style={{ color: '#ff00ff', marginBottom: 20, fontSize: '2em' }}>BURNER PHONE VOID</h2>
+                                    <p style={{ color: '#0ff', marginBottom: 30, fontSize: '1.1em' }}>
+                                        Enter a phone number or seed to generate a unique VOID scenario. The blockchain will manifest your chaos.
+                                    </p>
+                                    
+                                    <div style={{ marginBottom: 30 }}>
+                                        <label style={{ color: '#ff00ff', display: 'block', marginBottom: 8 }}>Phone Number / Seed</label>
+                                        <input 
+                                            type="text"
+                                            id="burner-input"
+                                            placeholder="+1234567890 or any seed..."
+                                            style={{
+                                                width: '100%',
+                                                padding: 12,
+                                                background: '#110011',
+                                                border: '2px solid #ff00ff',
+                                                color: '#ff00ff',
+                                                fontSize: '1.1em',
+                                                fontFamily: 'inherit'
+                                            }}
+                                        />
+                                    </div>
+
+                                    <div style={{ display: 'flex', gap: 15, marginBottom: 30 }}>
+                                        <button onClick={() => {
+                                            const input = document.getElementById('burner-input').value;
+                                            if (input) {
+                                                createVoidScenario(input);
+                                            } else {
+                                                alert('Please enter a phone number or seed');
+                                            }
+                                        }} style={{
+                                            flex: 1,
+                                            padding: '15px',
+                                            background: 'linear-gradient(135deg, #ff00ff, #cc00cc)',
+                                            border: '2px solid #ff00ff',
+                                            color: '#000',
+                                            fontSize: '1.2em',
+                                            fontWeight: 'bold',
+                                            cursor: 'pointer',
+                                            boxShadow: '0 0 20px rgba(255, 0, 255, 0.5)',
+                                            fontFamily: 'inherit'
+                                        }}>
+                                            MANIFEST VOID
+                                        </button>
+
+                                        <button onClick={() => setBurnerPhoneOpen(false)} style={{
+                                            flex: 1,
+                                            padding: '15px',
+                                            background: 'transparent',
+                                            border: '2px solid #f00',
+                                            color: '#f00',
+                                            fontSize: '1.2em',
+                                            fontWeight: 'bold',
+                                            cursor: 'pointer',
+                                            fontFamily: 'inherit'
+                                        }}>
+                                            CANCEL
+                                        </button>
+                                    </div>
+
+                                    {voidScenarios.length > 0 && (
+                                        <div style={{ borderTop: '1px solid #ff00ff', paddingTop: 20 }}>
+                                            <h3 style={{ color: '#ff00ff', marginBottom: 15 }}>Active VOID Scenarios</h3>
+                                            {voidScenarios.map(scenario => (
+                                                <div key={scenario.id} style={{
+                                                    padding: 12,
+                                                    marginBottom: 10,
+                                                    background: 'rgba(255, 0, 255, 0.1)',
+                                                    border: '1px solid #ff00ff',
+                                                    color: '#ff00ff'
+                                                }}>
+                                                    <div style={{ fontWeight: 'bold', fontSize: '1.1em' }}>{scenario.name}</div>
+                                                    <div style={{ fontSize: '0.9em', marginTop: 5 }}>
+                                                        Districts {scenario.districtRange[0].toLocaleString()} - {scenario.districtRange[1].toLocaleString()}
+                                                    </div>
+                                                    <div style={{ fontSize: '0.85em', marginTop: 3, opacity: 0.8 }}>
+                                                        Difficulty: {'★'.repeat(scenario.difficulty)}
+                                                    </div>
+                                                    <div style={{ fontSize: '0.8em', marginTop: 5, color: '#0ff' }}>
+                                                        Rewards: {scenario.rewards.resources} resources, {scenario.rewards.experience} XP
+                                                    </div>
+                                                </div>
+                                            ))}
+                                        </div>
+                                    )}
+                                </div>
+                            </div>
+                        )}
+
+                        {aiEntities.length > 0 && (
+                            <div style={{
+                                position: 'absolute',
+                                left: 340,
+                                top: 120,
+                                background: 'rgba(0, 0, 0, 0.95)',
+                                border: '2px solid #0ff',
+                                padding: 20,
+                                maxWidth: 300,
+                                maxHeight: 400,
+                                overflow: 'auto',
+                                boxShadow: '0 0 20px rgba(0, 255, 255, 0.4)',
+                                pointerEvents: 'auto'
+                            }}>
+                                <h3 style={{ color: '#0ff', marginBottom: 15, fontSize: '1.2em' }}>YOUR AI ENTITIES</h3>
+                                {aiEntities.map(entity => (
+                                    <div key={entity.id} style={{
+                                        padding: 12,
+                                        marginBottom: 10,
+                                        background: 'rgba(0, 255, 255, 0.1)',
+                                        border: '1px solid #0ff'
+                                    }}>
+                                        <div style={{ color: '#0ff', fontWeight: 'bold', marginBottom: 5 }}>
+                                            {entity.name}
+                                        </div>
+                                        <div style={{ color: '#0f0', fontSize: '0.9em' }}>
+                                            {entity.specialization.toUpperCase()} • Level {entity.level}
+                                        </div>
+                                        <div style={{ fontSize: '0.85em', marginTop: 5, color: '#0f0' }}>
+                                            Home: District #{entity.homeDistrict.toLocaleString()}
+                                        </div>
+                                        <div style={{ fontSize: '0.85em', color: '#0f0' }}>
+                                            Resources: {entity.resources}
+                                        </div>
+                                    </div>
+                                ))}
+                            </div>
+                        )}
+                    </div>
+                </div>
+            );
+        };
+
+        ReactDOM.render(<Blockamotoverse />, document.getElementById('root'));
+    </script>
+</body>
+</html>
