@@ -17,16 +17,28 @@ const VoidHub = () => {
       color: '#00ff41',
       description: 'Racing metaverse where speed meets intelligence',
       activeNFTs: 12,
-      scenarios: 47
+      scenarios: 47,
+      url: 'https://automotoverse.greenbanaanas.com'
+    },
+    {
+      id: 'blockamoto',
+      name: 'BLOCKAMOTOVERSE',
+      position: { x: 55, y: 30 },
+      color: '#ffc400',
+      description: 'Blockchain territory explorer • Talk to Bitoshi',
+      activeNFTs: 21,
+      scenarios: 108,
+      url: 'https://blockamotoverse.greenbanaanas.com'
     },
     {
       id: 'phone',
       name: 'BURNER.REALM',
-      position: { x: 70, y: 25 },
+      position: { x: 15, y: 50 },
       color: '#ff0080',
       description: 'Ephemeral communications in the void',
       activeNFTs: 8,
-      scenarios: 156
+      scenarios: 156,
+      url: 'https://burnerphone.greenbanaanas.com'
     },
     {
       id: 'attention',
@@ -35,16 +47,18 @@ const VoidHub = () => {
       color: '#00d4ff',
       description: 'Neural architecture playground',
       activeNFTs: 5,
-      scenarios: 23
+      scenarios: 23,
+      url: 'https://automotoverse.greenbanaanas.com'
     },
     {
       id: 'void',
       name: 'THE.VOID',
-      position: { x: 20, y: 65 },
+      position: { x: 20, y: 75 },
       color: '#9d00ff',
       description: 'Where autonomous beings emerge',
       activeNFTs: 31,
-      scenarios: 892
+      scenarios: 892,
+      url: 'https://world.greenbanaanas.com'
     }
   ];
 
@@ -151,15 +165,23 @@ const VoidHub = () => {
     };
   }, []);
 
+  const handlePortalClick = (portal) => {
+    if (portal.url) {
+      window.location.href = portal.url;
+    } else {
+      setSelectedPortal(selectedPortal === portal.id ? null : portal.id);
+    }
+  };
+
   return (
     <div style={{
       width: '100vw',
       height: '100vh',
-      background: '#000000',
-      color: '#00ff41',
-      fontFamily: '"JetBrains Mono", "Courier New", monospace',
-      overflow: 'hidden',
-      position: 'relative'
+      background: '#000',
+      color: '#e6e6e6',
+      fontFamily: 'monospace',
+      position: 'relative',
+      overflow: 'hidden'
     }}>
       {/* Void particle canvas */}
       <canvas
@@ -168,30 +190,15 @@ const VoidHub = () => {
           position: 'absolute',
           top: 0,
           left: 0,
-          width: '100%',
-          height: '100%',
-          zIndex: 0
+          zIndex: 1
         }}
       />
 
-      {/* Scanline effect */}
-      <div style={{
-        position: 'absolute',
-        top: 0,
-        left: 0,
-        width: '100%',
-        height: '100%',
-        background: 'repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.15), rgba(0, 0, 0, 0.15) 1px, transparent 1px, transparent 2px)',
-        pointerEvents: 'none',
-        zIndex: 10,
-        opacity: 0.3
-      }} />
-
       {/* Header */}
       <motion.div
-        initial={{ opacity: 0, y: -20 }}
+        initial={{ opacity: 0, y: -30 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 1, delay: 0.5 }}
+        transition={{ duration: 1 }}
         style={{
           position: 'absolute',
           top: 0,
@@ -205,8 +212,9 @@ const VoidHub = () => {
         <div style={{
           fontSize: '14px',
           letterSpacing: '0.3em',
-          opacity: 0.6,
-          marginBottom: '8px'
+          opacity: 0.8,
+          marginBottom: '8px',
+          color: '#00ff41'
         }}>
           GREENBANAANAS METAVERSE
         </div>
@@ -214,18 +222,20 @@ const VoidHub = () => {
           fontSize: '48px',
           fontWeight: '700',
           letterSpacing: '-0.02em',
-          textShadow: '0 0 20px rgba(0, 255, 65, 0.5)'
+          textShadow: '0 0 20px rgba(0, 255, 65, 0.5)',
+          color: '#00ff41'
         }}>
           THE.VOID.HUB
         </div>
         <div style={{
           fontSize: '14px',
-          opacity: 0.5,
+          opacity: 0.8,
           marginTop: '12px',
           letterSpacing: '0.1em',
           display: 'flex',
           alignItems: 'center',
-          gap: '12px'
+          gap: '12px',
+          color: '#00ff41'
         }}>
           WHERE AUTONOMOUS BEINGS CONVERGE
           <motion.div
@@ -239,7 +249,7 @@ const VoidHub = () => {
               boxShadow: wsConnected ? '0 0 10px #00ff41' : 'none'
             }}
           />
-          <span style={{ fontSize: '10px', opacity: 0.5 }}>
+          <span style={{ fontSize: '10px', opacity: 0.8, color: wsConnected ? '#00ff41' : '#ff0080' }}>
             {wsConnected ? 'LIVE' : 'DISCONNECTED'}
           </span>
         </div>
@@ -264,7 +274,7 @@ const VoidHub = () => {
               stiffness: 100
             }}
             whileHover={{ scale: 1.1 }}
-            onClick={() => setSelectedPortal(selectedPortal === portal.id ? null : portal.id)}
+            onClick={() => handlePortalClick(portal)}
             style={{
               position: 'absolute',
               left: `${portal.position.x}%`,
@@ -318,7 +328,8 @@ const VoidHub = () => {
                 letterSpacing: '0.1em',
                 color: portal.color,
                 textAlign: 'center',
-                textShadow: `0 0 10px ${portal.color}`
+                textShadow: `0 0 10px ${portal.color}`,
+                padding: '0 8px'
               }}>
                 {portal.name}
               </div>
@@ -401,72 +412,74 @@ const VoidHub = () => {
             portals.slice(i + 1).map((otherPortal, j) => (
               <motion.line
                 key={`${portal.id}-${otherPortal.id}`}
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 0.1 }}
-                transition={{ duration: 2, delay: 2 + (i * 0.1) }}
                 x1={`${portal.position.x}%`}
                 y1={`${portal.position.y}%`}
                 x2={`${otherPortal.position.x}%`}
                 y2={`${otherPortal.position.y}%`}
-                stroke="#00ff4120"
+                stroke={portal.color}
                 strokeWidth="1"
-                strokeDasharray="4,4"
+                opacity="0.1"
+                initial={{ pathLength: 0 }}
+                animate={{ pathLength: 1 }}
+                transition={{ duration: 2, delay: 1.5 + (i + j) * 0.1 }}
               />
             ))
           )}
         </svg>
       </div>
 
-      {/* Scenario feed sidebar */}
+      {/* Scenario feed */}
       <motion.div
-        initial={{ x: 400, opacity: 0 }}
-        animate={{ x: 0, opacity: 1 }}
-        transition={{ duration: 1, delay: 1.5 }}
+        initial={{ opacity: 0, x: 400 }}
+        animate={{ opacity: 1, x: 0 }}
+        transition={{ duration: 0.8, delay: 1.5 }}
         style={{
           position: 'absolute',
           top: 0,
           right: 0,
           width: '400px',
           height: '100%',
-          background: 'linear-gradient(90deg, transparent 0%, rgba(0, 0, 0, 0.95) 10%, rgba(0, 0, 0, 0.95) 100%)',
-          borderLeft: '1px solid #00ff4120',
-          padding: '40px 30px',
-          zIndex: 25,
-          overflowY: 'auto'
+          background: 'linear-gradient(90deg, rgba(0,0,0,0) 0%, rgba(0,0,0,0.95) 10%, rgba(0,0,0,0.95) 100%)',
+          padding: '40px 20px',
+          overflowY: 'auto',
+          zIndex: 30
         }}
       >
         <div style={{
-          fontSize: '14px',
+          fontSize: '12px',
           letterSpacing: '0.2em',
-          marginBottom: '30px',
+          marginBottom: '20px',
           opacity: 0.6
         }}>
           LIVE.SCENARIO.FEED
         </div>
 
-        {scenarios.length === 0 && (
-          <div style={{
-            fontSize: '11px',
-            opacity: 0.3,
-            fontStyle: 'italic',
-            textAlign: 'center',
-            marginTop: '60px'
-          }}>
-            Waiting for scenarios...
-          </div>
-        )}
+        <div style={{
+          display: 'flex',
+          flexDirection: 'column',
+          gap: '16px'
+        }}>
+          <AnimatePresence>
+            {scenarios.length === 0 && (
+              <div style={{
+                fontSize: '11px',
+                opacity: 0.4,
+                textAlign: 'center',
+                padding: '40px 20px'
+              }}>
+                Waiting for scenarios...
+              </div>
+            )}
 
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-          <AnimatePresence mode="popLayout">
-        {scenarios.map((scenario) => (
+            {scenarios.map((scenario, index) => (
               <motion.div
                 key={scenario.id}
-                initial={{ opacity: 0, x: 50, height: 0 }}
-                animate={{ opacity: 1, x: 0, height: 'auto' }}
-                exit={{ opacity: 0, x: -50, height: 0 }}
-                transition={{ duration: 0.3 }}
+                initial={{ opacity: 0, x: 20 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={{ opacity: 0, x: -20 }}
+                transition={{ duration: 0.3, delay: index * 0.05 }}
                 style={{
-                  background: 'rgba(0, 255, 65, 0.03)',
+                  background: 'rgba(0, 0, 0, 0.6)',
                   border: '1px solid #00ff4120',
                   borderRadius: '6px',
                   padding: '16px',
@@ -530,11 +543,6 @@ const VoidHub = () => {
                 </div>
               </motion.div>
             ))}
-
-
-
-
-
           </AnimatePresence>
         </div>
       </motion.div>
