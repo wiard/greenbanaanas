@@ -149,3 +149,16 @@ Greenbanaanas features a living, breathing metaverse powered by the World Engine
 - Player coalitions reduce event impact (cooperation matters)
 - Live monitoring at https://worldengine.greenbanaanas.com
 
+
+---
+
+## 🌍 Blockchain Architecture
+
+Greenbanaanas is designed as a **wereld_op_de_blockchain** system, where different blockchains
+each fulfill a specific architectural role (canon, rules, objects, identity, collectibles).
+
+For the full architectural design and rationale, see:
+
+👉 **[blockchains.md](./blockchains.md)**  
+*A detailed multi-chain architecture covering Bitcoin, Ethereum, Solana, Cardano and Sui.*
+
