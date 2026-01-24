@@ -449,6 +449,7 @@ const VoidHub = () => {
           fontSize: '12px',
           letterSpacing: '0.2em',
           marginBottom: '20px',
+          color: '#00ff41',
           opacity: 0.6
         }}>
           LIVE.SCENARIO.FEED
@@ -464,6 +465,7 @@ const VoidHub = () => {
               <div style={{
                 fontSize: '11px',
                 opacity: 0.4,
+                color: '#00ff41',
                 textAlign: 'center',
                 padding: '40px 20px'
               }}>
