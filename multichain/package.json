@@ -1,0 +1,38 @@
+{
+  "name": "greenbanaanas-multichain",
+  "version": "1.0.0",
+  "description": "World engine that orchestrates multiple blockchains for Greenbanaanas",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "build": "tsc",
+    "demo": "ts-node examples/demo.ts",
+    "test": "jest",
+    "dev": "ts-node-dev --respawn examples/demo.ts"
+  },
+  "keywords": [
+    "blockchain",
+    "multi-chain",
+    "nft",
+    "gaming",
+    "metaverse",
+    "bitcoin",
+    "ethereum",
+    "solana",
+    "cardano",
+    "sui"
+  ],
+  "author": "Wiard Boonstra",
+  "license": "MIT",
+  "dependencies": {
+    "crypto": "^1.0.1"
+  },
+  "devDependencies": {
+    "@types/node": "^20.0.0",
+    "ts-node": "^10.9.2",
+    "ts-node-dev": "^2.0.0",
+    "typescript": "^5.3.3",
+    "jest": "^29.7.0",
+    "@types/jest": "^29.5.11"
+  }
+}
