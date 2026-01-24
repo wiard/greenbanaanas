@@ -13,6 +13,14 @@ const PORTALS = [
     color: '#00ff41'
   },
   {
+    id: 'blockamotoverse',
+    name: 'BLOCKAMOTOVERSE',
+    url: 'https://blockamotoverse.greenbanaanas.com',
+    icon: '🎩',
+    description: 'Blockchain Territory • Talk to Bitoshi',
+    color: '#ffc400'
+  },
+  {
     id: 'automotoverse',
     name: 'AUTOMOTOVERSE',
     url: 'https://automotoverse.greenbanaanas.com',
