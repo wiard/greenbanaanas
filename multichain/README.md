@@ -51,3 +51,10 @@ npm test
 - [ ] Cardano burner phones
 - [ ] Solana collectibles
 - [ ] Full integration tests
+
+## 📚 Documentation
+
+- **[CHAIN_STRATEGY.md](./docs/CHAIN_STRATEGY.md)** - Why each blockchain and implementation strategy
+- **[ARCHITECTURE.md](./docs/ARCHITECTURE.md)** - Technical deep dive
+- **[IMPLEMENTATION.md](./docs/IMPLEMENTATION.md)** - How to implement real chains
+- **[QUICKSTART.md](./QUICKSTART.md)** - Get started in 5 minutes
