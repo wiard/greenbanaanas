@@ -58,3 +58,24 @@ npm test
 - **[ARCHITECTURE.md](./docs/ARCHITECTURE.md)** - Technical deep dive
 - **[IMPLEMENTATION.md](./docs/IMPLEMENTATION.md)** - How to implement real chains
 - **[QUICKSTART.md](./QUICKSTART.md)** - Get started in 5 minutes
+
+## 📚 Documentation
+
+Complete guides for understanding and implementing the multi-chain orchestrator:
+
+- **[QUICKSTART.md](./QUICKSTART.md)** - Get started in 5 minutes
+- **[CHAIN_STRATEGY.md](./docs/CHAIN_STRATEGY.md)** - Why each blockchain and cost analysis
+- **[INTEGRATION_MAP.md](./docs/INTEGRATION_MAP.md)** - How to integrate with existing Greenbanaanas
+- **[ARCHITECTURE.md](./docs/ARCHITECTURE.md)** - Technical deep dive into system design
+- **[IMPLEMENTATION.md](./docs/IMPLEMENTATION.md)** - How to implement real blockchain connections
+
+### Documentation Overview
+```
+docs/
+├── CHAIN_STRATEGY.md      # Strategic: Why 5 chains, costs, philosophy
+├── INTEGRATION_MAP.md     # Practical: Hook points in your existing code
+├── ARCHITECTURE.md        # Technical: System design and data flow
+└── IMPLEMENTATION.md      # Deployment: Real chain adapters
+```
+
+**Start here:** [CHAIN_STRATEGY.md](./docs/CHAIN_STRATEGY.md) for the big picture.
