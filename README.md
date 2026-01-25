@@ -1,169 +1,268 @@
 # 🍌 Greenbanaanas
 
-**A fresh initiative to revolutionize blockchain gaming with AI-powered NFTs**
+> **Building substrate for emergent worlds, not games**
 
-## Vision
+A protocol for autonomous agent worlds where AI and blockchain primitives compose into emergent structures. Racing is just the first theme.
 
-Greenbanaanas is an initiative to do things differently and with a fresh perspective. We believe in NFTs with LLM (Large Language Model) quality and capabilities, giving them unprecedented freedom on the blockchain. A blockchain is a virtual world on rails, and we align ourselves with established and proven crypto initiatives like Cardano, Bitcoin, Ethereum, Binance Chain, Sui, and Solana—with more to come.
+---
 
-## 🚗 Automotionverse
+## 🌟 What Is This?
 
-Our NFT charging station can be found at [automotoverse.greenbanaanas.com](https://automotoverse.greenbanaanas.com).
+Greenbanaanas is not a blockchain game. It's a **primitive-based substrate** where:
+- Autonomous AI entities (transformer-based) navigate multi-dimensional stress-space
+- Multi-chain architecture routes different content types to optimal blockchains
+- Players own their living, evolving NFTs across multiple manifestations
+- Worlds emerge from composable primitives rather than prescribed gameplay
 
-The Automotionverse demonstrates transformer-based AI architecture as gameplay mechanics through an innovative "Attention Engine" system, featuring:
-- Driver personas with unique biases
-- Attention head sliders for real-time control
-- Dynamic heatmaps visualizing AI decision-making
-- Token-based pattern recognition and memory
+### Current Manifestations
 
-## 🌐 Ecosystem (In Development)
+**🏎️ Automotoverse** - AI entities with transformer attention matrices  
+**🏗️ Blockamotoverse** - Immutable land parcels and territory  
+**📱 Burner Phones** - Privacy-preserving rotating identities  
+**🎯 Quest Terminal** - AI-generated scenarios and challenges  
 
-### Core Platforms
+Each manifestation is powered by the same universal primitives but themed differently.
 
-- **[car.greenbanaanas.com](https://car.greenbanaanas.com)** - Vehicle NFT marketplace and management
-- **[character.greenbanaanas.com](https://character.greenbanaanas.com)** - Player/character NFT creation and customization
-- **[playground.greenbanaanas.com](https://playground.greenbanaanas.com)** - Level and environment design for Automotionverse
-- **[gameengine.greenbanaanas.com](https://gameengine.greenbanaanas.com)** - Core game engine and development tools
-- **[world.greenbanaanas.com](https://world.greenbanaanas.com)** - Extensions for other metaverses including Blockamotoverse and future worlds
+---
 
-## Technology Stack
+## 🏗️ Architecture
 
-- **Frontend**: Phaser.js game engine, vanilla JavaScript
-- **Backend**: Node.js with WebSocket for real-time communication
-- **AI Architecture**: Custom transformer-inspired attention mechanisms
-- **Blockchain**: Multi-chain support (in development)
+### 3-Layer Design
+```
+Layer 1: PRIMITIVES (universal)
+├── Agents (autonomous entities with attributes)
+├── Attention (transformer-based awareness)
+├── Environment (contextual tokens)
+├── Stress (6-dimensional pressure space)
+└── Blockchain (multi-chain orchestrator)
 
-## Local Development
+Layer 2: THEMES (vocabulary mapping)
+├── Automotoverse (racing/vehicles)
+├── Blockamotoverse (land/territory)
+└── Burner Phones (privacy/identity)
+
+Layer 3: UI (portals)
+├── /portals/automotoverse
+├── /portals/quest-terminal
+├── /portals/burnerphone
+└── /portals/worldengine
+```
+
+### Multi-Chain Strategy
+
+We route different content types to optimal blockchains:
+
+| Chain | Purpose | What Lives Here |
+|-------|---------|-----------------|
+| **Bitcoin** | Immutable truth | Canon, genesis inscriptions |
+| **Ethereum** | Enforceable rules | Scenarios, quest contracts |
+| **Sui** | Living state | Mutable objects, real-time entities |
+| **Cardano** | Private trust | Anonymous identities, burner phones |
+| **Solana** | Affordable proof | NFT ownership, achievements |
+
+Everything links via content hashes → distributed world, unified truth.
+
+---
+
+## 💎 NFT Innovation
+
+### Living AI Entities, Not Static Collectibles
+
+Our NFTs are **autonomous agents** with:
+- **Transformer attention matrices** (4-head neural networks)
+- **Evolution systems** (attributes improve through usage)
+- **Multi-chain existence**:
+  - Sui: Living object (can evolve)
+  - Solana: Ownership proof (can trade)
+  - Bitcoin: Genesis reference (immutable)
+  - IPFS: Metadata storage
+
+### Neural Complexity Tiers
+
+- **Simple Neural** (Common): 1-2 attention heads, predictable
+- **Balanced Neural** (Rare): 2-3 heads, moderate variance
+- **Complex Neural** (Epic): 3-4 heads, high variance
+- **Chaotic Neural** (Legendary): All 4 heads active, emergent behavior
+
+### Generation Hierarchy
+
+- **Genesis** (Gen 0): Hand-crafted, limited to 1,000
+- **Evolved** (Gen 1): Generated through gameplay
+- **Merged** (Gen 2): Fusion of parent entities
+- **Autonomous** (Gen 3): Self-generated (ultra-rare)
+
+---
+
+## 🚀 Quick Start
 
 ### Prerequisites
-- Node.js (v16+)
-- Git
+- Node.js 20+
+- PostgreSQL
+- PM2 (for production)
 
-### Setup
+### Installation
 ```bash
 # Clone repository
 git clone https://github.com/wiard/greenbanaanas.git
 cd greenbanaanas
 
-# Install server dependencies
-cd server
+# Install dependencies
 npm install
 
-# Run in two terminals:
+# Server
+cd server && npm install
 
-# Terminal 1 - Start WebSocket server
+# API
+cd ../api && npm install
+
+# Set up environment variables
+cp api/.env.example api/.env
+# Edit api/.env with your database credentials
+```
+
+### Running Locally
+```bash
+# Start world engine (WebSocket server)
 cd server
 node server.js
 
-# Terminal 2 - Start HTTP server for client
-cd client
-python3 -m http.server 8081
+# Start API
+cd ../api
+npm start
+
+# Start portals (in separate terminals)
+cd portals/automotoverse && npm run dev
+cd portals/quest-terminal && npm run dev
+cd portals/burnerphone && npm run dev
 ```
 
-Visit `http://localhost:8081` to see the game in action.
+### Production (PM2)
+```bash
+# Check running services
+pm2 list
 
-## Deployment
-
-The production version runs on a VPS with:
-- Nginx reverse proxy for WebSocket connections
-- PM2 process manager for Node.js
-- Let's Encrypt SSL certificates
-
-## Architecture
-
-### Server Components
-- `attention.js` - Attention matrix computation
-- `drivers.js` - Character archetype definitions with bias systems
-- `entities.js` - Game entity management
-- `tokens.js` - Token minting and wallet management
-- `decay.js` - Memory and attention decay systems
-
-### Client Components
-- `game.js` - Phaser game initialization
-- `ui.js` - Real-time UI rendering with driver selection
-- `main.js` - WebSocket connection management
-
-## Contributing
-
-This is an experimental project exploring the intersection of AI, blockchain, and gaming. We welcome creative ideas and contributions that align with our vision of AI-powered NFTs with real autonomy.
-
-## License
-
-MIT
-
-## Contact
-
-For more information about the Greenbanaanas initiative, visit our platforms or reach out through GitHub.
+# View logs
+pm2 logs greenbanaanas-server
+pm2 logs automotoverse-portal
+```
 
 ---
 
-*Built with 🍌 by the Greenbanaanas team*
+## 📚 Documentation
 
-## 🌟 Vision & Roadmap
+### Architecture & Philosophy
+- [**EMERGENT_PRIMITIVES.md**](./multichain/docs/EMERGENT_PRIMITIVES.md) - Core design philosophy
+- [**CHAIN_STRATEGY.md**](./multichain/docs/CHAIN_STRATEGY.md) - Multi-chain architecture
+- [**INTEGRATION_MAP.md**](./multichain/docs/INTEGRATION_MAP.md) - How portals connect to chains
+- [**STAKEHOLDER_ROLES.md**](./multichain/docs/STAKEHOLDER_ROLES.md) - Governance & attribution
 
-Want to dive deeper into our vision of LLM-powered NFTs and the future of blockchain gaming?
+### NFT Economics
+- [**NFT_ARCHITECTURE.md**](./docs/nft-economics/NFT_ARCHITECTURE.md) - NFT design & economics
 
-👉 **[Read our full VISION document](VISION.md)**
-
-Discover how autonomous agents, cross-chain travel, and intelligent gameplay come together to create truly living digital assets.
-
-
-## 🎯 Strategic Positioning
-
-Understanding why most "AI NFT" projects fail and how we're building infrastructure that actually works:
-
-👉 **[Read our STRATEGY document](STRATEGY.md)**
-
-Learn how we apply lessons from Palantir, build verifiable AI, and create the infrastructure layer for intelligent blockchain gaming.
-
-
-## 🌌 The Philosophy
-
-Want to understand the deeper vision behind Greenbanaanas?
-
-👉 **[Read the FREAKING_DREAM.md](FREAKING_DREAM.md)**
-
-Discover our philosophy on NFTs as living entities with consciousness, blockchain as rails through the digital void, and the Ready Player One vision for Web3.
-
-## 📱 Anonymous Entry
-How do you enter a transparent blockchain world while staying anonymous?
-👉 **[Read our BURNER_PHONES document](BURNER_PHONES.md)**
-Discover how burner phones become your gateway to the void - temporary identities, mysterious scenarios, and true privacy on transparent rails. 555-VOID-#### is calling.
-
-
-## 📊 Documentation
-
-- [NFT Architecture & Economics](docs/nft-economics/NFT_ARCHITECTURE.md) - Complete analysis of NFT hierarchy, blockchain strategy, and tokenomics
-
-
-## 🌍 World Engine
-
-Greenbanaanas features a living, breathing metaverse powered by the World Engine - a dynamic system where pressure builds across zones, creating emergent gameplay without scripted scenarios.
-
-**[Read the full World Engine documentation →](docs/WORLD_ENGINE.md)**
-
-**Key features:**
-- 4 zones (Automotoverse, VOID HUB, Burner Phone, Quest Terminal)
-- 6 stress axes (scarcity, time, information, risk, trust, moral)
-- Organic event generation when zones become unstable
-- Player coalitions reduce event impact (cooperation matters)
-- Live monitoring at https://worldengine.greenbanaanas.com
-
+### Development
+- [**REFACTORING_COMPLETE.md**](./multichain/docs/REFACTORING_COMPLETE.md) - Recent architecture evolution
 
 ---
 
-## 🌍 Blockchain Architecture
+## 🌱 Philosophy
 
-Greenbanaanas is designed as a **wereld_op_de_blockchain** system, where different blockchains
-each fulfill a specific architectural role (canon, rules, objects, identity, collectibles).
+### Core Principles
 
-For the full architectural design and rationale, see:
+1. **Build substrate, not game** - Provide primitives, let complexity emerge
+2. **Primitives over features** - Generic building blocks > specific mechanics
+3. **Composability over integration** - Things should combine in unexpected ways
+4. **Emergence over control** - Users discover what the world becomes
+5. **Verification over trust** - Blockchain proves, servers don't dictate
+6. **Multi-chain optimization** - Each chain does what it does best
 
-👉 **[blockchains.md](./blockchains.md)**  
-*A detailed multi-chain architecture covering Bitcoin, Ethereum, Solana, Cardano and Sui.*
+### The Vision
 
+We're not building "a racing game with NFTs." We're building:
+- Protocols for autonomous agent worlds
+- Primitives that enable emergence
+- Infrastructure for user-generated themes
+- A substrate that outlives its creators
 
-## 🌱 Philosophy & Design
+**Racing is one manifestation. Medieval, space, or things we haven't imagined could be others.**
 
-- **[EMERGENT_PRIMITIVES.md](./docs/EMERGENT_PRIMITIVES.md)** - Building substrate for emergent worlds, not games
+---
 
+## 🛠️ Project Structure
+```
+greenbanaanas/
+├── server/              # World engine (primitives + themes)
+│   ├── primitives/      # Universal building blocks
+│   ├── themes/          # Vocabulary mappings
+│   ├── world/           # Stress-space simulation
+│   └── server.js        # WebSocket server
+├── api/                 # REST API & database
+│   ├── src/
+│   │   ├── scripts/     # NFT generation, batch minting
+│   │   └── routes/      # API endpoints
+│   └── db/              # PostgreSQL schemas
+├── portals/             # Frontend UIs
+│   ├── automotoverse/   # Racing manifestation
+│   ├── quest-terminal/  # Scenario generator
+│   ├── burnerphone/     # Privacy layer
+│   └── worldengine/     # Unified view
+├── multichain/          # Blockchain orchestrator
+│   ├── orchestrator/    # Multi-chain routing
+│   └── docs/            # Architecture docs
+└── docs/                # Economics, guides
+```
+
+---
+
+## 🎯 Current Status
+
+### ✅ Production Ready
+- Primitive-based architecture live
+- WebSocket server broadcasting (port 3777)
+- Multiple portals operational
+- Genesis NFT collection minted (10 NFTs)
+- Multi-chain architecture documented
+
+### 🚧 In Development
+- Actual blockchain adapters (currently mock hashes)
+- IPFS integration
+- Wallet connectivity
+- Cross-manifestation interactions
+
+### 📋 Roadmap
+1. **Phase 1:** Deploy to testnets (Bitcoin, Sui, Solana, Cardano)
+2. **Phase 2:** Add missing primitives (messaging, resources, governance)
+3. **Phase 3:** Enable cross-manifestation emergence
+4. **Phase 4:** Public genesis sale & $VOID token launch
+
+---
+
+## 🤝 Contributing
+
+This is currently a personal research project exploring:
+- Transformer attention in autonomous agents
+- Multi-chain optimization strategies
+- Primitive-based emergent systems
+- AI + Blockchain synergies
+
+Interested in contributing? Reach out or check the issues tab.
+
+---
+
+## 📄 License
+
+[Add your license here]
+
+---
+
+## 🔗 Links
+
+- **Live Demo:** [Coming soon]
+- **Documentation:** [./multichain/docs/](./multichain/docs/)
+- **Twitter:** [Add if applicable]
+- **Discord:** [Add if applicable]
+
+---
+
+*"We zijn geen game op een blockchain. We zijn een wereld op reality's ledger."*
+
+Built with 🍌 by [Wiard](https://github.com/wiard)
