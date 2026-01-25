@@ -162,3 +162,8 @@ For the full architectural design and rationale, see:
 👉 **[blockchains.md](./blockchains.md)**  
 *A detailed multi-chain architecture covering Bitcoin, Ethereum, Solana, Cardano and Sui.*
 
+
+## 🌱 Philosophy & Design
+
+- **[EMERGENT_PRIMITIVES.md](./docs/EMERGENT_PRIMITIVES.md)** - Building substrate for emergent worlds, not games
+
