@@ -36,3 +36,4 @@ pnpm-debug.log*
 pages/*.backup*
 pages/*.broken
 pages/*.old
+_audit/
