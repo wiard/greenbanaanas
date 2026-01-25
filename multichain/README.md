@@ -79,3 +79,8 @@ docs/
 ```
 
 **Start here:** [CHAIN_STRATEGY.md](./docs/CHAIN_STRATEGY.md) for the big picture.
+
+## 👥 Governance & Accountability
+
+- **[STAKEHOLDER_ROLES.md](./docs/STAKEHOLDER_ROLES.md)** - Who creates, owns, and benefits from each hash
+
