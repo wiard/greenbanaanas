@@ -84,3 +84,8 @@ docs/
 
 - **[STAKEHOLDER_ROLES.md](./docs/STAKEHOLDER_ROLES.md)** - Who creates, owns, and benefits from each hash
 
+
+## 🌱 Philosophy & Design
+
+- **[EMERGENT_PRIMITIVES.md](./docs/EMERGENT_PRIMITIVES.md)** - Building substrate for emergent worlds, not games
+
