@@ -59,6 +59,14 @@ const PORTALS = [
     icon: '🌍',
     description: 'Genesis Monitor • God View',
     color: '#00ff88'
+  },
+  {
+    id: 'dashboard',
+    name: 'ECONOMY DASHBOARD',
+    url: 'https://dashboard.greenbanaanas.com',
+    icon: '📊',
+    description: 'Real-Time Economy • Blockchain Flow',
+    color: '#ffd700'
   }
 ];
 
@@ -149,8 +157,8 @@ export default function Homepage() {
         <motion.div
           key={i}
           animate={{
-            x: [Math.random() * window.innerWidth, Math.random() * window.innerWidth],
-            y: [Math.random() * window.innerHeight, Math.random() * window.innerHeight],
+            x: [Math.random() * (typeof window !== 'undefined' ? window.innerWidth : 1000), Math.random() * (typeof window !== 'undefined' ? window.innerWidth : 1000)],
+            y: [Math.random() * (typeof window !== 'undefined' ? window.innerHeight : 1000), Math.random() * (typeof window !== 'undefined' ? window.innerHeight : 1000)],
             opacity: [0.1, 0.3, 0.1],
             scale: [1, 1.5, 1]
           }}
@@ -201,106 +209,52 @@ export default function Homepage() {
           >
             GREENBANAANAS
           </motion.div>
-          
-          <div style={{ fontSize: '16px', letterSpacing: '0.3em', opacity: 0.7, marginBottom: '30px' }}>
+          <p style={{ color: '#888', fontSize: '14px', letterSpacing: '3px', textTransform: 'uppercase' }}>
             AUTONOMOUS INTELLIGENCE • LIVING METAVERSE • BLOCKCHAIN GAMING
-          </div>
-
-          {/* World Status Banner */}
-          <motion.div
-            animate={{
-              borderColor: [primaryGlow + '40', primaryGlow + '80', primaryGlow + '40'],
-              boxShadow: [`0 0 20px ${primaryGlow}40`, `0 0 40px ${primaryGlow}60`, `0 0 20px ${primaryGlow}40`]
-            }}
-            transition={{ duration: 2, repeat: Infinity }}
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '16px',
-              padding: '16px 32px',
-              background: 'rgba(0, 0, 0, 0.6)',
-              border: `2px solid ${primaryGlow}40`,
-              borderRadius: '50px',
-              fontSize: '14px',
-              letterSpacing: '0.1em'
-            }}
-          >
-            <motion.div
-              animate={{ rotate: 360 }}
-              transition={{ duration: 3, repeat: Infinity, ease: 'linear' }}
-              style={{
-                width: '12px',
-                height: '12px',
-                borderRadius: '50%',
-                background: wsConnected ? primaryGlow : '#666',
-                boxShadow: wsConnected ? `0 0 15px ${primaryGlow}` : 'none'
-              }}
-            />
-            <span style={{ color: primaryGlow, fontWeight: 'bold' }}>
-              WORLD STATUS: {threat.toUpperCase()}
-            </span>
-            {worldState && (
-              <span style={{ opacity: 0.6 }}>
-                • TICK {worldState.tick} • {worldState.activeEvents?.length || 0} ACTIVE EVENTS
-              </span>
-            )}
-          </motion.div>
+          </p>
         </motion.div>
 
-        {/* Event Ticker */}
-        <AnimatePresence>
-          {events.length > 0 && (
-            <motion.div
-              initial={{ opacity: 0, height: 0 }}
-              animate={{ opacity: 1, height: 'auto' }}
-              exit={{ opacity: 0, height: 0 }}
-              style={{
-                marginBottom: '40px',
-                background: 'rgba(255, 149, 0, 0.1)',
-                border: '2px solid #ff9500',
-                borderRadius: '12px',
-                padding: '20px',
-                boxShadow: '0 0 30px rgba(255, 149, 0, 0.2)'
-              }}
-            >
-              <div style={{ fontSize: '12px', opacity: 0.6, marginBottom: '12px', letterSpacing: '0.2em' }}>
-                ⚡ RECENT EVENTS
-              </div>
-              {events.slice(0, 3).map((event, i) => (
-                <motion.div
-                  key={event.id}
-                  initial={{ opacity: 0, x: -20 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  transition={{ delay: i * 0.1 }}
-                  style={{
-                    padding: '12px',
-                    background: 'rgba(0, 0, 0, 0.3)',
-                    borderRadius: '8px',
-                    marginBottom: '8px',
-                    fontSize: '11px'
-                  }}
-                >
-                  <div style={{ color: '#ff9500', fontWeight: 'bold', marginBottom: '4px' }}>
-                    {event.zoneId?.toUpperCase()} • {event.source?.toUpperCase()}
-                  </div>
-                  <div style={{ opacity: 0.7 }}>
-                    Axes: {event.axes?.join(', ')} • Impact: {Math.round((event.impact || 0) * 100)}%
-                  </div>
-                </motion.div>
-              ))}
-            </motion.div>
-          )}
-        </AnimatePresence>
+        {/* World Status */}
+        <motion.div
+          style={{ textAlign: 'center', marginBottom: '60px' }}
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ delay: 0.2 }}
+        >
+          <div style={{
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: '15px',
+            padding: '15px 40px',
+            background: 'rgba(0, 0, 0, 0.5)',
+            backdropFilter: 'blur(10px)',
+            border: `2px solid ${primaryGlow}`,
+            borderRadius: '50px',
+            boxShadow: `0 0 30px ${primaryGlow}40`
+          }}>
+            <div style={{
+              width: '12px',
+              height: '12px',
+              borderRadius: '50%',
+              background: wsConnected ? primaryGlow : '#ff0000',
+              animation: 'pulse 2s infinite',
+              boxShadow: `0 0 10px ${wsConnected ? primaryGlow : '#ff0000'}`
+            }}></div>
+            <span style={{ color: primaryGlow, fontSize: '16px', fontWeight: 'bold', letterSpacing: '2px' }}>
+              WORLD STATUS: {threat.toUpperCase()}
+            </span>
+          </div>
+        </motion.div>
 
-        {/* Portal Grid */}
+        {/* Portals Grid */}
         <div style={{
           display: 'grid',
           gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))',
-          gap: '24px',
+          gap: '30px',
           marginBottom: '60px'
         }}>
           {PORTALS.map((portal, i) => {
-            const status = getZoneStatus(portal.id);
+            const status = portal.id === 'void_hub' || portal.id === 'quest' ? getZoneStatus(portal.id) : { level: 'STABLE', color: portal.color };
             
             return (
               <motion.a
@@ -308,107 +262,71 @@ export default function Homepage() {
                 href={portal.url}
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: i * 0.1, duration: 0.5 }}
-                whileHover={{ scale: 1.03, y: -5 }}
-                whileTap={{ scale: 0.98 }}
+                transition={{ delay: i * 0.1 }}
+                whileHover={{ scale: 1.05, boxShadow: `0 0 40px ${portal.color}` }}
                 style={{
                   position: 'relative',
-                  padding: '32px',
-                  background: `linear-gradient(135deg, rgba(0, 0, 0, 0.6) 0%, rgba(0, 0, 0, 0.4) 100%)`,
-                  border: `2px solid ${portal.color}40`,
+                  padding: '40px',
+                  background: `linear-gradient(135deg, ${portal.color}10 0%, transparent 100%)`,
+                  border: `2px solid ${portal.color}`,
                   borderRadius: '20px',
                   textDecoration: 'none',
-                  color: 'inherit',
                   cursor: 'pointer',
-                  overflow: 'hidden',
-                  boxShadow: `0 8px 32px ${portal.color}20`
+                  transition: 'all 0.3s ease',
+                  overflow: 'hidden'
                 }}
               >
-                {/* Glow effect */}
-                <motion.div
-                  animate={{
-                    opacity: [0.1, 0.3, 0.1],
-                    scale: [1, 1.2, 1]
-                  }}
-                  transition={{ duration: 3, repeat: Infinity }}
-                  style={{
-                    position: 'absolute',
-                    top: '-50%',
-                    right: '-50%',
-                    width: '200%',
-                    height: '200%',
-                    background: `radial-gradient(circle, ${portal.color}20 0%, transparent 70%)`,
-                    pointerEvents: 'none'
-                  }}
-                />
-
-                {/* Status indicator */}
-                {status.level !== 'unknown' && (
-                  <motion.div
-                    animate={{
-                      boxShadow: [`0 0 10px ${status.color}`, `0 0 20px ${status.color}`, `0 0 10px ${status.color}`]
-                    }}
-                    transition={{ duration: 2, repeat: Infinity }}
-                    style={{
-                      position: 'absolute',
-                      top: '16px',
-                      right: '16px',
-                      padding: '6px 12px',
-                      background: `${status.color}20`,
-                      border: `1px solid ${status.color}`,
-                      borderRadius: '20px',
-                      fontSize: '9px',
-                      fontWeight: 'bold',
-                      letterSpacing: '0.1em',
-                      color: status.color
-                    }}
-                  >
-                    {status.level}
-                  </motion.div>
-                )}
-
-                <div style={{ position: 'relative', zIndex: 1 }}>
-                  <div style={{ fontSize: '48px', marginBottom: '16px' }}>{portal.icon}</div>
-                  <div style={{
-                    fontSize: '24px',
-                    fontWeight: 'bold',
-                    marginBottom: '12px',
-                    color: portal.color,
-                    letterSpacing: '0.05em'
-                  }}>
-                    {portal.name}
-                  </div>
-                  <div style={{ fontSize: '13px', opacity: 0.7, lineHeight: '1.6' }}>
-                    {portal.description}
-                  </div>
+                {/* Status badge */}
+                <div style={{
+                  position: 'absolute',
+                  top: '15px',
+                  right: '15px',
+                  padding: '5px 15px',
+                  background: status.color,
+                  color: '#000',
+                  fontSize: '11px',
+                  fontWeight: 'bold',
+                  borderRadius: '20px',
+                  letterSpacing: '1px'
+                }}>
+                  {status.level}
                 </div>
+
+                <div style={{ fontSize: '60px', marginBottom: '20px' }}>{portal.icon}</div>
+                
+                <h3 style={{
+                  color: portal.color,
+                  fontSize: '24px',
+                  fontWeight: 'bold',
+                  marginBottom: '10px',
+                  letterSpacing: '1px'
+                }}>
+                  {portal.name}
+                </h3>
+                
+                <p style={{ color: '#888', fontSize: '14px', lineHeight: '1.6' }}>
+                  {portal.description}
+                </p>
               </motion.a>
             );
           })}
         </div>
 
         {/* Footer */}
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 1.5 }}
-          style={{
-            textAlign: 'center',
-            paddingTop: '40px',
-            borderTop: '1px solid rgba(0, 255, 65, 0.1)',
-            fontSize: '12px',
-            opacity: 0.5,
-            letterSpacing: '0.15em'
-          }}
-        >
-          ATTENTION-POWERED METAVERSE • GENESIS ACTIVE • {worldState ? Object.keys(worldState.zones).length : 4} ZONES MONITORED
-          <br />
-          <a href="https://github.com/wiard/greenbanaanas" target="_blank" rel="noopener noreferrer" style={{ color: '#00ff41', textDecoration: 'none', marginTop: '8px', display: 'inline-block' }}>
-            GITHUB →
-          </a>
-        </motion.div>
-
+        <footer style={{ textAlign: 'center', color: '#555', fontSize: '12px', letterSpacing: '2px' }}>
+          <p>POWERED BY TRANSFORMER ATTENTION • FRIEDMAN ECONOMICS • MULTI-CHAIN SUBSTRATE</p>
+          <p style={{ marginTop: '10px', color: primaryGlow }}>
+            $ECH ECONOMY LIVE ON SEPOLIA TESTNET • {worldState ? `TICK ${worldState.tick}` : 'INITIALIZING'}
+          </p>
+        </footer>
       </div>
+
+      <style jsx>{`
+        @keyframes pulse {
+          0%, 100% { opacity: 1; }
+          50% { opacity: 0.5; }
+        }
+      `}</style>
     </div>
   );
 }
