@@ -547,6 +547,48 @@
       "artifacts": [
         "LandRegistry"
       ]
+    },
+    "/home/greenbanaanas/greenbanaanas/blockchain/contracts/BurnerPhoneRegistry.sol": {
+      "lastModificationDate": 1769421717152,
+      "contentHash": "b55a51d762799df3a32184ea548559e8",
+      "sourceName": "contracts/BurnerPhoneRegistry.sol",
+      "solcConfig": {
+        "version": "0.8.20",
+        "settings": {
+          "optimizer": {
+            "enabled": true,
+            "runs": 200
+          },
+          "viaIR": true,
+          "evmVersion": "paris",
+          "outputSelection": {
+            "*": {
+              "*": [
+                "abi",
+                "evm.bytecode",
+                "evm.deployedBytecode",
+                "evm.methodIdentifiers",
+                "metadata"
+              ],
+              "": [
+                "ast"
+              ]
+            }
+          }
+        }
+      },
+      "imports": [
+        "@openzeppelin/contracts/access/AccessControl.sol",
+        "@openzeppelin/contracts/utils/ReentrancyGuard.sol",
+        "./ECHToken.sol",
+        "./ECHORegistry.sol"
+      ],
+      "versionPragmas": [
+        "^0.8.20"
+      ],
+      "artifacts": [
+        "BurnerPhoneRegistry"
+      ]
     }
   }
 }
