@@ -8,9 +8,13 @@
     "start": "next start -p 3006 -H 0.0.0.0"
   },
   "dependencies": {
+    "@rainbow-me/rainbowkit": "^2.2.10",
+    "ethers": "^6.16.0",
     "framer-motion": "^12.28.1",
     "next": "^16.1.4",
     "react": "^19.2.3",
-    "react-dom": "^19.2.3"
+    "react-dom": "^19.2.3",
+    "viem": "^2.45.0",
+    "wagmi": "^3.4.1"
   }
 }
