@@ -3,14 +3,9 @@ import { useEffect, useState } from 'react';
 export default function Dashboard() {
   const [connected, setConnected] = useState(false);
   const [events, setEvents] = useState([]);
-  const [loading, setLoading] = useState({});
 
   useEffect(() => {
-    console.log('🎧 Setting up WebSocket...');
-    
     const wsUrl = 'wss://events.greenbanaanas.com';
-    console.log('📡 Connecting to:', wsUrl);
-    
     const ws = new WebSocket(wsUrl);
     
     ws.onopen = () => {
@@ -24,41 +19,19 @@ export default function Dashboard() {
       setEvents(prev => [data, ...prev].slice(0, 10));
     };
     
-    ws.onerror = (error) => {
-      console.error('❌ WebSocket ERROR:', error);
-    };
-    
-    ws.onclose = () => {
-      console.log('🔴 WebSocket DISCONNECTED');
-      setConnected(false);
-    };
-    
+    ws.onclose = () => setConnected(false);
     return () => ws.close();
   }, []);
 
-  async function triggerEvent(eventType) {
-    setLoading(prev => ({ ...prev, [eventType]: true }));
-    
-    try {
-      // Use correct API URL - port 4000
-      const response = await fetch(`http://greenbanaanas.com:4000/api/trigger/${eventType}`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' }
-      });
-      
-      const result = await response.json();
-      console.log('✅ Triggered:', result);
-    } catch (error) {
-      console.error('❌ Error:', error);
-    } finally {
-      setLoading(prev => ({ ...prev, [eventType]: false }));
-    }
+  function copyCommand(cmd, name) {
+    navigator.clipboard.writeText(cmd);
+    alert(`✅ Command copied to clipboard!\n\n${name}\n\nPaste in your terminal and run!\n\nWatch this dashboard for live blockchain updates! 🚀`);
   }
 
   return (
     <div style={{ background: '#0a0a0f', color: '#fff', minHeight: '100vh', padding: '40px', fontFamily: 'monospace' }}>
       <h1 style={{ fontSize: '48px', color: '#ffd700', textAlign: 'center' }}>
-        📊 ECONOMY DASHBOARD
+        📊 BLOCKCHAIN ECONOMY DASHBOARD
       </h1>
       
       <div style={{ textAlign: 'center', margin: '20px 0' }}>
@@ -74,7 +47,6 @@ export default function Dashboard() {
       </div>
 
       <div style={{ maxWidth: '1200px', margin: '40px auto' }}>
-        {/* CONTROL PANEL */}
         <div style={{ 
           background: 'rgba(0,0,0,0.5)', 
           padding: '30px', 
@@ -82,72 +54,74 @@ export default function Dashboard() {
           border: '2px solid #00d4ff',
           marginBottom: '40px'
         }}>
-          <h2 style={{ color: '#00d4ff', marginBottom: '20px', textAlign: 'center' }}>
+          <h2 style={{ color: '#00d4ff', marginBottom: '10px', textAlign: 'center' }}>
             🎮 TRIGGER BLOCKCHAIN EVENTS
           </h2>
+          <p style={{ color: '#888', textAlign: 'center', marginBottom: '20px', fontSize: '14px' }}>
+            Click to copy command → Paste in terminal → Watch live updates here! ✨
+          </p>
           
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))', gap: '20px' }}>
-            {/* Mint Tokens - ONLY ONE THAT WORKS FOR NOW */}
-            <TriggerButton
-              emoji="💰"
-              title="MINT $ECH"
-              description="+100 $ECH"
-              color="#ffd700"
-              onClick={() => triggerEvent('mint-tokens')}
-              loading={loading['mint-tokens']}
+            <CommandButton
+              emoji="🏎️"
+              title="WIN RACE"
+              description="+1000 $ECH"
+              color="#00ff41"
+              command="cd ~/greenbanaanas/blockchain && node test-race-win.js"
+              onClick={() => copyCommand('cd ~/greenbanaanas/blockchain && node test-race-win.js', 'WIN RACE: +1000 $ECH')}
+            />
+            
+            <CommandButton
+              emoji="🏗️"
+              title="CLAIM PARCEL"
+              description="-500 $ECH"
+              color="#ffc400"
+              command="cd ~/greenbanaanas/blockchain && node test-live-event.js"
+              onClick={() => copyCommand('cd ~/greenbanaanas/blockchain && node test-live-event.js', 'CLAIM PARCEL: -500 $ECH')}
+            />
+            
+            <CommandButton
+              emoji="📱"
+              title="MINT PHONE"
+              description="-500 $ECH"
+              color="#ff0080"
+              command="cd ~/greenbanaanas/blockchain && node test-phone-mint.js"
+              onClick={() => copyCommand('cd ~/greenbanaanas/blockchain && node test-phone-mint.js', 'MINT PHONE: -500 $ECH')}
             />
             
             <div style={{
-              background: 'rgba(100,100,100,0.3)',
-              border: '2px solid #666',
+              background: 'rgba(255,215,0,0.1)',
+              border: '2px solid #ffd700',
               borderRadius: '15px',
               padding: '25px',
-              opacity: 0.5
+              textAlign: 'center'
             }}>
-              <div style={{ fontSize: '48px', marginBottom: '10px' }}>🏎️</div>
-              <div style={{ fontSize: '18px', fontWeight: 'bold', color: '#666' }}>COMING SOON</div>
-              <div style={{ fontSize: '14px', color: '#888' }}>Race Win</div>
-            </div>
-            
-            <div style={{
-              background: 'rgba(100,100,100,0.3)',
-              border: '2px solid #666',
-              borderRadius: '15px',
-              padding: '25px',
-              opacity: 0.5
-            }}>
-              <div style={{ fontSize: '48px', marginBottom: '10px' }}>🏗️</div>
-              <div style={{ fontSize: '18px', fontWeight: 'bold', color: '#666' }}>COMING SOON</div>
-              <div style={{ fontSize: '14px', color: '#888' }}>Claim Parcel</div>
-            </div>
-            
-            <div style={{
-              background: 'rgba(100,100,100,0.3)',
-              border: '2px solid #666',
-              borderRadius: '15px',
-              padding: '25px',
-              opacity: 0.5
-            }}>
-              <div style={{ fontSize: '48px', marginBottom: '10px' }}>📱</div>
-              <div style={{ fontSize: '18px', fontWeight: 'bold', color: '#666' }}>COMING SOON</div>
-              <div style={{ fontSize: '14px', color: '#888' }}>Mint Phone</div>
+              <div style={{ fontSize: '48px', marginBottom: '10px' }}>⚡</div>
+              <div style={{ fontSize: '18px', fontWeight: 'bold', color: '#ffd700', marginBottom: '5px' }}>
+                REAL-TIME
+              </div>
+              <div style={{ fontSize: '14px', color: '#888' }}>Live Updates</div>
             </div>
           </div>
         </div>
 
-        {/* LIVE EVENTS */}
         <div style={{ 
           background: 'rgba(0,0,0,0.5)', 
           padding: '30px', 
           borderRadius: '20px', 
           border: '2px solid #ffd700'
         }}>
-          <h2 style={{ color: '#ffd700', marginBottom: '20px' }}>📜 Live Events</h2>
+          <h2 style={{ color: '#ffd700', marginBottom: '20px' }}>📜 Live Blockchain Events</h2>
           
           {events.length === 0 ? (
-            <p style={{ color: '#888', textAlign: 'center', padding: '40px' }}>
-              Waiting for blockchain events... Click "MINT $ECH" to test!
-            </p>
+            <div style={{ textAlign: 'center', padding: '40px' }}>
+              <p style={{ color: '#888', marginBottom: '10px' }}>
+                No events yet... Waiting for blockchain activity! 👀
+              </p>
+              <p style={{ color: '#666', fontSize: '14px' }}>
+                Click a button above to copy a command, then run it in your terminal!
+              </p>
+            </div>
           ) : (
             events.map((event, i) => (
               <div 
@@ -157,7 +131,7 @@ export default function Dashboard() {
                   padding: '20px',
                   marginBottom: '15px',
                   borderRadius: '10px',
-                  border: '2px solid #ffd700',
+                  border: `2px solid ${getEventColor(event.type)}`,
                   animation: 'slideIn 0.3s ease-out'
                 }}
               >
@@ -169,8 +143,8 @@ export default function Dashboard() {
                 }}>
                   {getEventEmoji(event.type)} {event.type}
                 </div>
-                <div style={{ fontSize: '14px', color: '#888' }}>
-                  TX: {event.data?.txHash?.slice(0, 30)}...
+                <div style={{ fontSize: '14px', color: '#888', wordBreak: 'break-all' }}>
+                  TX: {event.data?.txHash}
                 </div>
                 <div style={{ fontSize: '12px', color: '#666', marginTop: '5px' }}>
                   {new Date().toLocaleTimeString()}
@@ -183,42 +157,37 @@ export default function Dashboard() {
 
       <style jsx>{`
         @keyframes slideIn {
-          from {
-            opacity: 0;
-            transform: translateY(-20px);
-          }
-          to {
-            opacity: 1;
-            transform: translateY(0);
-          }
+          from { opacity: 0; transform: translateY(-20px); }
+          to { opacity: 1; transform: translateY(0); }
         }
       `}</style>
     </div>
   );
 }
 
-function TriggerButton({ emoji, title, description, color, onClick, loading }) {
+function CommandButton({ emoji, title, description, color, onClick }) {
   return (
     <button
       onClick={onClick}
-      disabled={loading}
       style={{
-        background: loading ? 'rgba(100,100,100,0.5)' : `rgba(${hexToRgb(color)}, 0.1)`,
+        background: `rgba(${hexToRgb(color)}, 0.1)`,
         border: `2px solid ${color}`,
         borderRadius: '15px',
         padding: '25px',
-        cursor: loading ? 'not-allowed' : 'pointer',
+        cursor: 'pointer',
         transition: 'all 0.3s',
-        fontFamily: 'monospace'
+        fontFamily: 'monospace',
+        textAlign: 'center'
       }}
-      onMouseEnter={(e) => !loading && (e.currentTarget.style.transform = 'scale(1.05)')}
-      onMouseLeave={(e) => !loading && (e.currentTarget.style.transform = 'scale(1)')}
+      onMouseEnter={(e) => e.currentTarget.style.transform = 'scale(1.05)'}
+      onMouseLeave={(e) => e.currentTarget.style.transform = 'scale(1)'}
     >
       <div style={{ fontSize: '48px', marginBottom: '10px' }}>{emoji}</div>
       <div style={{ fontSize: '18px', fontWeight: 'bold', color, marginBottom: '5px' }}>
-        {loading ? '⏳ PROCESSING...' : title}
+        {title}
       </div>
-      <div style={{ fontSize: '14px', color: '#888' }}>{description}</div>
+      <div style={{ fontSize: '14px', color: '#888', marginBottom: '8px' }}>{description}</div>
+      <div style={{ fontSize: '12px', color: '#666' }}>Click to copy</div>
     </button>
   );
 }
@@ -231,21 +200,9 @@ function hexToRgb(hex) {
 }
 
 function getEventColor(type) {
-  const colors = {
-    'ECH_BURNED': '#ff0080',
-    'ECH_MINTED': '#00ff41',
-    'PARCEL_CLAIMED': '#ffc400',
-    'PHONE_MINTED': '#ff0080'
-  };
-  return colors[type] || '#ffd700';
+  return { 'ECH_BURNED': '#ff0080', 'ECH_MINTED': '#00ff41', 'PARCEL_CLAIMED': '#ffc400', 'PHONE_MINTED': '#ff0080' }[type] || '#ffd700';
 }
 
 function getEventEmoji(type) {
-  const emojis = {
-    'ECH_BURNED': '🔥',
-    'ECH_MINTED': '💰',
-    'PARCEL_CLAIMED': '🏗️',
-    'PHONE_MINTED': '📱'
-  };
-  return emojis[type] || '⚡';
+  return { 'ECH_BURNED': '🔥', 'ECH_MINTED': '💰', 'PARCEL_CLAIMED': '🏗️', 'PHONE_MINTED': '📱' }[type] || '⚡';
 }
