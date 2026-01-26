@@ -87,3 +87,9 @@ app.get('/api/world/state', (req, res) => {
   const state = worldEngine.getWorldState();
   res.json(state || { error: 'Not initialized' });
 });
+
+// Blockchain trigger endpoints
+app.use('/api/trigger', require('./routes/trigger'));
+
+// Blockchain trigger endpoints
+app.use('/api/trigger', require('./routes/trigger'));
