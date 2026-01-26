@@ -507,8 +507,8 @@
       ]
     },
     "/home/greenbanaanas/greenbanaanas/blockchain/contracts/LandRegistry.sol": {
-      "lastModificationDate": 1769421357567,
-      "contentHash": "676e4dcef91bb0ccf5b425f81a731761",
+      "lastModificationDate": 1769422680063,
+      "contentHash": "86e9d07b25c8fc747bf3b5823a1cae6f",
       "sourceName": "contracts/LandRegistry.sol",
       "solcConfig": {
         "version": "0.8.20",
@@ -549,8 +549,8 @@
       ]
     },
     "/home/greenbanaanas/greenbanaanas/blockchain/contracts/BurnerPhoneRegistry.sol": {
-      "lastModificationDate": 1769421717152,
-      "contentHash": "b55a51d762799df3a32184ea548559e8",
+      "lastModificationDate": 1769422680065,
+      "contentHash": "5bbcafd1e596d8e223d4441660d3ce49",
       "sourceName": "contracts/BurnerPhoneRegistry.sol",
       "solcConfig": {
         "version": "0.8.20",
@@ -579,9 +579,7 @@
       },
       "imports": [
         "@openzeppelin/contracts/access/AccessControl.sol",
-        "@openzeppelin/contracts/utils/ReentrancyGuard.sol",
-        "./ECHToken.sol",
-        "./ECHORegistry.sol"
+        "./ECHToken.sol"
       ],
       "versionPragmas": [
         "^0.8.20"
