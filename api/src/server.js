@@ -89,6 +89,19 @@ app.get('/api/world/state', (req, res) => {
 });
 
 // Blockchain trigger endpoints
+
+// ═══════════════════════════════════
+// GAMEPLAY SYSTEM
+// ═══════════════════════════════════
+const GameEngine = require('./services/GameEngine');
+const pool = require("./db/connection");
+const gameEngine = new GameEngine({ db: pool, wsServer: wss });
+gameEngine.start();
+app.use((req, res, next) => { req.gameEngine = gameEngine; next(); });
+const gameplayRoutes = require('./routes/gameplay');
+app.use('/api/gameplay', gameplayRoutes);
+console.log('✅ Gameplay system initialized');
+
 app.use('/api/trigger', require('./routes/trigger'));
 
 // Blockchain trigger endpoints

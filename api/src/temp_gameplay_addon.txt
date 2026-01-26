@@ -1,0 +1,28 @@
+
+// ═══════════════════════════════════
+// GAMEPLAY SYSTEM
+// ═══════════════════════════════════
+
+const GameEngine = require('./services/GameEngine');
+
+// Initialize GameEngine with existing db and wss
+const gameEngine = new GameEngine({
+    db: db,
+    wsServer: wss
+});
+
+// Start game loop
+gameEngine.start();
+
+// Middleware to pass gameEngine to routes
+app.use((req, res, next) => {
+    req.gameEngine = gameEngine;
+    next();
+});
+
+// Gameplay routes
+const gameplayRoutes = require('./routes/gameplay');
+app.use('/api/gameplay', gameplayRoutes);
+
+console.log('✅ Gameplay system initialized');
+
