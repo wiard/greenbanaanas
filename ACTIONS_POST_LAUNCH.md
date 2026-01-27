@@ -1,150 +1,147 @@
-# 🌓 Actions Post-Launch: Na Juni 2027
+# 🌓 Actions Post-Launch: After June 2027
 
-> "De wereld begint in duisternis. Het licht wordt mogelijk. Maar niet verplicht."
+> "The world begins in darkness. Light becomes possible. But not mandatory."
 
 ---
 
-## De Nieuwe Realiteit
+## The New Reality
 
-Na juni 2027 bestaan beide phones. De wereld heeft schaduw én licht. Elke speler kiest.
-
+After June 2027, both phones exist. The world has shadow AND light. Every player chooses.
 ```
 ┌─────────────────────────────────────────────────────────────────────────┐
 │                                                                         │
-│  🌓 GREENBANAANAS NA JUNI 2027                                         │
+│  🌓 GREENBANAANAS AFTER JUNE 2027                                      │
 │                                                                         │
-│  Twee phones. Drie keuzes. Oneindige dynamiek.                         │
+│  Two phones. Three choices. Infinite dynamics.                         │
 │                                                                         │
 ├─────────────────────────────────────────────────────────────────────────┤
 │                                                                         │
-│  DRIE SPELER-TYPES:                                                     │
+│  THREE PLAYER TYPES:                                                    │
 │                                                                         │
-│  🌑 SHADOW ONLY (alleen Burner Phone)                                  │
-│     • Blijft anoniem                                                    │
-│     • Kan NIET stemmen                                                  │
-│     • Opereert buiten het systeem                                      │
-│     • Vrijheid, maar geen invloed op governance                        │
+│  🌑 SHADOW ONLY (Burner Phone only)                                    │
+│     • Stays anonymous                                                   │
+│     • CANNOT vote                                                       │
+│     • Operates outside the system                                      │
+│     • Freedom, but no governance influence                             │
 │                                                                         │
-│  ☀️ COMMONS ONLY (alleen Common Phone)                                  │
-│     • Volledig transparant                                              │
-│     • Kan stemmen en voorstellen                                       │
-│     • Bouwt publieke reputatie                                         │
-│     • Invloed, maar kwetsbaar                                          │
+│  ☀️ COMMONS ONLY (Common Phone only)                                    │
+│     • Fully transparent                                                 │
+│     • Can vote and propose                                             │
+│     • Builds public reputation                                         │
+│     • Influence, but vulnerable                                        │
 │                                                                         │
-│  🌓 BEIDE (Burner + Common Phone)                                       │
-│     • Schakelt tussen werelden                                          │
-│     • Schaduw-operaties + governance macht                             │
-│     • De meeste opties, maar ook dubbel spel                           │
+│  🌓 BOTH (Burner + Common Phone)                                        │
+│     • Switches between worlds                                          │
+│     • Shadow operations + governance power                             │
+│     • Most options, but also double game                               │
 │                                                                         │
 └─────────────────────────────────────────────────────────────────────────┘
 ```
 
 ---
 
-## Acties Per Domein
+## Actions By Domain
 
 ### 🏛️ Governance (Common Phone Required)
 
-De Common Phone geeft stem. Letterlijk.
-
+The Common Phone gives voice. Literally.
 ```
 ┌─────────────────────────────────────────────────────────────────────────┐
 │                                                                         │
-│  🏛️ GOVERNANCE ACTIES                                                  │
+│  🏛️ GOVERNANCE ACTIONS                                                 │
 │                                                                         │
-│  Alleen beschikbaar voor Common Phone holders.                         │
+│  Only available to Common Phone holders.                               │
 │                                                                         │
 ├─────────────────────────────────────────────────────────────────────────┤
 │                                                                         │
-│  STEMMEN                                                                │
+│  VOTING                                                                 │
 │  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━   │
-│  • Vote YES/NO op actieve proposals                                    │
-│  • Governance weight bepaalt stemkracht                                │
+│  • Vote YES/NO on active proposals                                     │
+│  • Governance weight determines voting power                           │
 │  • Superman class: +50% governance weight                              │
-│  • Reputatie beïnvloedt weight over tijd                              │
+│  • Reputation influences weight over time                              │
 │                                                                         │
-│  PROPOSALS INDIENEN                                                     │
+│  SUBMITTING PROPOSALS                                                   │
 │  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━   │
-│  • Nieuwe regels voorstellen                                           │
-│  • Land als commons aanwijzen                                          │
-│  • Belasting voorstellen                                               │
-│  • Treasury uitgaven voorstellen                                       │
-│  • Events organiseren                                                   │
-│  • Kost $ECH om spam te voorkomen                                      │
+│  • Propose new rules                                                    │
+│  • Designate land as commons                                           │
+│  • Propose taxation                                                     │
+│  • Propose treasury expenditures                                       │
+│  • Organize events                                                      │
+│  • Costs $ECH to prevent spam                                          │
 │                                                                         │
-│  COMMONS LAND AANWIJZEN                                                 │
+│  DESIGNATING COMMONS LAND                                              │
 │  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━   │
-│  • Proposal: "Block #12345 wordt commons"                              │
-│  • Eigenaar moet instemmen (of niet?)                                  │
-│  • Gedeeld beheer door alle Common Phone holders                       │
-│  • Opbrengsten naar Treasury                                           │
+│  • Proposal: "Block #12345 becomes commons"                            │
+│  • Owner must consent (or not?)                                        │
+│  • Shared management by all Common Phone holders                       │
+│  • Revenue goes to Treasury                                            │
 │                                                                         │
-│  TREASURY BEHEER                                                        │
+│  TREASURY MANAGEMENT                                                    │
 │  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━   │
-│  • Gemeenschappelijke $ECH pot                                         │
-│  • Gevuld door: belasting, donaties, commons opbrengst                │
-│  • Uitgaven via proposals                                               │
-│  • Transparant: iedereen ziet de balans                                │
+│  • Collective $ECH pool                                                │
+│  • Funded by: taxes, donations, commons revenue                        │
+│  • Expenditures via proposals                                          │
+│  • Transparent: everyone sees the balance                              │
 │                                                                         │
-│  REGELS MAKEN                                                           │
+│  MAKING RULES                                                           │
 │  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━   │
-│  • Racing regels voor official leagues                                 │
-│  • Land gebruik restricties                                             │
-│  • Alliance gedragscodes                                               │
-│  • Enforcement mechanismen                                              │
+│  • Racing rules for official leagues                                   │
+│  • Land use restrictions                                                │
+│  • Alliance codes of conduct                                           │
+│  • Enforcement mechanisms                                               │
 │                                                                         │
 └─────────────────────────────────────────────────────────────────────────┘
 ```
 
 ---
 
-### 🤝 Allianties (Common Phone)
+### 🤝 Alliances (Common Phone)
 
-Samen sterker. Publiek zichtbaar.
-
+Stronger together. Publicly visible.
 ```
 ┌─────────────────────────────────────────────────────────────────────────┐
 │                                                                         │
-│  🤝 ALLIANCE ACTIES                                                    │
+│  🤝 ALLIANCE ACTIONS                                                   │
 │                                                                         │
-│  Transparante samenwerkingsverbanden.                                  │
+│  Transparent partnerships.                                              │
 │                                                                         │
 ├─────────────────────────────────────────────────────────────────────────┤
 │                                                                         │
-│  ALLIANTIE OPRICHTEN                                                   │
+│  FOUNDING AN ALLIANCE                                                  │
 │  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━   │
-│  • Kies naam en symbool                                                 │
-│  • Definieer missie (publiek zichtbaar)                                │
-│  • Invite andere Common Phone holders                                  │
+│  • Choose name and symbol                                               │
+│  • Define mission (publicly visible)                                   │
+│  • Invite other Common Phone holders                                   │
 │  • Superwoman class: +50% alliance size cap                            │
 │                                                                         │
-│  TERRITORIALE CLAIMS                                                   │
+│  TERRITORIAL CLAIMS                                                    │
 │  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━   │
-│  • Leden poolen land onder alliance vlag                               │
-│  • Gezamenlijk beheer                                                   │
-│  • Alliance territory op de kaart                                      │
-│  • Verdediging tegen vijandige claims                                  │
+│  • Members pool land under alliance flag                               │
+│  • Joint management                                                     │
+│  • Alliance territory on the map                                       │
+│  • Defense against hostile claims                                      │
 │                                                                         │
 │  VOTING BLOCKS                                                          │
 │  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━   │
-│  • Gecoördineerd stemmen                                               │
-│  • Alliance leader stelt stemadvies                                    │
-│  • Leden kunnen afwijken (maar verliest reputation)                   │
-│  • Macht door eenheid                                                   │
+│  • Coordinated voting                                                   │
+│  • Alliance leader sets voting recommendation                          │
+│  • Members can deviate (but lose reputation)                          │
+│  • Power through unity                                                  │
 │                                                                         │
-│  DIPLOMATIE                                                             │
+│  DIPLOMACY                                                              │
 │  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━   │
-│  • Verdragen met andere allianties                                     │
+│  • Treaties with other alliances                                       │
 │  • Non-aggression pacts                                                 │
-│  • Handelsovereenkomsten                                               │
-│  • Federaties vormen (alliance van alliances)                          │
+│  • Trade agreements                                                     │
+│  • Form federations (alliance of alliances)                           │
 │                                                                         │
-│  REPUTATIE DELEN                                                        │
+│  SHARED REPUTATION                                                      │
 │  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━   │
-│  • Alliance heeft eigen reputation score                               │
-│  • Leden profiteren (en lijden) mee                                   │
-│  • Goede daden van één lid helpen allen                               │
-│  • Slechte daden van één lid schaden allen                            │
+│  • Alliance has its own reputation score                               │
+│  • Members benefit (and suffer) together                              │
+│  • Good deeds by one help all                                          │
+│  • Bad deeds by one harm all                                           │
 │                                                                         │
 └─────────────────────────────────────────────────────────────────────────┘
 ```
@@ -153,53 +150,52 @@ Samen sterker. Publiek zichtbaar.
 
 ### 🏎️ Automotoverse (Common Phone Unlocks Full Access)
 
-De 1950s droomwereld. Chrome, heroes, racing.
-
+The 1950s dream world. Chrome, heroes, racing.
 ```
 ┌─────────────────────────────────────────────────────────────────────────┐
 │                                                                         │
-│  🏎️ AUTOMOTOVERSE ACTIES                                               │
+│  🏎️ AUTOMOTOVERSE ACTIONS                                              │
 │                                                                         │
-│  De sociale laag. Heroes en hun machines.                              │
+│  The social layer. Heroes and their machines.                          │
 │                                                                         │
 ├─────────────────────────────────────────────────────────────────────────┤
 │                                                                         │
 │  OFFICIAL RACING LEAGUES                                               │
 │  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━   │
-│  • Geregistreerde races met regels                                     │
-│  • Leaderboards (publiek)                                               │
-│  • Seizoenen en kampioenschappen                                       │
-│  • Prize pools uit Treasury                                             │
-│  • Reputation gains voor winnaars                                      │
+│  • Registered races with rules                                         │
+│  • Leaderboards (public)                                                │
+│  • Seasons and championships                                           │
+│  • Prize pools from Treasury                                           │
+│  • Reputation gains for winners                                        │
 │  • Fair play enforcement                                                │
 │                                                                         │
 │  OLDTIMER SHOWS                                                         │
 │  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━   │
 │  • Style competitions                                                   │
-│  • Wie heeft de mooiste '59 Cadillac?                                  │
+│  • Who has the finest '59 Cadillac?                                    │
 │  • Chrome awards                                                        │
 │  • Custom paint job contests                                           │
-│  • Judges zijn high-reputation spelers                                 │
+│  • Judges are high-reputation players                                  │
 │                                                                         │
 │  HERO RANKINGS                                                          │
 │  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━   │
-│  • Beste Superman van de maand                                         │
+│  • Best Superman of the month                                          │
 │  • Superwoman alliance leader awards                                   │
 │  • Superkid rookie of the year                                         │
 │  • Supersenior lifetime achievement                                    │
-│  • Bepaald door community voting                                       │
+│  • Determined by community voting                                      │
 │                                                                         │
 │  MENTORSHIP                                                             │
 │  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━   │
-│  • Superseniors trainen Superkids                                      │
-│  • Reputation boost voor beide                                         │
+│  • Superseniors train Superkids                                        │
+│  • Reputation boost for both                                           │
 │  • Knowledge transfer quests                                           │
 │  • Graduation ceremonies                                                │
-│  • Mentor trees (wie trainde wie)                                      │
+│  • Mentor trees (who trained whom)                                     │
 │                                                                         │
 │  DRIVE-IN EVENTS                                                        │
 │  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━   │
-│  • Sociale gatherings                                                   │
+│  • Social gatherings                                                    │
 │  • Movie nights (in-game content)                                      │
 │  • Alliance meetings                                                    │
 │  • New player welcome parties                                          │
@@ -208,10 +204,10 @@ De 1950s droomwereld. Chrome, heroes, racing.
 │  ROUTE 66 RALLIES                                                       │
 │  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━   │
 │  • Cross-territory races                                                │
-│  • Vereist samenwerking tussen land owners                            │
-│  • Checkpoints bij meerdere blocks                                     │
+│  • Requires cooperation between land owners                           │
+│  • Checkpoints at multiple blocks                                      │
 │  • Massive $ECH prizes                                                  │
-│  • De ultieme Automotoverse event                                      │
+│  • The ultimate Automotoverse event                                    │
 │                                                                         │
 └─────────────────────────────────────────────────────────────────────────┘
 ```
@@ -220,382 +216,376 @@ De 1950s droomwereld. Chrome, heroes, racing.
 
 ### 🌑 Shadow Operations (Burner Phone)
 
-De andere kant. Altijd aanwezig.
-
+The other side. Always present.
 ```
 ┌─────────────────────────────────────────────────────────────────────────┐
 │                                                                         │
-│  🌑 SHADOW ACTIES                                                      │
+│  🌑 SHADOW ACTIONS                                                     │
 │                                                                         │
-│  De Burner Phone opereert buiten het systeem.                          │
+│  The Burner Phone operates outside the system.                         │
 │                                                                         │
 ├─────────────────────────────────────────────────────────────────────────┤
 │                                                                         │
 │  UNDERGROUND RACING                                                     │
 │  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━   │
-│  • Geen regels                                                          │
-│  • Pink slips (auto verliezen bij verlies)                             │
-│  • Niet op official leaderboards                                       │
-│  • Hogere stakes, hogere rewards                                       │
-│  • Wie durft?                                                           │
+│  • No rules                                                             │
+│  • Pink slips (lose your car if you lose)                             │
+│  • Not on official leaderboards                                        │
+│  • Higher stakes, higher rewards                                       │
+│  • Who dares?                                                           │
 │                                                                         │
 │  ANONYMOUS LAND TRADING                                                 │
 │  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━   │
-│  • Koop/verkoop zonder identiteit te onthullen                        │
-│  • Prijzen niet publiek                                                 │
-│  • Wie bezit wat? Niemand weet het.                                    │
+│  • Buy/sell without revealing identity                                 │
+│  • Prices not public                                                    │
+│  • Who owns what? Nobody knows.                                        │
 │  • Escrow via smart contract                                           │
 │                                                                         │
-│  GEHEIME ALLIANTIES                                                     │
+│  SECRET ALLIANCES                                                       │
 │  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━   │
-│  • Niet zichtbaar voor de wereld                                       │
-│  • Coördinatie via Burner Phone                                        │
-│  • Kunnen Common Phone allianties ondermijnen                         │
-│  • Of beschermen vanuit de schaduwen                                   │
+│  • Not visible to the world                                            │
+│  • Coordination via Burner Phone                                       │
+│  • Can undermine Common Phone alliances                               │
+│  • Or protect from the shadows                                         │
 │                                                                         │
 │  MARKET MANIPULATION                                                    │
 │  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━   │
-│  • Pump en dump land prijzen                                           │
-│  • Anonieme whale moves                                                 │
-│  • Corner the market op bepaalde blocks                               │
-│  • Information asymmetry exploiten                                     │
+│  • Pump and dump land prices                                           │
+│  • Anonymous whale moves                                                │
+│  • Corner the market on certain blocks                                │
+│  • Exploit information asymmetry                                       │
 │                                                                         │
 │  SCOUTING                                                               │
 │  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━   │
-│  • Verken zonder gezien te worden                                      │
-│  • Intel verzamelen over territoria                                    │
-│  • Alliance bewegingen tracken                                         │
-│  • Informatie verkopen                                                  │
+│  • Explore without being seen                                          │
+│  • Gather intel on territories                                         │
+│  • Track alliance movements                                            │
+│  • Sell information                                                     │
 │  • Superkid bonus: +50% exploration                                    │
 │                                                                         │
 │  SABOTAGE?                                                              │
 │  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━   │
-│  • Governance ondermijnen vanuit schaduwen                            │
-│  • Proposals saboteren                                                  │
-│  • Allianties van binnenuit verzwakken                                │
-│  • Of juist: shadow protectors van de commons                         │
-│  • De schaduw is niet per se kwaad                                     │
+│  • Undermine governance from the shadows                              │
+│  • Sabotage proposals                                                   │
+│  • Weaken alliances from within                                        │
+│  • Or: shadow protectors of the commons                               │
+│  • The shadow is not inherently evil                                   │
 │                                                                         │
 └─────────────────────────────────────────────────────────────────────────┘
 ```
 
 ---
 
-## ⚡ De Grote Spanningen
+## ⚡ The Great Tensions
 
-Dit zijn de conflictpunten die Greenbanaanas interessant maken.
-
+These are the conflict points that make Greenbanaanas interesting.
 ```
 ┌─────────────────────────────────────────────────────────────────────────┐
 │                                                                         │
-│  ⚡ SPANNING 1: LAND EIGENDOM vs COMMONS                               │
+│  ⚡ TENSION 1: LAND OWNERSHIP vs COMMONS                               │
 │                                                                         │
 │  ─────────────────────────────────────────────────────────────────     │
 │                                                                         │
-│  JANUARI 2027:                                                          │
-│  Burner Phone holders claimden land. Anoniem. Privé eigendom.         │
+│  JANUARY 2027:                                                          │
+│  Burner Phone holders claimed land. Anonymous. Private property.       │
 │                                                                         │
-│  JUNI 2027:                                                             │
-│  Common Phone holders kunnen nu stemmen:                               │
-│  "Dit land moet commons worden."                                       │
+│  JUNE 2027:                                                             │
+│  Common Phone holders can now vote:                                    │
+│  "This land should become commons."                                    │
 │                                                                         │
-│  DE VRAAG:                                                              │
-│  • Kan de meerderheid privé eigendom onteigenen?                      │
-│  • Of is eigendom heilig?                                              │
-│  • Wat als de eigenaar anoniem is?                                     │
+│  THE QUESTION:                                                          │
+│  • Can the majority expropriate private property?                     │
+│  • Or is ownership sacred?                                              │
+│  • What if the owner is anonymous?                                     │
 │                                                                         │
-│  → Private property vs collectief beheer                               │
-│  → De klassieke politieke strijd, live in Greenbanaanas               │
+│  → Private property vs collective stewardship                          │
+│  → The classic political struggle, live in Greenbanaanas              │
 │                                                                         │
 └─────────────────────────────────────────────────────────────────────────┘
 
 ┌─────────────────────────────────────────────────────────────────────────┐
 │                                                                         │
-│  ⚡ SPANNING 2: TRANSPARANTIE vs PRIVACY                               │
+│  ⚡ TENSION 2: TRANSPARENCY vs PRIVACY                                 │
 │                                                                         │
 │  ─────────────────────────────────────────────────────────────────     │
 │                                                                         │
-│  COMMON PHONE: "Wie bezit al dat land eigenlijk?"                      │
-│  BURNER PHONE: "Dat gaat je niks aan."                                 │
+│  COMMON PHONE: "Who owns all that land anyway?"                        │
+│  BURNER PHONE: "None of your business."                                │
 │                                                                         │
-│  DE VRAAG:                                                              │
-│  • Kunnen ze wetgeving maken die anonimiteit beperkt?                 │
-│  • Of blijft de schaduw altijd bestaan?                                │
-│  • Is privacy een recht of een privilege?                              │
+│  THE QUESTION:                                                          │
+│  • Can they legislate limits on anonymity?                            │
+│  • Or does the shadow always persist?                                  │
+│  • Is privacy a right or a privilege?                                  │
 │                                                                         │
-│  → Het surveillance vs freedom debat                                   │
-│  → Gespeeld met echte stakes                                           │
+│  → The surveillance vs freedom debate                                  │
+│  → Played with real stakes                                             │
 │                                                                         │
 └─────────────────────────────────────────────────────────────────────────┘
 
 ┌─────────────────────────────────────────────────────────────────────────┐
 │                                                                         │
-│  ⚡ SPANNING 3: GOVERNANCE LEGITIMITEIT                                │
+│  ⚡ TENSION 3: GOVERNANCE LEGITIMACY                                   │
 │                                                                         │
 │  ─────────────────────────────────────────────────────────────────     │
 │                                                                         │
-│  FEIT:                                                                  │
-│  Alleen Common Phone holders mogen stemmen.                            │
-│  Maar Burner Phone holders bezitten misschien 80% van het land.       │
+│  FACT:                                                                  │
+│  Only Common Phone holders can vote.                                   │
+│  But Burner Phone holders might own 80% of the land.                  │
 │                                                                         │
-│  DE VRAAG:                                                              │
-│  • Wie heeft echt de macht?                                            │
-│  • Governance of eigendom?                                             │
-│  • Is een regering legitiem zonder de rijken?                          │
-│  • Zijn de rijken legitiem zonder governance?                          │
+│  THE QUESTION:                                                          │
+│  • Who really has power?                                               │
+│  • Governance or ownership?                                            │
+│  • Is a government legitimate without the wealthy?                    │
+│  • Are the wealthy legitimate without governance?                     │
 │                                                                         │
-│  → Democratie vs plutocracy                                            │
+│  → Democracy vs plutocracy                                             │
 │  → Voice vs exit                                                        │
 │                                                                         │
 └─────────────────────────────────────────────────────────────────────────┘
 
 ┌─────────────────────────────────────────────────────────────────────────┐
 │                                                                         │
-│  ⚡ SPANNING 4: TAXATION                                               │
+│  ⚡ TENSION 4: TAXATION                                                │
 │                                                                         │
 │  ─────────────────────────────────────────────────────────────────     │
 │                                                                         │
-│  COMMON PHONE DAO: "Land belasting van 2% per jaar"                   │
-│  BURNER PHONE WHALES: "Probeer het maar te innen lol"                 │
+│  COMMON PHONE DAO: "Land tax of 2% per year"                          │
+│  BURNER PHONE WHALES: "Try to collect it lol"                         │
 │                                                                         │
-│  DE VRAAG:                                                              │
-│  • Hoe dwing je regels af op anonieme eigenaren?                      │
-│  • Of ontstaat er een two-tier systeem?                               │
-│  • Betalen alleen de transparante burgers?                            │
-│  • Is dat eerlijk?                                                      │
+│  THE QUESTION:                                                          │
+│  • How do you enforce rules on anonymous owners?                      │
+│  • Or does a two-tier system emerge?                                  │
+│  • Do only the transparent citizens pay?                              │
+│  • Is that fair?                                                        │
 │                                                                         │
-│  → Belastingontwijking als game mechanic                              │
-│  → De eeuwige strijd tussen staat en kapitaal                         │
+│  → Tax avoidance as game mechanic                                     │
+│  → The eternal struggle between state and capital                     │
 │                                                                         │
 └─────────────────────────────────────────────────────────────────────────┘
 
 ┌─────────────────────────────────────────────────────────────────────────┐
 │                                                                         │
-│  ⚡ SPANNING 5: DUAL IDENTITY                                          │
+│  ⚡ TENSION 5: DUAL IDENTITY                                           │
 │                                                                         │
 │  ─────────────────────────────────────────────────────────────────     │
 │                                                                         │
-│  Spelers kunnen BEIDE phones hebben.                                   │
+│  Players can have BOTH phones.                                         │
 │  Superman by day. Shadow by night.                                     │
 │                                                                         │
-│  DE VRAAG:                                                              │
-│  • Is dat hypocriet of pragmatisch?                                   │
-│  • Kan je de commons dienen EN in de schaduw opereren?                │
-│  • Wie is de echte persoon?                                            │
-│  • Of zijn we allemaal meervoudig?                                     │
+│  THE QUESTION:                                                          │
+│  • Is that hypocritical or pragmatic?                                 │
+│  • Can you serve the commons AND operate in shadows?                  │
+│  • Who is the real person?                                             │
+│  • Or are we all multiple?                                             │
 │                                                                         │
-│  → Identiteit is niet enkelvoudig                                      │
-│  → De menselijke conditie, gecodeerd                                   │
+│  → Identity is not singular                                            │
+│  → The human condition, encoded                                        │
 │                                                                         │
 └─────────────────────────────────────────────────────────────────────────┘
 ```
 
 ---
 
-## 🌱 Het Positieve Pad
+## 🌱 The Positive Path
 
-De Common Phone maakt positieve actie mogelijk. Maar alleen als spelers ervoor kiezen.
-
+The Common Phone enables positive action. But only if players choose it.
 ```
 ┌─────────────────────────────────────────────────────────────────────────┐
 │                                                                         │
-│  🍌 HOE GREENBANAANAS "GREEN" WORDT                                    │
+│  🍌 HOW GREENBANAANAS BECOMES "GREEN"                                  │
 │                                                                         │
-│  Het spel heet GREEN-banaanas.                                         │
-│  De Common Phone maakt de "green" mogelijk.                            │
-│  Maar alleen als spelers ervoor kiezen.                                │
+│  The game is called GREEN-banaanas.                                    │
+│  The Common Phone makes the "green" possible.                          │
+│  But only if players choose it.                                        │
 │                                                                         │
 ├─────────────────────────────────────────────────────────────────────────┤
 │                                                                         │
-│  ✅ COMMONS CREËREN                                                    │
+│  ✅ CREATING COMMONS                                                   │
 │  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━   │
-│  • Spelers kunnen land doneren aan de commons                          │
-│  • Gedeeld beheer, gedeelde opbrengst                                  │
+│  • Players can donate land to the commons                              │
+│  • Shared management, shared revenue                                   │
 │  • Parks, public spaces, community centers                             │
-│  • Niemand bezit het, iedereen profiteert                              │
+│  • Nobody owns it, everyone benefits                                   │
 │                                                                         │
-│  ✅ PUBLIEKE GOEDEREN FINANCIEREN                                      │
+│  ✅ FUNDING PUBLIC GOODS                                               │
 │  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━   │
-│  • Treasury voor infrastructuur                                         │
-│  • Wegen tussen territoria                                              │
-│  • Race tracks voor official leagues                                   │
-│  • Diners en drive-ins als sociale hubs                               │
-│  • Investeringen die iedereen helpen                                   │
+│  • Treasury for infrastructure                                          │
+│  • Roads between territories                                            │
+│  • Race tracks for official leagues                                    │
+│  • Diners and drive-ins as social hubs                                │
+│  • Investments that help everyone                                      │
 │                                                                         │
-│  ✅ NIEUWE SPELERS HELPEN                                              │
+│  ✅ HELPING NEW PLAYERS                                                │
 │  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━   │
-│  • Superseniors mentoren Superkids                                     │
-│  • Allianties verwelkomen nieuwkomers                                  │
+│  • Superseniors mentor Superkids                                       │
+│  • Alliances welcome newcomers                                         │
 │  • Starter land grants via governance                                  │
-│  • Free oldtimer voor eerste 1000 Common Phones                       │
-│  • De wereld groeit door inclusie                                      │
+│  • Free oldtimer for first 1000 Common Phones                         │
+│  • The world grows through inclusion                                   │
 │                                                                         │
-│  ✅ CONFLICT RESOLUTIE                                                 │
+│  ✅ CONFLICT RESOLUTION                                                │
 │  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━   │
-│  • DAO arbitrage bij disputes                                          │
-│  • Transparante rechtspraak                                            │
-│  • Gekozen rechters (hoge reputation vereist)                         │
-│  • Precedent systeem (eerdere uitspraken tellen)                      │
-│  • Vreedzame oplossingen zijn mogelijk                                 │
+│  • DAO arbitration for disputes                                        │
+│  • Transparent justice                                                  │
+│  • Elected judges (high reputation required)                          │
+│  • Precedent system (past rulings count)                              │
+│  • Peaceful solutions are possible                                     │
 │                                                                         │
-│  ✅ COLLECTIEVE ACTIE                                                  │
+│  ✅ COLLECTIVE ACTION                                                  │
 │  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━   │
-│  • Route 66 Rally organiseren (meerdere territoria)                   │
+│  • Organize Route 66 Rally (multiple territories)                     │
 │  • Cross-alliance events                                                │
 │  • World improvements via proposals                                    │
 │  • Greenbanaanas Anniversary celebrations                              │
-│  • Samen bouwen wat alleen niet kan                                    │
+│  • Build together what cannot be built alone                          │
 │                                                                         │
-│  ✅ POSITIEVE SPIRAAL                                                  │
+│  ✅ POSITIVE SPIRAL                                                    │
 │  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━   │
-│  • Goede daden → reputation gains                                      │
-│  • Hoge reputation → meer governance weight                           │
-│  • Meer weight → meer invloed voor het goede                          │
-│  • Meer goede invloed → betere wereld                                  │
-│  • Betere wereld → meer spelers                                        │
-│  • Meer spelers → rijkere commons                                      │
-│  • De "green" groeit als spelers het kiezen                           │
+│  • Good deeds → reputation gains                                       │
+│  • High reputation → more governance weight                           │
+│  • More weight → more influence for good                              │
+│  • More good influence → better world                                  │
+│  • Better world → more players                                         │
+│  • More players → richer commons                                       │
+│  • The "green" grows if players choose it                             │
 │                                                                         │
 └─────────────────────────────────────────────────────────────────────────┘
 ```
 
 ---
 
-## 🌑 Het Negatieve Pad
+## 🌑 The Negative Path
 
-De schaduw is ook een keuze. De wereld kan die kant op.
-
+The shadow is also a choice. The world can go that way.
 ```
 ┌─────────────────────────────────────────────────────────────────────────┐
 │                                                                         │
-│  ⚫ HOE GREENBANAANAS "ROTTEN" WORDT                                   │
+│  ⚫ HOW GREENBANAANAS BECOMES "ROTTEN"                                 │
 │                                                                         │
-│  Rotte bananen zijn ook bananen.                                       │
-│  De wereld kan ook die kant op.                                        │
+│  Rotten bananas are still bananas.                                     │
+│  The world can go that way too.                                        │
 │                                                                         │
 ├─────────────────────────────────────────────────────────────────────────┤
 │                                                                         │
-│  ❌ WHALE DOMINATIE                                                    │
-│     Enkele Burner Phone whales bezitten 90% van het land              │
-│     Governance is machteloos                                           │
-│     De commons bestaan alleen op papier                                │
+│  ❌ WHALE DOMINATION                                                   │
+│     A few Burner Phone whales own 90% of the land                     │
+│     Governance is powerless                                            │
+│     The commons exist only on paper                                    │
 │                                                                         │
 │  ❌ GOVERNANCE CAPTURE                                                 │
-│     Rijke spelers kopen Common Phones voor voting power               │
-│     DAO dient alleen de elite                                          │
-│     Democratie wordt plutocracy                                        │
+│     Wealthy players buy Common Phones for voting power                │
+│     DAO serves only the elite                                          │
+│     Democracy becomes plutocracy                                       │
 │                                                                         │
 │  ❌ SHADOW TAKEOVER                                                    │
-│     Iedereen opereert via Burner Phone                                 │
-│     Niemand vertrouwt niemand                                          │
-│     De Automotoverse is een ghost town                                 │
+│     Everyone operates via Burner Phone                                 │
+│     Nobody trusts anybody                                              │
+│     The Automotoverse is a ghost town                                 │
 │                                                                         │
-│  ❌ NEGATIEVE SPIRAAL                                                  │
-│     Nieuwe spelers worden uitgebuit                                    │
-│     Reputatie betekent niets                                           │
-│     Alleen de schaduwen overleven                                      │
-│     De wereld wordt donker                                             │
+│  ❌ NEGATIVE SPIRAL                                                    │
+│     New players get exploited                                          │
+│     Reputation means nothing                                           │
+│     Only the shadows survive                                           │
+│     The world becomes dark                                             │
 │                                                                         │
-│  Dit is ook een uitkomst.                                              │
-│  Greenbanaanas oordeelt niet.                                          │
-│  De wereld wordt wat de bewoners ervan maken.                          │
+│  This is also an outcome.                                              │
+│  Greenbanaanas does not judge.                                         │
+│  The world becomes what the inhabitants make of it.                   │
 │                                                                         │
 └─────────────────────────────────────────────────────────────────────────┘
 ```
 
 ---
 
-## Het Experiment
-
+## The Experiment
 ```
 ┌─────────────────────────────────────────────────────────────────────────┐
 │                                                                         │
-│  🧪 DE VRAAG DIE GREENBANAANAS BEANTWOORDT                            │
+│  🧪 THE QUESTION GREENBANAANAS ANSWERS                                 │
 │                                                                         │
 │  ═══════════════════════════════════════════════════════════════════   │
 │                                                                         │
-│  "Als je mensen de keuze geeft tussen                                  │
-│   schaduw en commons, wat kiezen ze dan?"                              │
+│  "When you give people the choice between                              │
+│   shadow and commons, what do they choose?"                            │
 │                                                                         │
 │  ═══════════════════════════════════════════════════════════════════   │
 │                                                                         │
-│  De filosofen debatteren.                                               │
-│  De politici beloven.                                                   │
-│  De economen modelleren.                                                │
+│  The philosophers debate.                                               │
+│  The politicians promise.                                               │
+│  The economists model.                                                  │
 │                                                                         │
-│  Greenbanaanas draait het experiment.                                  │
+│  Greenbanaanas runs the experiment.                                    │
 │                                                                         │
-│  In een bounded world.                                                  │
-│  Met real stakes.                                                       │
+│  In a bounded world.                                                    │
+│  With real stakes.                                                      │
 │  Observable from above.                                                 │
 │                                                                         │
-│  En de bewoners?                                                        │
-│  Die kiezen.                                                            │
-│  Elke dag.                                                              │
-│  Met elke actie.                                                        │
+│  And the inhabitants?                                                   │
+│  They choose.                                                           │
+│  Every day.                                                             │
+│  With every action.                                                     │
 │                                                                         │
-│  📱 Burner Phone of 📞 Common Phone?                                    │
-│  🌑 Schaduw of ☀️ Licht?                                                │
-│  "I" of "We"?                                                           │
+│  📱 Burner Phone or 📞 Common Phone?                                    │
+│  🌑 Shadow or ☀️ Light?                                                 │
+│  "I" or "We"?                                                           │
 │                                                                         │
-│  De wereld onthult het antwoord.                                       │
+│  The world reveals the answer.                                         │
 │                                                                         │
 └─────────────────────────────────────────────────────────────────────────┘
 ```
 
 ---
 
-## Quick Reference: Wat Kan Ik Doen?
-
+## Quick Reference: What Can I Do?
 ```
 ┌─────────────────────────────────────────────────────────────────────────┐
 │                                                                         │
-│  📱 ALLEEN BURNER PHONE                                                │
+│  📱 BURNER PHONE ONLY                                                  │
 │  ─────────────────────────────────────────────────────────────────     │
 │  ✅ Anonymous land trading                                             │
 │  ✅ Underground racing                                                 │
-│  ✅ Geheime allianties                                                 │
+│  ✅ Secret alliances                                                   │
 │  ✅ Shadow scouting                                                    │
-│  ❌ Stemmen                                                            │
-│  ❌ Proposals indienen                                                 │
+│  ❌ Voting                                                             │
+│  ❌ Submitting proposals                                               │
 │  ❌ Official racing leagues                                            │
-│  ❌ Publieke reputatie                                                 │
+│  ❌ Public reputation                                                  │
 │                                                                         │
 ├─────────────────────────────────────────────────────────────────────────┤
 │                                                                         │
-│  📞 ALLEEN COMMON PHONE                                                │
+│  📞 COMMON PHONE ONLY                                                  │
 │  ─────────────────────────────────────────────────────────────────     │
-│  ✅ Stemmen                                                            │
-│  ✅ Proposals indienen                                                 │
-│  ✅ Allianties (publiek)                                               │
+│  ✅ Voting                                                             │
+│  ✅ Submitting proposals                                               │
+│  ✅ Alliances (public)                                                 │
 │  ✅ Official racing leagues                                            │
 │  ✅ Reputation building                                                │
 │  ✅ Mentorship                                                         │
-│  ❌ Anonieme operaties                                                 │
+│  ❌ Anonymous operations                                               │
 │  ❌ Privacy                                                            │
 │                                                                         │
 ├─────────────────────────────────────────────────────────────────────────┤
 │                                                                         │
-│  📱📞 BEIDE PHONES                                                      │
+│  📱📞 BOTH PHONES                                                       │
 │  ─────────────────────────────────────────────────────────────────     │
-│  ✅ Alles van hierboven                                                │
-│  ✅ Schakelen tussen identiteiten                                     │
-│  ✅ Maximale flexibiliteit                                            │
-│  ⚠️ Risico: dubbel spel ontdekt worden                                │
-│  ⚠️ Vraag: wie ben je echt?                                           │
+│  ✅ Everything above                                                   │
+│  ✅ Switch between identities                                         │
+│  ✅ Maximum flexibility                                               │
+│  ⚠️ Risk: double game discovered                                      │
+│  ⚠️ Question: who are you really?                                     │
 │                                                                         │
 └─────────────────────────────────────────────────────────────────────────┘
 ```
 
 ---
 
-## Conclusie
+## Conclusion
 
-**Januari 2027:** De wereld begint in duisternis. Ieder voor zich.
+**January 2027:** The world begins in darkness. Every man for himself.
 
-**Juni 2027:** Het licht wordt mogelijk. Maar niet verplicht.
+**June 2027:** Light becomes possible. But not mandatory.
 
-**Daarna:** De bewoners kiezen. Elke dag. Met elke actie.
+**After:** The inhabitants choose. Every day. With every action.
 
 ---
 
