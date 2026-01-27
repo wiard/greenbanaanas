@@ -1,22 +1,21 @@
 const express = require('express');
 const router = express.Router();
 const pool = require('../db/connection');
+const validateOwnership = require('../middleware/validateOwnership');
 
-// List all echoes
+// PUBLIC: List all echoes (anyone can view)
 router.get('/echoes', async (req, res) => {
     try {
         const result = await pool.query(`
-            SELECT * FROM echoes
-            ORDER BY reputation DESC, level DESC
+            SELECT * FROM echoes ORDER BY reputation DESC, level DESC
         `);
         res.json(result.rows);
     } catch (error) {
-        console.error('Error fetching echoes:', error);
         res.status(500).json({ error: error.message });
     }
 });
 
-// Get specific echo
+// PUBLIC: Get specific echo (anyone can view)
 router.get('/echo/:tokenId', async (req, res) => {
     try {
         const { tokenId } = req.params;
@@ -34,8 +33,8 @@ router.get('/echo/:tokenId', async (req, res) => {
     }
 });
 
-// Perform action
-router.post('/echo/:tokenId/action', async (req, res) => {
+// PROTECTED: Perform action (only owner can do this!)
+router.post('/echo/:tokenId/action', validateOwnership, async (req, res) => {
     try {
         const { tokenId } = req.params;
         const { action, data } = req.body;
@@ -55,13 +54,12 @@ router.post('/echo/:tokenId/action', async (req, res) => {
         
         res.json(result);
     } catch (error) {
-        console.error('Action error:', error);
         res.status(500).json({ error: error.message });
     }
 });
 
-// Update attention profile
-router.put('/echo/:tokenId/attention', async (req, res) => {
+// PROTECTED: Update attention profile (only owner)
+router.put('/echo/:tokenId/attention', validateOwnership, async (req, res) => {
     try {
         const { tokenId } = req.params;
         const { profile } = req.body;
@@ -73,8 +71,7 @@ router.put('/echo/:tokenId/attention', async (req, res) => {
         }
         
         await pool.query(`
-            UPDATE echoes
-            SET attention_profile = $1, updated_at = NOW()
+            UPDATE echoes SET attention_profile = $1, updated_at = NOW()
             WHERE token_id = $2
         `, [JSON.stringify(normalized), tokenId]);
         
@@ -84,26 +81,17 @@ router.put('/echo/:tokenId/attention', async (req, res) => {
     }
 });
 
-// List quests
+// PUBLIC: List quests
 router.get('/quests', async (req, res) => {
     try {
         const { zone, type, status = 'active' } = req.query;
-        
         let query = `SELECT * FROM quests WHERE status = $1`;
         const params = [status];
         
-        if (zone) {
-            params.push(zone);
-            query += ` AND generated_by_zone = $${params.length}`;
-        }
-        
-        if (type) {
-            params.push(type);
-            query += ` AND type = $${params.length}`;
-        }
+        if (zone) { params.push(zone); query += ` AND generated_by_zone = $${params.length}`; }
+        if (type) { params.push(type); query += ` AND type = $${params.length}`; }
         
         query += ` ORDER BY created_at DESC LIMIT 50`;
-        
         const result = await pool.query(query, params);
         res.json(result.rows);
     } catch (error) {
@@ -111,20 +99,7 @@ router.get('/quests', async (req, res) => {
     }
 });
 
-// Join quest
-router.post('/quest/:questId/join', async (req, res) => {
-    try {
-        const { questId } = req.params;
-        const { echoId } = req.body;
-        
-        const result = await req.gameEngine.joinQuest(echoId, questId);
-        res.json(result);
-    } catch (error) {
-        res.status(500).json({ error: error.message });
-    }
-});
-
-// Stats
+// PUBLIC: Stats
 router.get('/stats', async (req, res) => {
     try {
         const stats = await req.gameEngine.getGameStats();
@@ -134,20 +109,36 @@ router.get('/stats', async (req, res) => {
     }
 });
 
-// Recent actions
+// PUBLIC: Recent actions
 router.get('/actions/recent', async (req, res) => {
     try {
         const { limit = 20 } = req.query;
         const result = await pool.query(`
-            SELECT 
-                ea.*,
-                e.token_id,
-                e.name as echo_name
+            SELECT ea.*, e.token_id, e.name as echo_name
             FROM echo_actions ea
             JOIN echoes e ON ea.echo_id = e.id
-            ORDER BY ea.created_at DESC
-            LIMIT $1
+            ORDER BY ea.created_at DESC LIMIT $1
         `, [limit]);
+        res.json(result.rows);
+    } catch (error) {
+        res.status(500).json({ error: error.message });
+    }
+});
+
+// NEW: Get my ECHOs only (by wallet)
+router.get('/my-echoes', async (req, res) => {
+    const userWallet = req.headers['x-wallet-address'];
+    
+    if (!userWallet) {
+        return res.status(401).json({ error: 'No wallet connected' });
+    }
+    
+    try {
+        const result = await pool.query(`
+            SELECT * FROM echoes 
+            WHERE LOWER(owner_address) = LOWER($1)
+            ORDER BY token_id
+        `, [userWallet]);
         
         res.json(result.rows);
     } catch (error) {
