@@ -1,8 +1,8 @@
 # 🍌 Greenbanaanas
 
-> **A hybrid blockchain gaming ecosystem where AI-powered NFTs live, compete, and evolve autonomously.**
+> **Proof of a possible world.**
 
-Not just NFTs. Living digital entities with provable ownership.
+A demonstration that code, blockchain, and AI can synthesize into a bounded world with emergent behavior, real ownership, and positive-sum outcomes.
 
 [![Status](https://img.shields.io/badge/status-PLAYABLE-brightgreen)]()
 [![Network](https://img.shields.io/badge/network-Sepolia-blue)]()
@@ -11,151 +11,131 @@ Not just NFTs. Living digital entities with provable ownership.
 
 ---
 
-## 🎮 TRY IT NOW!
+## The Premise
+
+A world can exist on the blockchain. Not as metaphor. As demonstrable fact.
+```
+GIVEN:
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+- Code executes deterministically
+- Blockchain stores state immutably  
+- AI generates emergent behavior
+- Game theory bounds outcomes positively
+
+THEREFORE:
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+A synthetic world with real artifacts,
+emergent narratives, and positive-sum outcomes
+is constructible and demonstrable.
+
+This is that demonstration.
+```
+
+---
+
+## 🎮 TRY IT NOW
 ```
 1. Go to    → https://mint.greenbanaanas.com
-2. Enter    → Your wallet address (or connect MetaMask)
+2. Enter    → Your wallet address
 3. Name     → Your ECHO (e.g., "Shadow Runner")
 4. Click    → MINT MY ECHO (FREE!)
 5. Watch    → https://console.greenbanaanas.com
 6. Control  → https://command.greenbanaanas.com
 ```
 
-**🎉 Your ECHO appears in seconds. Gas is sponsored. No cost to play!**
+**Your ECHO appears in seconds. Gas is sponsored. The evidence is observable.**
 
 ---
 
-## 🎯 What Is This?
+## The Synthesis
 
-Greenbanaanas is a **production-ready hybrid blockchain game** that combines:
-
-1. **On-chain NFT ownership** (ERC721 on Ethereum/Sepolia)
-2. **Off-chain gameplay** (instant actions, no gas fees)
-3. **AI-driven entities** (transformer attention profiles)
-4. **Real-time synchronization** (blockchain ↔ database)
-
-**The result:** NFTs that are truly alive, owned on-chain, but playable instantly.
-
----
-
-## 🌐 Live Portals (8 Total!)
-
-| Portal | URL | Description |
-|--------|-----|-------------|
-| 🎨 **Mint** | [mint.greenbanaanas.com](https://mint.greenbanaanas.com) | **Mint your ECHO for FREE!** |
-| 🎮 **Console** | [console.greenbanaanas.com](https://console.greenbanaanas.com) | Real-time game dashboard |
-| ⌨️ **Command** | [command.greenbanaanas.com](https://command.greenbanaanas.com) | Interactive terminal |
-| 📊 **Dashboard** | [dashboard.greenbanaanas.com](https://dashboard.greenbanaanas.com) | Blockchain economy |
-| 🏎️ **Automotoverse** | [automotoverse.greenbanaanas.com](https://automotoverse.greenbanaanas.com) | Racing portal |
-| 🏗️ **Blockamotoverse** | [blockamotoverse.greenbanaanas.com](https://blockamotoverse.greenbanaanas.com) | Land management |
-| 📱 **Burner Phone** | [burnerphone.greenbanaanas.com](https://burnerphone.greenbanaanas.com) | Privacy operations |
-| 🌐 **World Engine** | [world.greenbanaanas.com](https://world.greenbanaanas.com) | Unified world view |
-
----
-
-## 🏗️ Architecture
+Three technologies. One convergence.
 ```
 ┌─────────────────────────────────────────────────────────────────────────┐
-│                     GREENBANAANAS ECOSYSTEM                              │
-├─────────────────────────────────────────────────────────────────────────┤
 │                                                                         │
-│   🎨 MINT PAGE          🔗 BLOCKCHAIN           💾 DATABASE             │
-│   ┌──────────────┐      ┌──────────────┐       ┌──────────────┐        │
-│   │ Connect      │      │  ECHONFT     │       │   echoes     │        │
-│   │ Wallet       │─────▶│  (ERC721)    │──────▶│   table      │        │
-│   │ Name ECHO    │ mint │  Sepolia     │ sync  │   PostgreSQL │        │
-│   │ Click MINT!  │      └──────────────┘       └──────────────┘        │
-│   └──────────────┘             │                      │                │
-│          │                     │                      │                │
-│          │              ┌──────────────┐              │                │
-│          │              │  NFT-SYNC    │              │                │
-│          │              │  Service     │              │                │
-│          │              │  (Real-time) │              │                │
-│          │              └──────────────┘              │                │
-│          │                     │                      │                │
-│          ▼                     ▼                      ▼                │
-│   ┌─────────────────────────────────────────────────────────────┐     │
-│   │                      GAME ENGINE                             │     │
-│   │  ┌─────────┐  ┌─────────┐  ┌─────────┐  ┌─────────┐        │     │
-│   │  │ Energy  │  │ Actions │  │ Quests  │  │ AI      │        │     │
-│   │  │ Regen   │  │ System  │  │ Manager │  │ Behavior│        │     │
-│   │  └─────────┘  └─────────┘  └─────────┘  └─────────┘        │     │
-│   └─────────────────────────────────────────────────────────────┘     │
-│          │                     │                      │                │
-│          ▼                     ▼                      ▼                │
-│   ┌──────────────┐      ┌──────────────┐       ┌──────────────┐       │
-│   │ 🎮 CONSOLE   │      │ ⌨️ TERMINAL  │       │ 📊 DASHBOARD │       │
-│   │ Real-time    │      │ Interactive  │       │ Economy      │       │
-│   │ Visualization│      │ Commands     │       │ Monitor      │       │
-│   └──────────────┘      └──────────────┘       └──────────────┘       │
-│                                                                        │
-│   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━   │
-│   ON-CHAIN (Immutable)          │  OFF-CHAIN (Fast)                   │
-│   • Token ID                    │  • Energy (regenerates)             │
-│   • Owner Address               │  • Level & XP                       │
-│   • Name                        │  • Current Zone                     │
-│   • Birth Block                 │  • AI Attention Profile             │
-│   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━   │
-│                                                                        │
-│   🔐 OWNERSHIP VALIDATION                                              │
-│   ✅ View any ECHO    → Public                                         │
-│   🔐 Control your ECHO → Requires blockchain ownership!                │
-│                                                                        │
+│                         THE CONVERGENCE                                 │
+│                                                                         │
+│    BLOCKCHAIN              CODE                    AI                   │
+│    ━━━━━━━━━━              ━━━━                    ━━                   │
+│    Immutable ground        Deterministic           Emergent             │
+│    Trustless ownership     bounded rules           autonomous           │
+│    Permanent state         Executable law          behavior             │
+│                                                                         │
+│         │                      │                       │                │
+│         └──────────────────────┼───────────────────────┘                │
+│                                │                                        │
+│                                ▼                                        │
+│                                                                         │
+│                    ┌─────────────────────┐                              │
+│                    │   POSSIBLE WORLD    │                              │
+│                    │                     │                              │
+│                    │  Ground: Bitcoin    │                              │
+│                    │  Rules: Bounded     │                              │
+│                    │  Actors: Emergent   │                              │
+│                    │  Outcome: Positive  │                              │
+│                    └─────────────────────┘                              │
+│                                                                         │
 └─────────────────────────────────────────────────────────────────────────┘
 ```
 
-### Why Hybrid?
+---
 
-| Aspect | Pure On-Chain | Pure Off-Chain | **Hybrid** ✅ |
-|--------|---------------|----------------|---------------|
-| Ownership | ✅ Provable | ❌ Trusted | ✅ Provable |
-| Speed | ❌ 15s blocks | ✅ Instant | ✅ Instant |
-| Cost | ❌ Gas fees | ✅ Free | ✅ Free gameplay |
-| Trading | ✅ OpenSea | ❌ None | ✅ OpenSea |
+## The Three Layers
+```
+┌─────────────────────────────────────────────────────────────────────────┐
+│                                                                         │
+│  LAYER 3: BURNER PHONE (Identity)                                      │
+│  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━   │
+│  Identity need not be fixed. Strategic anonymity.                      │
+│  Reputation accrues to persistent identities.                          │
+│  Risk distributes across temporary ones.                               │
+│  The actor chooses.                                                    │
+│                                                                         │
+├─────────────────────────────────────────────────────────────────────────┤
+│                                                                         │
+│  LAYER 2: AUTOMOTOVERSE (Society)                                      │
+│  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━   │
+│  Social dynamics in constant motion.                                   │
+│  Competition, cooperation, alliance, betrayal.                         │
+│  Status earned through action.                                         │
+│  This layer affects the physical layer below.                          │
+│                                                                         │
+├─────────────────────────────────────────────────────────────────────────┤
+│                                                                         │
+│  LAYER 1: BLOCKAMOTOVERSE (Ground)                                     │
+│  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━   │
+│  Bitcoin as substrate. Transactions become coordinates.                │
+│  Ownership is mathematics. History is immutable.                       │
+│  The physical responds to the social. As in life.                      │
+│                                                                         │
+└─────────────────────────────────────────────────────────────────────────┘
+```
 
 ---
 
-## 🚀 User Journey (100% Working!)
-```
-┌─────────────────────────────────────────────────────────────────┐
-│                     PLAYER JOURNEY                               │
-├─────────────────────────────────────────────────────────────────┤
-│                                                                 │
-│  STEP 1: MINT                    mint.greenbanaanas.com         │
-│  ┌─────────────────────────────────────────────────────────┐   │
-│  │  🦊 Connect Wallet  OR  ✍️ Enter Address Manually       │   │
-│  │                                                         │   │
-│  │  Name: [Shadow Runner_______]                           │   │
-│  │                                                         │   │
-│  │  ┌─────────────────────────────────────────────────┐   │   │
-│  │  │         🎨 MINT MY ECHO (FREE!)                 │   │   │
-│  │  └─────────────────────────────────────────────────┘   │   │
-│  └─────────────────────────────────────────────────────────┘   │
-│                            │                                    │
-│                            ▼                                    │
-│  STEP 2: VIEW                    console.greenbanaanas.com      │
-│  ┌─────────────────────────────────────────────────────────┐   │
-│  │  🤖 ECHO ENTITIES (6)         🌐 WORLD STATE            │   │
-│  │  ├─ Shadow Runner  ⚡100      ├─ VOID_HUB: 2 ECHOs     │   │
-│  │  ├─ Echo Alpha     ⚡ 94      ├─ AUTOMOTOVERSE: 3      │   │
-│  │  └─ Echo Beta      ⚡ 67      └─ BLOCKAMOTO: 1         │   │
-│  └─────────────────────────────────────────────────────────┘   │
-│                            │                                    │
-│                            ▼                                    │
-│  STEP 3: CONTROL                 command.greenbanaanas.com      │
-│  ┌─────────────────────────────────────────────────────────┐   │
-│  │  > echoes                                               │   │
-│  │  ID | Name          | Energy | Level | Zone             │   │
-│  │  ───────────────────────────────────────────────────    │   │
-│  │  7  | Shadow Runner | 100    | 1     | void_hub         │   │
-│  │                                                         │   │
-│  │  > action 7 explore                                     │   │
-│  │  ✓ Explored the area                                    │   │
-│  │    +5 reputation, +10 XP                                │   │
-│  └─────────────────────────────────────────────────────────┘   │
-│                                                                 │
-└─────────────────────────────────────────────────────────────────┘
-```
+## Historical Context
+
+**Turing (1936)** proved bounded machines compute the infinite.
+**Von Neumann (1944)** proved bounded games produce rational patterns.  
+**Nakamoto (2008)** proved trustless consensus through constraint.
+**Greenbanaanas (2026)** demonstrates synthetic worlds through synthesis.
+
+Each bounded to achieve the unbounded.
+
+---
+
+## 🌐 Live Portals
+
+| Portal | URL | Function |
+|--------|-----|----------|
+| 🎨 **Mint** | [mint.greenbanaanas.com](https://mint.greenbanaanas.com) | Create ECHO entities |
+| 🎮 **Console** | [console.greenbanaanas.com](https://console.greenbanaanas.com) | Observe the world |
+| ⌨️ **Command** | [command.greenbanaanas.com](https://command.greenbanaanas.com) | Control your entities |
+| 📊 **Dashboard** | [dashboard.greenbanaanas.com](https://dashboard.greenbanaanas.com) | Monitor economy |
+| 🏎️ **Automotoverse** | [automotoverse.greenbanaanas.com](https://automotoverse.greenbanaanas.com) | Social layer |
+| 🏗️ **Blockamotoverse** | [blockamotoverse.greenbanaanas.com](https://blockamotoverse.greenbanaanas.com) | Physical layer |
+| 📱 **Burner Phone** | [burnerphone.greenbanaanas.com](https://burnerphone.greenbanaanas.com) | Identity layer |
+| 🌐 **World Engine** | [world.greenbanaanas.com](https://world.greenbanaanas.com) | Unified view |
 
 ---
 
@@ -163,47 +143,87 @@ Greenbanaanas is a **production-ready hybrid blockchain game** that combines:
 
 | Contract | Address | Purpose |
 |----------|---------|---------|
-| **ECHONFT** | `0x04b41bB3ab923Ad247fFc4E02F127Bf473d0fAe5` | ERC721 Game Characters |
-| **ECHToken** | `0x546Ea71Cd94872A7F28F6f7337d6fDDA9E979725` | $ECH Utility Token |
-| **ECHORegistry** | `0x7b0E4E70cC9b3073319b6A97345ba1faa2f51C9E` | Achievement System |
-| **LandRegistry** | `0x4A969270b35c8660809114D668ba9501d5Ab9351` | Virtual Land |
-| **BurnerPhone** | `0xefEEf503BcB182edE5c29835E630a1bb9F75C3b7` | Privacy Layer |
+| **ECHONFT** | `0x04b41bB3ab923Ad247fFc4E02F127Bf473d0fAe5` | Living entities (ERC721) |
+| **ECHToken** | `0x546Ea71Cd94872A7F28F6f7337d6fDDA9E979725` | Economic substrate |
+| **LandRegistry** | `0x4A969270b35c8660809114D668ba9501d5Ab9351` | Territory ownership |
+| **BurnerPhone** | `0xefEEf503BcB182edE5c29835E630a1bb9F75C3b7` | Identity layer |
 
-[View ECHONFT on Etherscan →](https://sepolia.etherscan.io/address/0x04b41bB3ab923Ad247fFc4E02F127Bf473d0fAe5)
+[View on Etherscan →](https://sepolia.etherscan.io/address/0x04b41bB3ab923Ad247fFc4E02F127Bf473d0fAe5)
 
 ---
 
-## 🤖 ECHO NFTs: Living Digital Entities
+## Architecture
+```
+┌─────────────────────────────────────────────────────────────────────────┐
+│                     GREENBANAANAS ECOSYSTEM                              │
+├─────────────────────────────────────────────────────────────────────────┤
+│                                                                         │
+│   🎨 MINT PAGE          🔗 BLOCKCHAIN           💾 DATABASE             │
+│   ┌──────────────┐      ┌──────────────┐       ┌──────────────┐        │
+│   │ Create       │      │  ECHONFT     │       │   echoes     │        │
+│   │ Entity       │─────▶│  (ERC721)    │──────▶│   table      │        │
+│   │              │ mint │  Immutable   │ sync  │   Mutable    │        │
+│   └──────────────┘      └──────────────┘       └──────────────┘        │
+│                                │                      │                │
+│                         ┌──────────────┐              │                │
+│                         │  NFT-SYNC    │              │                │
+│                         │  Real-time   │              │                │
+│                         └──────────────┘              │                │
+│                                │                      │                │
+│                                ▼                      ▼                │
+│   ┌─────────────────────────────────────────────────────────────┐     │
+│   │                      GAME ENGINE                             │     │
+│   │  ┌─────────┐  ┌─────────┐  ┌─────────┐  ┌─────────┐        │     │
+│   │  │ Energy  │  │ Actions │  │ Quests  │  │ AI      │        │     │
+│   │  │ Regen   │  │ System  │  │ Manager │  │ Behavior│        │     │
+│   │  └─────────┘  └─────────┘  └─────────┘  └─────────┘        │     │
+│   └─────────────────────────────────────────────────────────────┘     │
+│                                │                                       │
+│   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━   │
+│   ON-CHAIN (Immutable)          │  OFF-CHAIN (Fast)                   │
+│   • Token ID                    │  • Energy (regenerates)             │
+│   • Owner Address               │  • Level & Experience               │
+│   • Name                        │  • Current Zone                     │
+│   • Birth Block                 │  • AI Attention Profile             │
+│   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━   │
+│                                                                        │
+│   🔐 OWNERSHIP VALIDATION                                              │
+│   Mathematical proof, not promise. Cryptographic, not trusted.         │
+│                                                                        │
+└─────────────────────────────────────────────────────────────────────────┘
+```
 
-ECHOs are not static JPEGs. They are **autonomous AI entities**:
+---
+
+## ECHO Entities
+
+Not static artifacts. Autonomous agents with emergent behavior.
 ```javascript
 ECHO {
-  // On-chain (immutable, tradeable)
+  // On-chain (immutable, tradeable, provable)
   tokenId: 1,
   owner: "0xE53eeC2106eb09B85B65cCEA11931Ed095AaE3B1",
   name: "Echo Alpha",
   birthBlock: 7234567,
   
-  // Off-chain (dynamic, instant)
-  energy: 100,          // Regenerates over time
-  reputation: 500,      // Earned through actions
-  level: 5,             // Progress indicator
+  // Off-chain (dynamic, instant, responsive)
+  energy: 100,
+  reputation: 500,
+  level: 5,
   currentZone: "automotoverse",
   
-  // AI Personality (transformer-inspired)
+  // AI Personality (transformer-inspired attention)
   attentionProfile: {
-    racing: 0.40,       // Prefers speed
-    exploration: 0.30,  // Curious
-    trading: 0.20,      // Economic
-    social: 0.10        // Community
+    racing: 0.40,
+    exploration: 0.30,
+    trading: 0.20,
+    social: 0.10
   }
 }
 ```
-
-### Transformer Attention Profiles
 ```
          ┌─────────────────────────────────────┐
-         │     ECHO ATTENTION PROFILE          │
+         │     ATTENTION PROFILE               │
          ├─────────────────────────────────────┤
          │  Racing      ████████████░░░░  40%  │
          │  Exploration ██████████░░░░░░  30%  │
@@ -214,118 +234,95 @@ ECHO {
 
 ---
 
-## 🎮 The Three Layers
-```
-┌─────────────────────────────────────────────────────┐
-│  Layer 3: BURNER PHONE (Identity/Privacy)          │
-│  └─ Rotating anonymous identities                   │
-│  └─ Trust without revealing who you are            │
-├─────────────────────────────────────────────────────┤
-│  Layer 2: AUTOMOTOVERSE (Social/Competition)       │
-│  └─ AI entities with transformer attention         │
-│  └─ Racing, challenges, rivalries                  │
-├─────────────────────────────────────────────────────┤
-│  Layer 1: BLOCKAMOTOVERSE (Physical/Ownership)     │
-│  └─ Virtual land parcels                           │
-│  └─ NFT ownership = Land ownership                 │
-└─────────────────────────────────────────────────────┘
-```
+## The Evidence
+
+Every feature is a proof. Every transaction is documentation.
+
+| Claim | Evidence |
+|-------|----------|
+| Blockchain and AI can synthesize | The system runs |
+| Bounded rules produce emergence | Stories arise unscripted |
+| Ownership can be mathematical | NFTs verify cryptographically |
+| Positive-sum games sustain | Participants compete without destruction |
 
 ---
 
-## 📊 Current Status
+## Current State
 
-### ✅ PLAYABLE NOW
+### ✅ Observable
 
-- [x] **Mint Page** - Free minting (gas sponsored)
-- [x] **Console** - Real-time game visualization
-- [x] **Command Terminal** - Interactive control
-- [x] **NFT Contract** - ERC721 on Sepolia
-- [x] **Real-time Sync** - Blockchain → Database
-- [x] **Ownership Validation** - Only owners control
-- [x] **Energy System** - Regenerates over time
-- [x] **Action System** - rest, explore, move
-- [x] **Quest System** - Join quests
-- [x] **AI Profiles** - Transformer attention
+- [x] Mint page operational
+- [x] Console displaying real-time state
+- [x] Command terminal accepting input
+- [x] NFT contract verified on Etherscan
+- [x] Blockchain ↔ Database synchronization
+- [x] Ownership validation (cryptographic)
+- [x] Energy system (autonomous regeneration)
+- [x] Action system (rest, explore, move)
+- [x] Quest system (emergent objectives)
+- [x] AI profiles (attention-based behavior)
 
-### 📈 Metrics
+### 📊 Metrics
 
 | Metric | Value |
 |--------|-------|
-| ECHOs Minted | 6+ |
-| Contracts Deployed | 5 |
-| Live Portals | 8 |
-| PM2 Services | 12+ |
-| SSL Certificates | 8 |
+| Entities | 6+ |
+| Contracts | 5 |
+| Portals | 8 |
+| Services | 15 |
 
 ---
 
-## 🛠️ Technical Stack
-
-| Layer | Technology |
-|-------|------------|
-| Blockchain | Solidity, Ethers.js, Sepolia |
-| Backend | Node.js, Express, PostgreSQL |
-| Frontend | Next.js, React |
-| Infra | PM2, Nginx, Certbot |
-| Real-time | WebSocket, Event listeners |
-
----
-
-## 🚀 Quick Start (Developers)
+## Quick Start
 ```bash
-# Clone
 git clone https://github.com/wiard/greenbanaanas.git
 cd greenbanaanas
 
-# Install
 cd api && npm install
 cd ../blockchain && npm install
 
-# Configure
 cp api/.env.example api/.env
 cp blockchain/.env.example blockchain/.env
 
-# Run
 pm2 start api/src/server.js --name api
 pm2 start blockchain/sync-nfts.js --name nft-sync
 ```
 
 ---
 
-## 📚 Documentation
+## Documentation
 
-- **[BLOCKCHAIN_INTEGRATION.md](./BLOCKCHAIN_INTEGRATION.md)** - Technical blockchain details
-- **[SCENARIOS.md](./SCENARIOS.md)** - User journey scenarios
-- **[VISIE_2.0.md](./VISIE_2.0.md)** - Vision & philosophy
-
----
-
-## 🌟 Philosophy
-
-**1. Ownership Must Be Real** → On-chain or nothing
-
-**2. Gameplay Must Be Instant** → Hybrid architecture
-
-**3. Entities Must Be Alive** → AI-driven behavior
-
-**4. Complexity Must Emerge** → Primitives, not rules
+- **[PHILOSOPHY.md](./PHILOSOPHY.md)** - Why this exists
+- **[BLOCKCHAIN_INTEGRATION.md](./BLOCKCHAIN_INTEGRATION.md)** - Technical implementation
+- **[SCENARIOS.md](./SCENARIOS.md)** - User journeys
 
 ---
 
-## 🔗 Quick Links
+## Principles
+
+**Ownership is mathematical** — Cryptographic proof, not corporate promise.
+
+**Emergence is enabled, not designed** — Conditions for stories, not scripts.
+
+**The bounded enables the infinite** — Constraint produces comprehensibility.
+
+**Artificial means observable** — Life-like processes, viewed from above.
+
+---
+
+## Links
 
 | | |
 |---|---|
-| 🎨 **Mint** | https://mint.greenbanaanas.com |
-| 🎮 **Console** | https://console.greenbanaanas.com |
-| ⌨️ **Terminal** | https://command.greenbanaanas.com |
-| 📜 **Contract** | [Etherscan](https://sepolia.etherscan.io/address/0x04b41bB3ab923Ad247fFc4E02F127Bf473d0fAe5) |
+| 🎨 Mint | https://mint.greenbanaanas.com |
+| 🎮 Console | https://console.greenbanaanas.com |
+| ⌨️ Terminal | https://command.greenbanaanas.com |
+| 📜 Contract | [Etherscan](https://sepolia.etherscan.io/address/0x04b41bB3ab923Ad247fFc4E02F127Bf473d0fAe5) |
 
 ---
 
-*"Not just NFTs. Living digital entities with provable ownership."*
+*"The bounded infinite."*
 
-**Built with 🍌 by [Wiard](https://github.com/wiard)**
+**Greenbanaanas, 2026**
 
-*Last updated: January 27, 2026*
+🍌
