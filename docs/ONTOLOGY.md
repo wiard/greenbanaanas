@@ -441,6 +441,23 @@ Not predicted. Discovered.
 
 ---
 
+---
+
+## XII. The Purchase — Buying Potential
+
+````
+TYPICAL NFT:    "I buy a thing. I know what it is."
+GREENBANAANAS:  "I buy potential. I discover what it becomes."
+```
+
+When you buy a Blob or Arb:
+- You do NOT know what it will become
+- You do NOT know its future value
+- You ARE participating in an experiment
+- You ARE planting a seed
+
+This is not speculation. This is exploration.
+
 *"What begins in shadow seeks the commons."*
 
 Or does it?
