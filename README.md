@@ -1,574 +1,179 @@
 # 🍌 Greenbanaanas
 
-> **Proof of a possible world.**
+> **A simulation of reality. Not a game.**
 
-A demonstration that code, blockchain, and AI can synthesize into a bounded world with emergent behavior, real ownership, and positive-sum outcomes.
+Greenbanaanas demonstrates that code, blockchain, AI, and economic principles can synthesize into a bounded world with emergent behavior, real ownership, and measurable value.
 
-[![Status](https://img.shields.io/badge/status-PLAYABLE-brightgreen)]()
+[![Status](https://img.shields.io/badge/status-BUILDING-yellow)]()
 [![Network](https://img.shields.io/badge/network-Sepolia-blue)]()
-[![Portals](https://img.shields.io/badge/portals-8_live-orange)]()
-[![License](https://img.shields.io/badge/license-MIT-blue)]()
+[![Portals](https://img.shields.io/badge/portals-10_live-orange)]()
+[![Oracles](https://img.shields.io/badge/oracles-ACTIVE-green)]()
 
 ---
 
-## The Premise
+## 🧬 The Ontology
 
-A world can exist on the blockchain. Not as metaphor. As demonstrable fact.
-
+Everything in Greenbanaanas emerges from two primitives:
 ```
-GIVEN:
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-• Code executes deterministically
-• Blockchain stores state immutably  
-• AI generates emergent behavior
-• Game theory bounds outcomes positively
-
-THEREFORE:
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-A synthetic world with real artifacts,
-emergent narratives, and positive-sum outcomes
-is constructible and demonstrable.
-
-This is that demonstration.
+BLOBS = Matter (what EXISTS)
+ARBS  = Laws (how it WORKS)
 ```
 
----
-
-## 🚀 The Two-Phase Phone Launch (2027)
-
-Greenbanaanas launches in two distinct phases. Each phase unlocks a layer of the world. Each phone is a different artifact with different properties. The same $ECH tokens power both.
-
+### Blobs — Assets with Real Value
 ```
-┌─────────────────────────────────────────────────────────────────────────┐
-│                                                                         │
-│                    TWO-PHASE PHONE LAUNCH                               │
-│                                                                         │
-│   PHASE 1: JANUARY 2027          │    PHASE 2: JUNE 2027               │
-│   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━   │    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━    │
-│                                  │                                      │
-│   📱 BURNER PHONE                │    📞 COMMON PHONE                   │
-│                                  │                                      │
-│   Unlocks:                       │    Unlocks:                          │
-│   🏗️ BLOCKAMOTOVERSE             │    🏎️ AUTOMOTOVERSE                  │
-│   (The Ground)                   │    (The Society)                     │
-│                                  │                                      │
-│   • Anonymous identity           │    • Transparent identity            │
-│   • Bitcoin Land Rush            │    • Governance participation        │
-│   • Private accumulation         │    • Public reputation               │
-│   • Strategic darkness           │    • Community light                 │
-│                                  │                                      │
-│   Capitalism                     │    The Commons                       │
-│   "I"                            │    "We"                              │
-│                                  │                                      │
-│            └──────────── $ECH TOKENS ────────────┘                     │
-│                     (Same tokens, different worlds)                     │
-│                                                                         │
-└─────────────────────────────────────────────────────────────────────────┘
+⬛ BITCOIN BLOB (Square)    → Physical assets (land, factories)
+🔷 ETHEREUM BLOB (Diamond)  → Human capital (skills, reputation)
+🔺 SOLANA BLOB (Triangle)   → Technical capacity (compute, storage)
+```
+
+### Arbs — Forces That Act on Blobs
+```
+📊 Economic      → Scarcity, supply/demand, accumulation
+💭 Philosophical → Ownership, value, freedom
+⚖️ Moral         → Justice, trust, betrayal, redemption
+🔄 Lifecycle     → Birth, growth, death, rebirth
+```
+
+### Oracles — The Bridge
+
+Oracles connect the real world to Greenbanaanas:
+```
+🌍 REAL WORLD          🔮 ORACLE          🍌 BLOB
+Factory €2M/year  ──►  measures    ──►   Bitcoin Blob value
+Developer skills  ──►  validates   ──►   Ethereum Blob evolves
+Server uptime     ──►  verifies    ──►   Solana Blob capacity
 ```
 
 ---
 
-## 📱 Phase 1: Burner Phone → Blockamotoverse (January 2027)
-
-The Burner Phone is your ticket to the Land Rush. Anonymous. Strategic. Individual.
-
+## 🚀 Two-Phase Launch 2027
 ```
-┌─────────────────────────────────────────────────────────────────────────┐
-│                                                                         │
-│  📱 BURNER PHONE NFT                                                    │
-│                                                                         │
-│  "Your shadow self."                                                    │
-│                                                                         │
-├─────────────────────────────────────────────────────────────────────────┤
-│                                                                         │
-│  NFT PROPERTIES:                                                        │
-│  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━   │
-│                                                                         │
-│  tokenId:        Unique identifier                                      │
-│  owner:          Wallet address (hidden from world)                    │
-│  burnerAlias:    Rotating anonymous name (changes every 30 days)       │
-│  trustScore:     Anonymous reputation (0-100)                          │
-│  landClaims:     Number of parcels claimed                             │
-│  createdAt:      Mint timestamp                                         │
-│  expiresAt:      Current alias expiration                              │
-│                                                                         │
-│  VISUAL STYLE:                                                          │
-│  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━   │
-│  • Dark, noir aesthetic                                                 │
-│  • Disposable flip phone imagery                                       │
-│  • Glitch effects, static                                               │
-│  • Anonymous mask motifs                                                │
-│  • Shadow and smoke                                                     │
-│                                                                         │
-│  UNLOCKS:                                                               │
-│  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━   │
-│  ✅ Bitcoin Land Rush participation                                     │
-│  ✅ Anonymous land claims                                               │
-│  ✅ Underground Automotoverse access (shadow mode)                     │
-│  ❌ Governance voting                                                   │
-│  ❌ Public reputation                                                   │
-│                                                                         │
-└─────────────────────────────────────────────────────────────────────────┘
-```
-
-**Blockamotoverse**: Bitcoin blocks become virtual land. Genesis blocks (0-1000) are legendary. First come, first served. All claims are anonymous via Burner Phone.
-
----
-
-## 📞 Phase 2: Common Phone → Automotoverse (June 2027)
-
-The Common Phone is your voice in the commons. Transparent. Governed. Collective.
-
-```
-┌─────────────────────────────────────────────────────────────────────────┐
-│                                                                         │
-│  📞 COMMON PHONE NFT                                                    │
-│                                                                         │
-│  "Your voice in the commons."                                          │
-│                                                                         │
-├─────────────────────────────────────────────────────────────────────────┤
-│                                                                         │
-│  NFT PROPERTIES:                                                        │
-│  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━   │
-│                                                                         │
-│  tokenId:           Unique identifier                                   │
-│  owner:             Wallet address (PUBLIC)                            │
-│  displayName:       Chosen public name (permanent)                     │
-│  reputation:        Public reputation score (compounds over time)      │
-│  governanceWeight:  Voting power in DAO decisions                      │
-│  alliances:         Public alliance memberships                        │
-│  achievements:      Visible badges and honors                          │
-│  createdAt:         Mint timestamp                                      │
-│  historyHash:       Merkle root of all public actions                  │
-│                                                                         │
-│  CHARACTER CLASS:                                                       │
-│  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━   │
-│  • SUPERMAN      - The Leader (high governance weight)                 │
-│  • SUPERWOMAN    - The Connector (alliance bonuses)                    │
-│  • SUPERKID      - The Scout (exploration bonuses)                     │
-│  • SUPERSENIOR   - The Wise (reputation multiplier)                    │
-│                                                                         │
-│  VISUAL STYLE:                                                          │
-│  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━   │
-│  • 1950s Americana aesthetic                                            │
-│  • Bright, optimistic colors                                            │
-│  • Chrome and neon                                                      │
-│  • Retro-futurism                                                       │
-│  • Cape and hero motifs                                                 │
-│                                                                         │
-│  UNLOCKS:                                                               │
-│  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━   │
-│  ✅ Automotoverse full access                                          │
-│  ✅ Governance voting                                                   │
-│  ✅ Public reputation building                                         │
-│  ✅ Official racing leagues                                            │
-│  ✅ Alliance leadership                                                │
-│  ✅ Commons stewardship                                                │
-│                                                                         │
-└─────────────────────────────────────────────────────────────────────────┘
+┌─────────────────────────────────────────────────────────────────┐
+│                                                                 │
+│   JANUARY 2027                    JUNE 2027                    │
+│   ━━━━━━━━━━━━━━                  ━━━━━━━━━━                   │
+│                                                                 │
+│   📱 BURNER PHONE                 📞 COMMON PHONE               │
+│                                                                 │
+│   🏗️ BLOCKAMOTOVERSE              🏎️ AUTOMOTOVERSE              │
+│   Land Rush, Anonymous            Heroes, Cars, Governance      │
+│                                                                 │
+│   Capitalism, "I"                 Commons, "We"                 │
+│   Shadow                          Light                         │
+│                                                                 │
+│              └────────── $ECH TOKENS ──────────┘               │
+│                                                                 │
+└─────────────────────────────────────────────────────────────────┘
 ```
 
 ---
 
-## 🏎️ The Automotoverse: 1950s America Reborn
-
-The Automotoverse is the social layer. A world of pimped oldtimers, chrome dreams, and American heroes.
-
+## 📦 What You Buy
 ```
-┌─────────────────────────────────────────────────────────────────────────┐
-│                                                                         │
-│  🏎️ AUTOMOTOVERSE                                                       │
-│                                                                         │
-│  "Where heroes ride and dreams have fins."                             │
-│                                                                         │
-├─────────────────────────────────────────────────────────────────────────┤
-│                                                                         │
-│  THE AESTHETIC:                                                         │
-│  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━   │
-│                                                                         │
-│  • 1950s USA - The age of optimism                                     │
-│  • Chrome everything                                                    │
-│  • Tail fins that touch the sky                                        │
-│  • Neon-lit diners                                                      │
-│  • Drive-in theaters                                                    │
-│  • Route 66 stretching to infinity                                     │
-│  • The American Dream, pixelated                                       │
-│                                                                         │
-│  THE VEHICLES (NFTs):                                                   │
-│  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━   │
-│                                                                         │
-│  🚗 PIMPED OLDTIMERS                                                    │
-│                                                                         │
-│  ┌─────────────────┐  ┌─────────────────┐  ┌─────────────────┐        │
-│  │ '57 CHEVROLET   │  │ '59 CADILLAC    │  │ '55 THUNDERBIRD │        │
-│  │ BEL AIR         │  │ ELDORADO        │  │                 │        │
-│  │                 │  │                 │  │                 │        │
-│  │ Speed: ████░░   │  │ Speed: ███░░░   │  │ Speed: █████░   │        │
-│  │ Style: █████░   │  │ Style: ██████   │  │ Style: ████░░   │        │
-│  │ Chrome: ████░░  │  │ Chrome: ██████  │  │ Chrome: ███░░░  │        │
-│  └─────────────────┘  └─────────────────┘  └─────────────────┘        │
-│                                                                         │
-│  ┌─────────────────┐  ┌─────────────────┐  ┌─────────────────┐        │
-│  │ '56 LINCOLN     │  │ '58 PLYMOUTH    │  │ '54 BUICK       │        │
-│  │ CONTINENTAL     │  │ FURY            │  │ SKYLARK         │        │
-│  │                 │  │                 │  │                 │        │
-│  │ Speed: ██░░░░   │  │ Speed: ████░░   │  │ Speed: ███░░░   │        │
-│  │ Style: ██████   │  │ Style: ████░░   │  │ Style: █████░   │        │
-│  │ Chrome: █████░  │  │ Chrome: ███░░░  │  │ Chrome: ████░░  │        │
-│  └─────────────────┘  └─────────────────┘  └─────────────────┘        │
-│                                                                         │
-│  VEHICLE PROPERTIES:                                                    │
-│  • Make & Model (determines base stats)                                │
-│  • Year (1950-1959)                                                     │
-│  • Paint Job (custom colors, flames, pinstripes)                       │
-│  • Chrome Level (upgradeable)                                          │
-│  • Engine (stock to supercharged)                                      │
-│  • Fins (style modifier)                                                │
-│  • Fuzzy Dice (luck bonus)                                              │
-│  • Racing History (wins, losses, records)                              │
-│                                                                         │
-└─────────────────────────────────────────────────────────────────────────┘
+TYPICAL NFT:    "I buy a thing. I know what it is."
+GREENBANAANAS:  "I buy potential. I discover what it becomes."
 ```
+
+When you buy a Blob or Arb:
+- You do NOT know what it will become
+- You do NOT know its future value
+- You ARE participating in an experiment
+- You ARE planting a seed
+
+**This is not speculation. This is exploration.**
 
 ---
 
-## 🦸 The Characters: American Heroes
+## 🌐 Live Now
 
-Common Phone holders choose a character class. Each has unique abilities in the Automotoverse.
+### Portals
+| Portal | URL |
+|--------|-----|
+| 🏠 Homepage | [greenbanaanas.com](https://greenbanaanas.com) |
+| 🎨 Mint | [mint.greenbanaanas.com](https://mint.greenbanaanas.com) |
+| 🎮 Console | [console.greenbanaanas.com](https://console.greenbanaanas.com) |
+| ⌨️ Command | [command.greenbanaanas.com](https://command.greenbanaanas.com) |
+| 📊 Dashboard | [dashboard.greenbanaanas.com](https://dashboard.greenbanaanas.com) |
+| 🏎️ Automotoverse | [automotoverse.greenbanaanas.com](https://automotoverse.greenbanaanas.com) |
+| 📱 Burner Phone | [burnerphone.greenbanaanas.com](https://burnerphone.greenbanaanas.com) |
+| 🌐 World Engine | [world.greenbanaanas.com](https://world.greenbanaanas.com) |
 
-```
-┌─────────────────────────────────────────────────────────────────────────┐
-│                                                                         │
-│  🦸 CHARACTER CLASSES                                                   │
-│                                                                         │
-│  "Not all heroes wear capes. But these do."                            │
-│                                                                         │
-├─────────────────────────────────────────────────────────────────────────┤
-│                                                                         │
-│  🦸‍♂️ SUPERMAN                                                            │
-│  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━   │
-│  "Truth, Justice, and the Common Way"                                  │
-│                                                                         │
-│  Role:        The Leader                                                │
-│  Bonus:       +50% Governance Weight                                   │
-│  Ability:     "Rally" - Boost alliance reputation                      │
-│  Vehicle:     Prefers American muscle                                   │
-│  Visual:      Classic red/blue, cape flowing                           │
-│                                                                         │
-│  ┌─────────────────────────────────────────────────────────────────┐   │
-│  │  Governance: ██████████  Leadership: ████████░░  Speed: ████░░  │   │
-│  └─────────────────────────────────────────────────────────────────┘   │
-│                                                                         │
-├─────────────────────────────────────────────────────────────────────────┤
-│                                                                         │
-│  🦸‍♀️ SUPERWOMAN                                                          │
-│  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━   │
-│  "Strength is nothing without connection"                              │
-│                                                                         │
-│  Role:        The Connector                                             │
-│  Bonus:       +50% Alliance Size                                       │
-│  Ability:     "Unite" - Form instant alliances                         │
-│  Vehicle:     Prefers convertibles                                      │
-│  Visual:      Golden tiara, star-spangled                              │
-│                                                                         │
-│  ┌─────────────────────────────────────────────────────────────────┐   │
-│  │  Governance: ██████░░░░  Leadership: ██████████  Speed: █████░  │   │
-│  └─────────────────────────────────────────────────────────────────┘   │
-│                                                                         │
-├─────────────────────────────────────────────────────────────────────────┤
-│                                                                         │
-│  🦸 SUPERKID                                                            │
-│  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━   │
-│  "The future is faster"                                                │
-│                                                                         │
-│  Role:        The Scout                                                 │
-│  Bonus:       +50% Exploration Rewards                                 │
-│  Ability:     "Zoom" - First access to new territories                 │
-│  Vehicle:     Prefers hot rods                                          │
-│  Visual:      Youthful, dynamic pose, speed lines                      │
-│                                                                         │
-│  ┌─────────────────────────────────────────────────────────────────┐   │
-│  │  Governance: ████░░░░░░  Leadership: ██████░░░░  Speed: ████████│   │
-│  └─────────────────────────────────────────────────────────────────┘   │
-│                                                                         │
-├─────────────────────────────────────────────────────────────────────────┤
-│                                                                         │
-│  🦸 SUPERSENIOR                                                         │
-│  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━   │
-│  "Wisdom is the ultimate power"                                        │
-│                                                                         │
-│  Role:        The Wise                                                  │
-│  Bonus:       +100% Reputation Gain                                    │
-│  Ability:     "Mentor" - Boost others' reputation                      │
-│  Vehicle:     Prefers luxury cruisers                                   │
-│  Visual:      Distinguished, silver temples, knowing smile             │
-│                                                                         │
-│  ┌─────────────────────────────────────────────────────────────────┐   │
-│  │  Governance: ████████░░  Leadership: ████████░░  Speed: ██░░░░  │   │
-│  └─────────────────────────────────────────────────────────────────┘   │
-│                                                                         │
-└─────────────────────────────────────────────────────────────────────────┘
-```
+### Dashboards
+| Dashboard | URL | Function |
+|-----------|-----|----------|
+| 🔮 Oracle | [oracle.greenbanaanas.com](https://oracle.greenbanaanas.com) | Live Blob values & evolution |
+| ⛓️ Blockrunner | [blockrunner.greenbanaanas.com](https://blockrunner.greenbanaanas.com) | 5-chain tracker + contracts |
+
+### Community
+| Platform | Link |
+|----------|------|
+| 🐦 X (Twitter) | [@greenbanaanas](https://x.com/greenbanaanas) |
+| 💬 Discord | Greenbanaanas Lab |
 
 ---
 
-## 🔗 How The Phases Connect
+## 🔗 Deployed Contracts (Sepolia)
 
-```
-┌─────────────────────────────────────────────────────────────────────────┐
-│                                                                         │
-│                    THE GREENBANAANAS WORLD                              │
-│                                                                         │
-│                                                                         │
-│    JANUARY 2027                         JUNE 2027                       │
-│         │                                    │                          │
-│         ▼                                    ▼                          │
-│    ┌─────────┐                          ┌─────────┐                     │
-│    │ BURNER  │                          │ COMMON  │                     │
-│    │ PHONE   │                          │ PHONE   │                     │
-│    │   📱    │                          │   📞    │                     │
-│    └────┬────┘                          └────┬────┘                     │
-│         │                                    │                          │
-│         │ unlocks                            │ unlocks                  │
-│         ▼                                    ▼                          │
-│    ┌─────────────────┐              ┌─────────────────┐                │
-│    │ BLOCKAMOTOVERSE │              │  AUTOMOTOVERSE  │                │
-│    │                 │              │                 │                │
-│    │  Bitcoin Land   │◄────────────►│  1950s America  │                │
-│    │  Anonymous      │   affects    │  Heroes & Cars  │                │
-│    │  Ownership      │              │  Transparent    │                │
-│    │                 │              │  Governance     │                │
-│    │  🏗️ THE GROUND  │              │  🏎️ THE SOCIETY │                │
-│    └─────────────────┘              └─────────────────┘                │
-│              │                              │                           │
-│              │         FEEDBACK             │                           │
-│              └──────────LOOP────────────────┘                           │
-│                                                                         │
-│    Land ownership affects social status                                │
-│    Social activity affects land value                                  │
-│    Both phones can be held simultaneously                              │
-│    The world has shadow AND light                                      │
-│                                                                         │
-└─────────────────────────────────────────────────────────────────────────┘
-```
+| Contract | Address |
+|----------|---------|
+| ECHONFT | `0x04b41bB3ab923Ad247fFc4E02F127Bf473d0fAe5` |
+| ECHToken | `0x546Ea71Cd94872A7F28F6f7337d6fDDA9E979725` |
+| LandRegistry | `0x4A969270b35c8660809114D668ba9501d5Ab9351` |
+| BurnerPhone | `0xefEEf503BcB182edE5c29835E630a1bb9F75C3b7` |
+| EchoRegistry | `0x7b0E4E70cC9b3073319b6A97345ba1faa2f51C9E` |
 
 ---
 
-## 🎮 TRY IT NOW (Testnet)
+## 🔮 The Reality Engine
 
+Every hour, automatically:
 ```
-1. Go to    → https://mint.greenbanaanas.com
-2. Enter    → Your wallet address
-3. Name     → Your ECHO (e.g., "Shadow Runner")
-4. Click    → MINT MY ECHO (FREE!)
-5. Watch    → https://console.greenbanaanas.com
-6. Control  → https://command.greenbanaanas.com
+1. Oracles fetch BTC/ETH/SOL prices
+2. Blob values update based on real data
+3. Changes detected: BOOM / GROWTH / STABLE / DECLINE / CRASH
+4. Arbs trigger based on changes
+5. Blobs evolve (state, reputation, stability)
+6. Consequences generated (alerts, opportunities)
 ```
 
-**Your ECHO appears in seconds. Gas is sponsored. The evidence is observable.**
+The world runs itself. Evolution is emergent.
 
 ---
 
-## The Synthesis
+## 📜 Documentation
 
-Three technologies. One convergence.
-
-```
-┌─────────────────────────────────────────────────────────────────────────┐
-│                                                                         │
-│                         THE CONVERGENCE                                 │
-│                                                                         │
-│    BLOCKCHAIN              CODE                    AI                   │
-│    ━━━━━━━━━━              ━━━━                    ━━                   │
-│    Immutable ground        Deterministic           Emergent             │
-│    Trustless ownership     bounded rules           autonomous           │
-│    Permanent state         Executable law          behavior             │
-│                                                                         │
-│         │                      │                       │                │
-│         └──────────────────────┼───────────────────────┘                │
-│                                │                                        │
-│                                ▼                                        │
-│                                                                         │
-│                    ┌─────────────────────┐                              │
-│                    │   POSSIBLE WORLD    │                              │
-│                    │                     │                              │
-│                    │  Ground: Bitcoin    │                              │
-│                    │  Rules: Bounded     │                              │
-│                    │  Actors: Emergent   │                              │
-│                    │  Outcome: Positive  │                              │
-│                    └─────────────────────┘                              │
-│                                                                         │
-└─────────────────────────────────────────────────────────────────────────┘
-```
+| Document | Content |
+|----------|---------|
+| [ONTOLOGY.md](./docs/ONTOLOGY.md) | Blobs, Arbs, Oracles, The Purchase |
+| [PHILOSOPHY.md](./docs/PHILOSOPHY.md) | Why this exists |
+| [THE_ARC.md](./docs/THE_ARC.md) | From darkness to light |
 
 ---
 
-## Historical Context
+## The Experiment
 
-**Turing (1936)** proved bounded machines compute the infinite.
-**Von Neumann (1944)** proved bounded games produce rational patterns.  
-**Nakamoto (2008)** proved trustless consensus through constraint.
-**Greenbanaanas (2027)** demonstrates synthetic worlds through synthesis.
+Greenbanaanas is a **simulation of reality**.
 
-Each bounded to achieve the unbounded.
+> When given the choice between shadow and commons,
+> what do people choose?
 
----
-
-## 🌐 Live Portals
-
-| Portal | URL | Function |
-|--------|-----|----------|
-| 🎨 **Mint** | [mint.greenbanaanas.com](https://mint.greenbanaanas.com) | Create ECHO entities |
-| 🎮 **Console** | [console.greenbanaanas.com](https://console.greenbanaanas.com) | Observe the world |
-| ⌨️ **Command** | [command.greenbanaanas.com](https://command.greenbanaanas.com) | Control your entities |
-| 📊 **Dashboard** | [dashboard.greenbanaanas.com](https://dashboard.greenbanaanas.com) | Monitor economy |
-| 🏎️ **Automotoverse** | [automotoverse.greenbanaanas.com](https://automotoverse.greenbanaanas.com) | Social layer |
-| 🏗️ **Blockamotoverse** | [blockamotoverse.greenbanaanas.com](https://blockamotoverse.greenbanaanas.com) | Physical layer |
-| 📱 **Burner Phone** | [burnerphone.greenbanaanas.com](https://burnerphone.greenbanaanas.com) | Identity layer |
-| 🌐 **World Engine** | [world.greenbanaanas.com](https://world.greenbanaanas.com) | Unified view |
-
----
-
-## 🔗 Deployed Contracts (Sepolia Testnet)
-
-| Contract | Address | Purpose |
-|----------|---------|---------|
-| **ECHONFT** | `0x04b41bB3ab923Ad247fFc4E02F127Bf473d0fAe5` | Living entities (ERC721) |
-| **ECHToken** | `0x546Ea71Cd94872A7F28F6f7337d6fDDA9E979725` | Economic substrate |
-| **LandRegistry** | `0x4A969270b35c8660809114D668ba9501d5Ab9351` | Territory ownership |
-| **BurnerPhone** | `0xefEEf503BcB182edE5c29835E630a1bb9F75C3b7` | Shadow identity |
-
-**Coming 2027:**
-| Contract | Network | Purpose |
-|----------|---------|---------|
-| **BurnerPhone** | Cardano | Anonymous identity NFT |
-| **CommonPhone** | Ethereum | Transparent identity NFT |
-| **Oldtimer** | Ethereum | Vehicle NFTs |
-
-[View on Etherscan →](https://sepolia.etherscan.io/address/0x04b41bB3ab923Ad247fFc4E02F127Bf473d0fAe5)
-
----
-
-## NFT Summary
-
-```
-┌─────────────────────────────────────────────────────────────────────────┐
-│                                                                         │
-│  GREENBANAANAS NFT ARTIFACTS                                           │
-│                                                                         │
-├─────────────────────────────────────────────────────────────────────────┤
-│                                                                         │
-│  📱 BURNER PHONE (January 2027)                                        │
-│     Network: Cardano (privacy-optimized)                               │
-│     Supply: Limited                                                     │
-│     Minted with: $ECH                                                   │
-│     Unlocks: Blockamotoverse, Land Rush                                │
-│     Style: Dark, noir, disposable                                       │
-│                                                                         │
-│  📞 COMMON PHONE (June 2027)                                           │
-│     Network: Ethereum                                                   │
-│     Supply: Unlimited (but requires $ECH)                              │
-│     Minted with: $ECH                                                   │
-│     Unlocks: Automotoverse, Governance                                 │
-│     Style: 1950s Americana, heroic                                     │
-│     Classes: Superman, Superwoman, Superkid, Supersenior               │
-│                                                                         │
-│  🏗️ LAND PARCELS (January 2027)                                        │
-│     Network: Bitcoin-derived coordinates                               │
-│     Supply: Fixed (one per Bitcoin block)                              │
-│     Claimed with: Burner Phone                                          │
-│     Tiers: Genesis, Early, Historic, Standard                          │
-│                                                                         │
-│  🚗 OLDTIMER VEHICLES (June 2027)                                      │
-│     Network: Ethereum                                                   │
-│     Supply: Limited editions per model                                 │
-│     Earned/Purchased with: $ECH                                        │
-│     Types: '57 Chevy, '59 Cadillac, '55 T-Bird, etc.                  │
-│     Properties: Speed, Style, Chrome, History                          │
-│                                                                         │
-│  🦸 CHARACTER BADGES (June 2027)                                       │
-│     Network: Ethereum (soulbound to Common Phone)                      │
-│     Types: Superman, Superwoman, Superkid, Supersenior                 │
-│     Determines: Abilities, bonuses, visual style                       │
-│                                                                         │
-└─────────────────────────────────────────────────────────────────────────┘
-```
+The outcome is discovered, not predicted.
 
 ---
 
 ## Principles
 
-**Ownership is mathematical** — Cryptographic proof, not corporate promise.
-
-**Emergence is enabled, not designed** — Conditions for stories, not scripts.
-
-**The bounded enables the infinite** — Constraint produces comprehensibility.
-
-**Darkness precedes light** — Capitalism before commons. Both are needed.
-
-**The tension is the point** — Individual vs. collective, staged not resolved.
+1. **Value is anchored, not speculated**
+2. **Evolution is emergent, not designed**
+3. **Shadow and light coexist**
+4. **Simple primitives create complex systems**
+5. **Oracles are the truth-makers**
+6. **The experiment is the purpose**
 
 ---
-
-## Documentation
-
-- **[PHILOSOPHY.md](./PHILOSOPHY.md)** - Why this exists
-- **[THE_ARC.md](./THE_ARC.md)** - From darkness to light
-- **[SEQUENCE_OF_LAUNCH_2027.md](./SEQUENCE_OF_LAUNCH_2027.md)** - Launch timeline
-- **[BLOCKCHAIN_INTEGRATION.md](./BLOCKCHAIN_INTEGRATION.md)** - Technical implementation
-- **[SCENARIOS.md](./SCENARIOS.md)** - User journeys
-
----
-
-## Links
-
-| | |
-|---|---|
-| 🎨 Mint | https://mint.greenbanaanas.com |
-| 🎮 Console | https://console.greenbanaanas.com |
-| ⌨️ Terminal | https://command.greenbanaanas.com |
-| 📜 Contract | [Etherscan](https://sepolia.etherscan.io/address/0x04b41bB3ab923Ad247fFc4E02F127Bf473d0fAe5) |
-
----
-
-## The Timeline
-
-```
-2026: Proof of Concept (NOW)
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-✅ Technology works
-✅ Testnet deployed
-✅ 8 portals live
-⏳ Building toward launch
-
-JANUARY 2027: Phase 1 - Darkness
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-📱 Burner Phone mint
-🏗️ Blockamotoverse opens
-🏃 Bitcoin Land Rush
-🌑 Anonymous accumulation
-
-JUNE 2027: Phase 2 - Light
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-📞 Common Phone mint
-🏎️ Automotoverse opens
-🦸 Heroes emerge
-☀️ Governance begins
-
-2027+: The Living World
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-🌓 Shadow and light coexist
-📈 Emergence observable
-🎮 The experiment runs
-❓ The world reveals what works
-```
-
----
-
-*"The bounded infinite."*
 
 *"What begins in shadow seeks the commons."*
 
-**Greenbanaanas, 2026-2027**
+Or does it?
 
 🍌

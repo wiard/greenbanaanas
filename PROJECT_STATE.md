@@ -1,7 +1,7 @@
 # 🍌 Greenbanaanas Project State
 
 > Upload dit bestand aan het begin van elke nieuwe Claude thread.
-> Laatste update: 27 januari 2025
+> Laatste update: 27 januari 2026
 
 ---
 
@@ -36,56 +36,66 @@ Node:         >=18.0.0
 └─────────────────────────────────────────────────────────────────┘
 ```
 
-**Core Concept:**
-- Burner Phone = Anonymous, shadow, capitalism, darkness
-- Common Phone = Transparent, commons, collective, light
-- Zelfde $ECH tokens voor beide
-- Automotoverse = 1950s USA, pimped oldtimers
-- Character classes: Superman, Superwoman, Superkid, Supersenior
+---
+
+## 🧬 Ontology: Blobs & Arbs
+```
+BLOBS = Matter (what EXISTS)
+├── ⬛ Bitcoin Blob (Square)   → Physical assets
+├── 🔷 Ethereum Blob (Diamond) → Human capital
+└── 🔺 Solana Blob (Triangle)  → Technical capacity
+
+ARBS = Laws (how it WORKS)
+├── 📊 Economic   → Scarcity, supply/demand, accumulation
+├── 💭 Philosophical → Ownership, value, freedom
+├── ⚖️ Moral      → Justice, trust, betrayal, redemption
+└── 🔄 Lifecycle  → Birth, growth, death, rebirth
+```
+
+**Oracles** = Bridge between real world and Greenbanaanas (founder-built)
 
 ---
 
 ## 🔗 Deployed Contracts (Sepolia)
-```solidity
-ECHONFT:       0x04b41bB3ab923Ad247fFc4E02F127Bf473d0fAe5  // ERC721 Living entities
-ECHToken:      0x546Ea71Cd94872A7F28F6f7337d6fDDA9E979725  // ERC20 Economy
-LandRegistry:  0x4A969270b35c8660809114D668ba9501d5Ab9351  // Land ownership
-BurnerPhone:   0xefEEf503BcB182edE5c29835E630a1bb9F75C3b7  // Shadow identity
 ```
+ECHONFT:       0x04b41bB3ab923Ad247fFc4E02F127Bf473d0fAe5
+ECHToken:      0x546Ea71Cd94872A7F28F6f7337d6fDDA9E979725
+LandRegistry:  0x4A969270b35c8660809114D668ba9501d5Ab9351
+BurnerPhone:   0xefEEf503BcB182edE5c29835E630a1bb9F75C3b7
+EchoRegistry:  0x7b0E4E70cC9b3073319b6A97345ba1faa2f51C9E
+```
+
+**Deployer Wallet:** `0xE53eeC2106eb09B85B65cCEA11931Ed095AaE3B1`
 
 ---
 
-## 🌐 PM2 Services (15 actief)
+## 🌐 PM2 Services (19 actief)
 
-| ID | Service | Functie |
-|----|---------|---------|
-| 12 | api | REST API (port 3333) |
-| 2 | greenbanaanas-server | Main game server |
-| 59 | nft-sync | Blockchain → DB sync |
-| 49 | blockchain-events | Event listener |
-| 61 | mint | Mint portal |
-| 60 | console | World observer |
-| 58 | command | Entity control |
-| 54 | dashboard | Economy monitor |
-| 33 | automotoverse-portal | Social layer |
-| 37 | burnerphone | Identity layer |
-| 41 | worldengine | Unified view |
-| 42 | homepage | Landing page |
-| 27 | quest-terminal | Quest interface |
-| 40 | playground | Testing |
-| 47 | void-hub | Central hub |
-
-**Beheer:**
-```bash
-pm2 list                    # Status
-pm2 restart <name>          # Herstart
-pm2 logs <name>             # Logs bekijken
-pm2 logs <name> --lines 50  # Laatste 50 regels
-```
+| ID | Service | Port | Functie |
+|----|---------|------|---------|
+| 12 | api | 3333 | REST API |
+| 2 | greenbanaanas-server | - | Main game server |
+| 59 | nft-sync | - | Blockchain → DB sync |
+| 49 | blockchain-events | - | Event listener |
+| 61 | mint | 3001 | Mint portal |
+| 60 | console | 3002 | World observer |
+| 58 | command | 3003 | Entity control |
+| 54 | dashboard | 3004 | Economy monitor |
+| 33 | automotoverse-portal | 3005 | Social layer |
+| 37 | burnerphone | 3006 | Identity layer |
+| 41 | worldengine | 3007 | Unified view |
+| 42 | homepage | 3008 | Landing page |
+| 27 | quest-terminal | 3009 | Quest interface |
+| 40 | playground | 3010 | Testing |
+| 47 | void-hub | 3011 | Central hub |
+| 63 | **social-bot** | - | X + Discord posting (Di/Vr 10:00 UTC) |
+| 64 | **oracles** | - | BTC/ETH/SOL prices (elk uur) |
+| - | **oracle-dashboard** | 3099 | Oracle web UI |
+| - | **blockrunner** | 3098 | Blockchain tracker |
 
 ---
 
-## 🌐 Live Domains (Nginx)
+## 🌐 Live Domains
 
 | Domain | Functie |
 |--------|---------|
@@ -97,61 +107,57 @@ pm2 logs <name> --lines 50  # Laatste 50 regels
 | automotoverse.greenbanaanas.com | Automotoverse |
 | burnerphone.greenbanaanas.com | Burner Phone |
 | worldengine.greenbanaanas.com | World Engine |
-| world.greenbanaanas.com | World (alias) |
 | quest.greenbanaanas.com | Quest terminal |
 | playground.greenbanaanas.com | Playground |
 | api.greenbanaanas.com | API |
-| blockamotoverse | Blockamotoverse |
+| blockamotoverse.greenbanaanas.com | Blockamotoverse |
+| **oracle.greenbanaanas.com** | 🔮 Oracle Dashboard |
+| **blockrunner.greenbanaanas.com** | ⛓️ Blockchain Tracker |
+
+---
+
+## 📱 Social Media
+
+**Discord:** Greenbanaanas Lab (ID: 1465243710450303100)
+- 17 kanalen (welcome, rules, announcements, philosophy, etc.)
+- Bot: greenbanaanas
+
+**X (Twitter):** @greenbanaanas
+- Automated posting via social-bot
+- Schedule: Dinsdag & Vrijdag 10:00 UTC
+- 10 posts in library
+
+---
+
+## 🔮 Oracle System
+```
+ELKE UUR AUTOMATISCH:
+1. Oracle haalt BTC/ETH/SOL prijzen (CoinGecko)
+2. Update Blob anchor_values in database
+3. Reality Engine berekent waarde veranderingen
+4. Detecteert: BOOM / GROWTH / STABLE / DECLINE / CRASH
+5. Triggert Arbs (natuurwetten)
+6. Evolueert Blobs (state verandert)
+7. Genereert consequenties (alerts, opportunities)
+```
+
+**Database tables:**
+- `blobs` - 9 sample Blobs (3 BTC, 3 ETH, 3 SOL)
+- `oracle_events` - Event log
 
 ---
 
 ## 🗄️ Database Schema (PostgreSQL)
 
 **Connection:** `psql -U greenbanaanas -d greenbanaanas`
+**Password:** `greenbanaanas2026`
 
-### Core Tables (25 total)
+### Core Tables (27 total)
 ```
-echoes                    - AI entities (NFTs in DB)
-nfts                      - Blockchain NFT records
-phones                    - Burner/Common phone instances
-echo_actions              - Action history
-```
-
-### Automotoverse
-```
-automotoverse_drivers        - Driver profiles
-automotoverse_car_loadouts   - Vehicle configurations
-automotoverse_mods           - Car modifications
-automotoverse_challenges     - Racing challenges
-automotoverse_rivalries      - Driver rivalries
-automotoverse_leaderboards   - Rankings
-automotoverse_parcel_bonuses - Land bonuses
-```
-
-### Blockamotoverse
-```
-blockamotoverse_parcels      - Land parcels (Bitcoin blocks)
-blockamotoverse_territories  - Territory groupings
-```
-
-### Quest System
-```
-quests                    - Quest definitions
-quest_instances           - Active quests
-quest_participants        - Who's in which quest
-quest_scenarios           - Quest storylines
-nft_quest_history         - Completed quests
-```
-
-### Other
-```
-scenarios                 - Game scenarios
-scenario_deliveries       - Scenario outcomes
-phone_scenario_mappings   - Phone-scenario links
-ai_suggestions            - AI-generated content
-item_definitions          - Game items
-leaderboards              - General rankings
-nft_evolution             - NFT progression
+echoes, nfts, phones, echo_actions
+blobs, oracle_events (NEW)
+automotoverse_*, blockamotoverse_*
+quests, quest_*, scenarios, leaderboards
 ```
 
 ---
@@ -159,202 +165,24 @@ nft_evolution             - NFT progression
 ## 📁 Directory Structure
 ```
 ~/greenbanaanas/
-├── api/                      # REST API (Express)
-│   └── src/
-│       ├── server.js         # API server (port 3333)
-│       └── routes/
-│           ├── nfts.js       # NFT endpoints
-│           └── scenarios.js  # Scenario endpoints
-│
+├── api/                      # REST API
 ├── server/                   # Game server
-│   ├── server.js             # Main server + WebSocket
-│   └── world_http.js         # World state HTTP
-│
 ├── blockchain/               # Smart contracts
-│   ├── contracts/            # Solidity files
-│   ├── scripts/              # Deploy scripts
-│   └── event-listener.js     # Blockchain events → DB
-│
 ├── portals/                  # Frontend apps (Next.js)
-│   ├── mint/
-│   ├── console/
-│   ├── command/
-│   ├── dashboard/
-│   ├── automotoverse/
-│   ├── burnerphone/          # TODO: ook commonphone
-│   ├── worldengine/
-│   ├── homepage/
-│   ├── quest-terminal/
-│   └── playground/
-│
-├── client/                   # Shared client code
-│   ├── main.js
-│   └── ui.js
-│
-├── pages/                    # Legacy Next.js pages
-│   ├── index.jsx
-│   └── quest-terminal.jsx
-│
+├── oracles/                  # 🔮 Oracle system (NEW)
+│   ├── index.js              # Price feeds
+│   └── engine.js             # Reality Engine
+├── oracle-dashboard/         # 🔮 Web UI (NEW)
+├── blockrunner/              # ⛓️ Chain tracker (NEW)
+├── social-bot.js             # 📱 X + Discord bot (NEW)
+├── discord-setup.js          # Discord channel creator
+├── discord-welcome.js        # Welcome messages
 └── docs/
+    ├── ONTOLOGY.md           # 📜 Blobs, Arbs, Oracles (NEW)
     ├── README.md
     ├── PHILOSOPHY.md
-    ├── THE_ARC.md
-    ├── ACTIONS_POST_LAUNCH.md
-    └── SEQUENCE_OF_LAUNCH_2027.md
+    └── ...
 ```
-
----
-
-## ⚙️ Tech Stack
-
-### Frontend
-```javascript
-React 19.2.3
-Next.js 16.1.4
-TailwindCSS
-Framer Motion 12.28.1
-ethers.js 6.16.0
-socket.io-client 4.8.3
-xterm 5.3.0 (terminal UI)
-```
-
-### Backend
-```javascript
-Node.js 18+
-Express
-PostgreSQL (pg 8.17.2)
-WebSocket
-PM2
-Nginx + Let's Encrypt
-```
-
-### Blockchain
-```javascript
-Hardhat 3.1.5
-ethers.js 6.16.0
-OpenZeppelin 5.4.0
-Sepolia testnet (nu)
-Cardano (Burner Phone productie)
-Ethereum (Common Phone productie)
-```
-
----
-
-## 🔑 Environment Variables
-```bash
-# Server
-HOST=0.0.0.0
-PORT=3333
-
-# Blockchain
-SEPOLIA_RPC_URL=https://sepolia.infura.io/v3/***
-MINTER_PRIVATE_KEY=***
-ECHO_REGISTRY_ADDRESS=0x04b41bB3ab923Ad247fFc4E02F127Bf473d0fAe5
-ECH_TOKEN_ADDRESS=0x546Ea71Cd94872A7F28F6f7337d6fDDA9E979725
-
-# Database (implicit via pg defaults)
-# PGUSER=greenbanaanas
-# PGDATABASE=greenbanaanas
-```
-
----
-
-## 🔧 Code Patterns
-
-### Next.js Page Component
-```jsx
-'use client';
-import { useState, useEffect } from 'react';
-
-export default function MyPage() {
-  const [data, setData] = useState(null);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    fetch('https://api.greenbanaanas.com/endpoint')
-      .then(res => res.json())
-      .then(setData)
-      .finally(() => setLoading(false));
-  }, []);
-
-  if (loading) return <div className="text-green-400">Loading...</div>;
-
-  return (
-    <div className="min-h-screen bg-black text-green-400 p-8">
-      {/* content */}
-    </div>
-  );
-}
-```
-
-### API Route (Express)
-```javascript
-const express = require('express');
-const router = express.Router();
-const { Pool } = require('pg');
-const pool = new Pool();
-
-router.get('/items', async (req, res) => {
-  try {
-    const result = await pool.query('SELECT * FROM items');
-    res.json(result.rows);
-  } catch (err) {
-    res.status(500).json({ error: err.message });
-  }
-});
-
-module.exports = router;
-```
-
-### WebSocket Client
-```javascript
-import { io } from 'socket.io-client';
-
-const socket = io('wss://api.greenbanaanas.com');
-
-socket.on('connect', () => console.log('Connected'));
-socket.on('update', (data) => {
-  // Handle real-time updates
-});
-```
-
-### Blockchain Call
-```javascript
-import { ethers } from 'ethers';
-
-const ECHONFT = '0x04b41bB3ab923Ad247fFc4E02F127Bf473d0fAe5';
-
-async function getOwner(tokenId) {
-  const provider = new ethers.JsonRpcProvider(process.env.SEPOLIA_RPC_URL);
-  const contract = new ethers.Contract(ECHONFT, ['function ownerOf(uint256) view returns (address)'], provider);
-  return await contract.ownerOf(tokenId);
-}
-```
-
----
-
-## 🎨 Design System
-```
-Background:  bg-black / bg-gray-900
-Primary:     text-green-400 / text-green-500
-Accent:      text-yellow-400 (bananas!)
-Error:       text-red-500
-Border:      border-green-500/30
-
-Font:        System default (monospace voor terminals)
-```
-
----
-
-## 📚 Key Documentation
-
-| File | Content |
-|------|---------|
-| README.md | Overview + Two-Phase Launch |
-| PHILOSOPHY.md | Turing→Nakamoto lineage |
-| THE_ARC.md | Burner→Common narrative |
-| ACTIONS_POST_LAUNCH.md | Gameplay after June 2027 |
-| SEQUENCE_OF_LAUNCH_2027.md | Launch timeline |
 
 ---
 
@@ -363,21 +191,21 @@ Font:        System default (monospace voor terminals)
 # SSH naar VPS
 ssh greenbanaanas@46.244.250.52
 
-# Portal rebuilden
-cd ~/greenbanaanas/portals/<name>
-npm run build
+# Services beheren
+pm2 list
 pm2 restart <name>
+pm2 logs <name> --lines 50
 
-# Logs checken
-pm2 logs <name> --lines 100
+# Oracle status
+pm2 logs oracles --lines 30
+pm2 logs social-bot --lines 30
 
-# Database query
-psql -U greenbanaanas -d greenbanaanas -c "SELECT * FROM echoes LIMIT 5;"
+# Database
+psql -U greenbanaanas -d greenbanaanas
+SELECT * FROM blobs;
+SELECT * FROM oracle_events ORDER BY created_at DESC LIMIT 10;
 
-# Nginx herladen
-sudo nginx -t && sudo systemctl reload nginx
-
-# Git workflow (WIARD DOET PUSH)
+# Git (WIARD DOET PUSH)
 git add .
 git commit -m "message"
 git push origin main
@@ -385,31 +213,24 @@ git push origin main
 
 ---
 
-## 🎯 Huidige Focus
-
-[UPDATE DIT PER SESSIE]
+## 🎯 Automatisch Draaiend
 ```
-Waar werk ik aan:
-- 
-
-Volgende stappen:
-- 
-
-Blokkades:
-- 
+📅 Dinsdag 10:00 UTC  → Post naar X + Discord
+📅 Vrijdag 10:00 UTC  → Post naar X + Discord
+⏰ Elk uur            → Oracles halen prijzen
+⏰ Elk uur            → Reality Engine evolueert Blobs
+🔄 24/7               → Alle dashboards live
 ```
 
 ---
 
 ## 💡 Tips voor Claude
 
-1. **Portals = Next.js 16** met React 19 - gebruik `'use client'`
-2. **API = Express op port 3333** - endpoints via api.greenbanaanas.com
-3. **WebSocket in server/server.js** - voor real-time
-4. **Database = pg Pool** - geen ORM, raw queries
-5. **Styling = TailwindCSS** - donker thema met groen accent
-6. **Contracts = Sepolia** - test met gratis ETH
-7. **File transfer = cat << EOF** - geen scp
+1. **Portals = Next.js 16** met React 19
+2. **API = Express op port 3333**
+3. **Database = pg Pool** met password `greenbanaanas2026`
+4. **Oracles = CoinGecko API** voor prijzen
+5. **Social bot = twitter-api-v2 + discord.js**
 
 ---
 
