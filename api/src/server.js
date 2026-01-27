@@ -100,6 +100,7 @@ gameEngine.start();
 app.use((req, res, next) => { req.gameEngine = gameEngine; next(); });
 const gameplayRoutes = require('./routes/gameplay');
 app.use('/api/gameplay', gameplayRoutes);
+app.use('/api/mint', require('./routes/mint'));
 console.log('✅ Gameplay system initialized');
 
 app.use('/api/trigger', require('./routes/trigger'));
