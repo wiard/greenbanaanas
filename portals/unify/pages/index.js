@@ -25,9 +25,9 @@ export default function Unify() {
   const [selectedScene, setSelectedScene] = useState(null);
 
   useEffect(() => {
-    fetch('https://api.greenbanaanas.com/scenes').then(r => r.json()).then(setScenes).catch(() => {});
-    fetch('https://api.greenbanaanas.com/blobs').then(r => r.json()).then(setBlobs).catch(() => {});
-    fetch('https://api.greenbanaanas.com/relations').then(r => r.json()).then(setRelations).catch(() => {});
+    fetch('https://api.greenbanaanas.com/api/scenes').then(r => r.json()).then(setScenes).catch(() => {});
+    fetch('https://api.greenbanaanas.com/api/blobs').then(r => r.json()).then(setBlobs).catch(() => {});
+    fetch('https://api.greenbanaanas.com/api/relations').then(r => r.json()).then(setRelations).catch(() => {});
   }, []);
 
   return (
