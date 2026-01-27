@@ -1,212 +1,144 @@
-# 🍌 Greenbanaanas Ontology
+# 🧬 Greenbanaanas Ontology
 
-> The fundamental structure of reality in the Greenbanaanas metaverse.
-
----
-
-## I. The Two Primitives
-```
-BLOBS = Matter (what EXISTS)
-ARBS  = Laws (how it WORKS)
-```
-
-Together, they form a living system.
+> The soul of the metaverse: what exists, how it behaves, and the stories that emerge.
 
 ---
 
-## II. BLOBS — The Matter
+## 🎭 Blob Categories
 
-A Blob is an asset with **measurable, real-world value**. Not speculative. Anchored.
+Blobs are not empty NFTs. They carry cultural weight, history, and personality.
 
-### The Three Forms
+| Category | Code | Description |
+|----------|------|-------------|
+| 🏙️ **Cities** | `CITY` | Places with character - not capitals, but cultural nodes |
+| 🚗 **Vehicles** | `VEHICLE` | Iconic machines across automotive history |
+| 🏆 **Athletes** | `ATHLETE` | Sports legends from all disciplines and eras |
+| 🎬 **Stars** | `STAR` | Film actors and actresses who shaped cinema |
+
+### Eras
 ```
-⬛ BITCOIN BLOB (Square)
-   Chain: Bitcoin
-   Represents: Physical assets
-   Examples: Land, houses, factories, companies
-   
-🔷 ETHEREUM BLOB (Diamond)
-   Chain: Ethereum  
-   Represents: Human capital
-   Examples: Skills, expertise, reputation
-   
-🔺 SOLANA BLOB (Triangle)
-   Chain: Solana
-   Represents: Technical capacity
-   Examples: Compute, storage, bandwidth
+GOLDEN    → 1950-1969
+CLASSIC   → 1970-1989
+MODERN    → 1990-2009
+CURRENT   → 2010-present
 ```
 
-### The Mapping
-```
-Bitcoin  = "WHAT" = The physical world
-Ethereum = "WHO"  = The human world
-Solana   = "HOW"  = The technical world
-```
-
-### Blob Lifecycle
-```
-Genesis → Growth → Maturity → Decay → Death → Rebirth?
+### Traits (JSONB)
+Each Blob carries traits that influence behavior:
+```json
+{
+  "temperament": "passionate|calculated|wild|stoic",
+  "ambition": 0.0-1.0,
+  "loyalty": 0.0-1.0,
+  "charisma": 0.0-1.0,
+  "rivalry_prone": true|false,
+  "romantic": true|false
+}
 ```
 
 ---
 
-## III. ARBS — The Laws
+## 🎬 Scenes: Where Stories Happen
 
-An Arb is a **force that acts upon Blobs**.
+When Blobs meet, **Scenes** emerge. A Scene is a filmische moment with tension, mood, and outcome.
 
-### The Four Domains
+### Scene Moods
 ```
-📊 ECONOMIC    → Scarcity, supply/demand, accumulation
-💭 PHILOSOPHICAL → Ownership, value, freedom
-⚖️ MORAL       → Justice, trust, betrayal, redemption
-🔄 LIFECYCLE   → Birth, growth, death, rebirth, mutation
-```
-
-### Arb Complexity Spectrum
-```
-SIMPLE ────────────────────────► COMPLEX
-Buy → Trade → Ally → Govern → Manipulate
+CONFRONTATION  → Two forces clash
+SEDUCTION      → Attraction pulls Blobs together
+BETRAYAL       → Trust breaks
+REDEMPTION     → Past wrongs addressed
+CELEBRATION    → Victory or reunion
+FAREWELL       → Parting ways
+CONSPIRACY     → Secret alliances form
+REVELATION     → Truth emerges
 ```
 
-### Arbs and Phones
+### Scene Roles
 ```
-📱 BURNER (Shadow)      📞 COMMON (Light)
-- Anonymous trade       • Public trade
-- Secret accumulation   • Transparent holdings
-- Hidden alliances      • Open alliances
-- Self-interest         • Common good
-```
-
----
-
-## IV. Evolution
-
-Blobs and Arbs evolve like life on Earth.
-
-### Triggers
-
-1. **Real-world data** — via Oracles
-2. **Blob-Blob interaction**
-3. **Arb application**
-4. **Time**
-5. **Player action**
-
-Evolution is **emergent**, not designed.
-
----
-
-## V. ORACLES — The Bridge
-
-Oracles are the **truth-makers**.
-```
-🌍 REAL WORLD          🔮 ORACLE          🍌 BLOB
-
-Factory €2M/year  ──►  measures    ──►   Bitcoin Blob value
-Developer skills  ──►  validates   ──►   Ethereum Blob evolves
-Server uptime     ──►  verifies    ──►   Solana Blob capacity
+PROTAGONIST    → The one we follow
+ANTAGONIST     → The opposing force
+CATALYST       → Triggers the scene
+WITNESS        → Observes and reacts
+MEDIATOR       → Tries to resolve
+WILDCARD       → Unpredictable element
 ```
 
-### Oracle Principles
-
-1. **Measurable** — If it can't be measured, it can't be anchored
-2. **Verifiable** — Data sources must be auditable
-3. **Continuous** — Values update as reality changes
-
-### Trust Model
+### Example Scene
 ```
-Phase 1: Founder-built (centralized)
-Phase 2: Community-validated (decentralized)
-Phase 3: Self-sustaining (emergent)
+Title: "Rain Over Barcelona"
+Location: Barcelona (CITY)
+Mood: CONFRONTATION
+Tension: 0.8
+
+Participants:
+  - Maradona (ATHLETE) as PROTAGONIST
+  - Enzo Ferrari (via his car) (VEHICLE) as CATALYST
+  - Sophia Loren (STAR) as WITNESS
+
+Narrative: "Under the Gothic arches, two legends of different 
+worlds find themselves at the same table. The Ferrari 250 GTO 
+parked outside becomes the stakes of an impossible wager..."
 ```
 
 ---
 
-## VI. Value
+## 🔗 Blob Relations
 
-### The Anchor Principle
-```
-TYPICAL NFT:  "Worth $10,000 because... hype?"
-BLOB:         "Represents factory producing $2M/year"
-```
+Relationships form through Scenes and persist across time:
 
-Value is anchored to measurable reality.
+| Type | Description |
+|------|-------------|
+| `RIVALRY` | Competitive tension |
+| `ROMANCE` | Attraction or love |
+| `MENTORSHIP` | Teacher/student dynamic |
+| `BETRAYAL` | Broken trust |
+| `ALLIANCE` | Working together |
+| `OBSESSION` | One-sided fixation |
+| `RESPECT` | Mutual admiration |
 
----
-
-## VII. The Spaces
-```
-🏗️ BLOCKAMOTOVERSE  → Bitcoin Blobs  → Land, territory
-🏎️ AUTOMOTOVERSE    → Ethereum Blobs → Society, reputation
-⚡ TECHNICAL LAYER  → Solana Blobs   → Infrastructure
-```
+Relations have **intensity** (0.0-1.0) and remember their **origin_scene**.
 
 ---
 
-## VIII. Identity
-```
-📱 BURNER PHONE          📞 COMMON PHONE
-- Anonymous              • Transparent
-- Rotating identity      • Permanent identity
-- Cannot vote            • Full governance
-- Freedom without voice  • Voice without hiding
-```
+## ⬛🔷🔺 Blockchain Anchors
 
-Players can hold one or both. The tension is the experiment.
+Each Blob category maps to a blockchain philosophy:
 
----
-
-## IX. The Experiment
-
-Greenbanaanas is a **simulation of reality**.
-
-> When given the choice between shadow and commons,
-> what do people choose?
-
-The outcome is discovered, not predicted.
+| Blob | Chain | Philosophy |
+|------|-------|------------|
+| CITY | Bitcoin ⬛ | Immutable territory, scarcity of great places |
+| VEHICLE | Solana 🔺 | Speed, performance, technical excellence |
+| ATHLETE | Ethereum 🔷 | Human capital, contracts, legacy |
+| STAR | Ethereum 🔷 | Cultural contracts, fame economics |
 
 ---
 
-## X. Glossary
+## 🎲 Scene Generation
 
-| Term | Definition |
-|------|------------|
-| **Blob** | Matter with anchored value |
-| **Arb** | Law or force acting on Blobs |
-| **Oracle** | Bridge between real world and Greenbanaanas |
-| **Shadow** | Anonymous action via Burner Phone |
-| **Light** | Transparent action via Common Phone |
+The Reality Engine can auto-generate Scenes when:
 
----
+1. **Proximity** - Blobs in same location
+2. **Tension** - High rivalry or attraction between Blobs
+3. **Event** - Oracle triggers (market crash, sports event, award show)
+4. **Anniversary** - Historical date relevant to Blob
 
-## XI. Principles
-
-1. Value is anchored, not speculated
-2. Evolution is emergent, not designed
-3. Shadow and light coexist
-4. Simple primitives create complex systems
-5. Oracles are the truth-makers
-6. The experiment is the purpose
+### Filmische Rules
+- Every Scene needs **conflict** or **desire**
+- Maximum 5 participants per Scene
+- Scenes resolve within 24 hours or escalate
+- Outcomes affect Blob traits and relations
 
 ---
 
-## XII. The Purchase — Buying Potential
-```
-TYPICAL NFT:    "I buy a thing. I know what it is."
-GREENBANAANAS:  "I buy potential. I discover what it becomes."
-```
+## 🌐 Unify Portal
 
-When you buy a Blob or Arb:
-- You do NOT know what it will become
-- You do NOT know its future value
-- You ARE participating in an experiment
-- You ARE planting a seed
-
-**This is not speculation. This is exploration.**
+**unify.greenbanaanas.com** is the director's view:
+- See all active Scenes
+- Watch relationships form and break
+- Witness the emergent narratives
+- The metaverse as cinema
 
 ---
 
-*"What begins in shadow seeks the commons."*
-
-Or does it?
-
-🍌
+*"Every Blob has a story. Every Scene writes history."* 🍌

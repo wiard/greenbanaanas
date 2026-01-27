@@ -8,6 +8,7 @@ const phonesRouter = require('./routes/phones');
 const scenariosRouter = require('./routes/scenarios');
 const nftsRouter = require('./routes/nfts');
 const aiScenariosRouter = require('./routes/ai-scenarios');
+const unifyRouter = require('./routes/unify');
 
 const app = express();
 const PORT = process.env.PORT || 4000;
@@ -48,6 +49,7 @@ app.use('/api/phones', phonesRouter);
 app.use('/api/scenarios', scenariosRouter);
 app.use('/api/nfts', nftsRouter);
 app.use('/api/ai-scenarios', aiScenariosRouter);
+app.use('/api', unifyRouter);
 
 app.get('/health', (req, res) => {
   res.json({ 
