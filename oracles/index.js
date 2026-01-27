@@ -263,10 +263,14 @@ async function main() {
   
   // Run once immediately
   await runAllOracles();
+    const { runRealityEngine } = require("./engine.js");
+    await runRealityEngine();;
   
   // Schedule: Every hour
   cron.schedule('0 * * * *', async () => {
     await runAllOracles();
+    const { runRealityEngine } = require("./engine.js");
+    await runRealityEngine();;
   });
   
   console.log('⏰ Scheduled: Oracles run every hour');
@@ -274,3 +278,14 @@ async function main() {
 }
 
 main().catch(console.error);
+
+// Run Reality Engine after Oracle updates
+const { runRealityEngine } = require('./engine.js');
+
+// Add to the end of runAllOracles:
+async function runAllOraclesWithEngine() {
+  await runAllOracles();
+    const { runRealityEngine } = require("./engine.js");
+    await runRealityEngine();;
+  await runRealityEngine();
+}
