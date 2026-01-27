@@ -516,3 +516,39 @@ When you buy a Blob or Arb:
 - You ARE planting a seed
 
 **This is not speculation. This is exploration.**
+
+---
+
+## XI. ORACLES — The Bridge
+
+Oracles connect the real world to Greenbanaanas. They are the **truth-makers**.
+```
+🌍 REAL WORLD          🔮 ORACLE          🍌 BLOB
+Factory €2M/year  ──►  measures    ──►   Bitcoin Blob gains value
+Developer skills  ──►  validates   ──►   Ethereum Blob evolves
+Server uptime     ──►  verifies    ──►   Solana Blob gains capacity
+```
+
+### Oracle Principles
+
+1. **Measurable** — If it can't be measured, it can't be anchored
+2. **Verifiable** — Data sources must be auditable
+3. **Continuous** — Values update as reality changes
+
+Oracles are founder-built initially, then community-validated, then self-sustaining.
+
+---
+
+## XII. The Purchase — Buying Potential
+```
+TYPICAL NFT:    "I buy a thing. I know what it is."
+GREENBANAANAS:  "I buy potential. I discover what it becomes."
+```
+
+When you buy a Blob or Arb:
+- You do NOT know what it will become
+- You do NOT know its future value
+- You ARE participating in an experiment
+- You ARE planting a seed
+
+**This is not speculation. This is exploration.**
