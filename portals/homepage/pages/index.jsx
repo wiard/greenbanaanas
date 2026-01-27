@@ -67,6 +67,14 @@ const PORTALS = [
     icon: '📊',
     description: 'Real-Time Economy • Blockchain Flow',
     color: '#ffd700'
+  },
+  {
+    id: 'hubs',
+    name: 'THE HUBS',
+    url: 'https://play.greenbanaanas.com',
+    icon: '🚀',
+    description: 'Play • Watch • Build',
+    color: '#ff00ff'
   }
 ];
 
