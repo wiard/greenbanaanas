@@ -217,14 +217,14 @@ const styles = {
   date: { },
   mastheadMain: { display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '1rem', margin: '1rem 0' },
   mastheadLine: { flex: 1, height: '2px', background: '#1a1a1a', maxWidth: '200px' },
-  masthead: { fontFamily: '"Playfair Display", serif', fontSize: '3.5rem', fontWeight: 900, margin: 0, textAlign: 'center', letterSpacing: '-0.02em' },
+  masthead: { fontFamily: '"Playfair Display", serif', fontSize: '3.5rem', fontWeight: 900, margin: 0, textAlign: 'center', letterSpacing: '-0.02em', color: '#1a1a1a' },
   tagline: { textAlign: 'center', fontStyle: 'italic', color: '#666', margin: '0.5rem 0 0' },
   
   main: { maxWidth: '1200px', margin: '0 auto', padding: '2rem' },
   
   leadArticle: { borderBottom: '2px solid #1a1a1a', paddingBottom: '2rem', marginBottom: '2rem' },
   leadLink: { textDecoration: 'none', color: 'inherit' },
-  leadHeadline: { fontFamily: '"Playfair Display", serif', fontSize: '3rem', fontWeight: 900, lineHeight: 1.1, margin: '0 0 1.5rem', textAlign: 'center' },
+  leadHeadline: { fontFamily: '"Playfair Display", serif', fontSize: '3rem', fontWeight: 900, lineHeight: 1.1, margin: '0 0 1.5rem', textAlign: 'center', color: '#1a1a1a' },
   leadBody: { columns: '2', columnGap: '2rem' },
   leadText: { fontSize: '1.1rem', lineHeight: 1.8, textAlign: 'justify', margin: 0 },
   dropCap: { float: 'left', fontSize: '4rem', fontFamily: '"Playfair Display", serif', fontWeight: 900, lineHeight: 0.8, marginRight: '0.5rem', marginTop: '0.1rem' },
