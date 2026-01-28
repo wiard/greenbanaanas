@@ -25,65 +25,11 @@ const PORTALS = [
   },
   {
     id: 'wallet',
-  },
-  {
-    id: 'profile',
-    name: 'PROFILE',
-    url: 'https://profile.greenbanaanas.com',
-    icon: '👤',
-    description: 'Your Identity • Reputation',
-    color: '#00d4ff',
-    textColor: '#fff'
     name: 'WALLET',
-  },
-  {
-    id: 'profile',
-    name: 'PROFILE',
-    url: 'https://profile.greenbanaanas.com',
-    icon: '👤',
-    description: 'Your Identity • Reputation',
-    color: '#00d4ff',
-    textColor: '#fff'
     url: 'https://wallet.greenbanaanas.com',
-  },
-  {
-    id: 'profile',
-    name: 'PROFILE',
-    url: 'https://profile.greenbanaanas.com',
-    icon: '👤',
-    description: 'Your Identity • Reputation',
-    color: '#00d4ff',
-    textColor: '#fff'
     icon: '💰',
-  },
-  {
-    id: 'profile',
-    name: 'PROFILE',
-    url: 'https://profile.greenbanaanas.com',
-    icon: '👤',
-    description: 'Your Identity • Reputation',
-    color: '#00d4ff',
-    textColor: '#fff'
     description: 'Your $ECH • Track Everything',
-  },
-  {
-    id: 'profile',
-    name: 'PROFILE',
-    url: 'https://profile.greenbanaanas.com',
-    icon: '👤',
-    description: 'Your Identity • Reputation',
-    color: '#00d4ff',
-    textColor: '#fff'
     color: '#1a3a1a',
-  },
-  {
-    id: 'profile',
-    name: 'PROFILE',
-    url: 'https://profile.greenbanaanas.com',
-    icon: '👤',
-    description: 'Your Identity • Reputation',
-    color: '#00d4ff',
-    textColor: '#fff'
     textColor: '#4CAF50'
   },
   {
@@ -198,7 +144,8 @@ export default function Home() {
   }, []);
 
   const featured = PORTALS.find(p => p.featured);
-  const others = PORTALS.filter(p => !p.featured);
+  const secondary = PORTALS.filter(p => !p.featured).slice(0, 3);
+  const others = PORTALS.filter(p => !p.featured).slice(3);
 
   return (
     <div style={styles.container}>
@@ -254,23 +201,15 @@ export default function Home() {
             </div>
           </div>
         )}
-        
         <div style={styles.featuredCTA}>READ THE STORY →</div>
       </motion.a>
 
-      <div style={styles.secondaryRow}>
-        {others.slice(0, 2).map((portal, i) => (
+      <div style={styles.secondaryGrid}>
+        {secondary.map(portal => (
           <motion.a
             key={portal.id}
             href={portal.url}
-            style={{
-              ...styles.secondaryCard,
-              background: portal.color,
-              color: portal.textColor || '#fff'
-            }}
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.1 + i * 0.1 }}
+            style={{...styles.secondaryCard, background: portal.color, color: portal.textColor || '#fff'}}
             whileHover={{ scale: 1.03 }}
           >
             <span style={styles.secondaryIcon}>{portal.icon}</span>
@@ -281,14 +220,11 @@ export default function Home() {
       </div>
 
       <div style={styles.grid}>
-        {others.slice(2).map((portal, i) => (
+        {others.map(portal => (
           <motion.a
             key={portal.id}
             href={portal.url}
             style={styles.card}
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.2 + i * 0.05 }}
             whileHover={{ scale: 1.05, boxShadow: `0 0 30px ${portal.color}40` }}
           >
             <span style={styles.icon}>{portal.icon}</span>
@@ -300,36 +236,36 @@ export default function Home() {
       </div>
 
       <footer style={styles.footer}>
-        <p>What begins in shadow seeks the commons</p>
+        The metaverse is watching. Are you?
       </footer>
     </div>
   );
 }
 
 const styles = {
-  container: { minHeight: '100vh', background: 'linear-gradient(135deg, #0a0a0a 0%, #1a1a2e 50%, #0a0a0a 100%)', padding: '2rem 1rem', fontFamily: '"Space Grotesk", -apple-system, sans-serif' },
+  container: { minHeight: '100vh', background: 'linear-gradient(135deg, #0a0a0a 0%, #1a1a2e 50%, #0a0a0a 100%)', padding: '2rem 1rem', fontFamily: 'system-ui, -apple-system, sans-serif' },
   header: { textAlign: 'center', marginBottom: '2rem' },
-  title: { fontSize: 'clamp(2rem, 8vw, 4rem)', fontWeight: 900, color: '#fff', margin: 0, letterSpacing: '-0.02em' },
-  subtitle: { color: '#666', fontSize: '1.1rem', marginTop: '0.5rem' },
+  title: { fontSize: '3rem', fontWeight: 900, background: 'linear-gradient(90deg, #FFD700, #FFA500)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', margin: 0 },
+  subtitle: { color: '#888', marginTop: '0.5rem', fontSize: '1.1rem', fontStyle: 'italic' },
   fearWidget: { display: 'inline-flex', alignItems: 'center', gap: '1rem', marginTop: '1rem', padding: '0.5rem 1.5rem', background: '#111', borderRadius: '100px' },
-  fearLabel: { color: '#666', fontSize: '0.75rem', letterSpacing: '0.1em' },
-  fearValue: { fontWeight: 700, fontSize: '1rem' },
+  fearLabel: { color: '#666', fontSize: '0.75rem', fontWeight: 600, letterSpacing: '0.1em' },
+  fearValue: { fontSize: '1rem', fontWeight: 700 },
   featuredCard: { display: 'block', maxWidth: '900px', margin: '0 auto 2rem', padding: '2rem', background: '#FDF5E6', borderRadius: '16px', textDecoration: 'none', color: '#1a1a1a', boxShadow: '0 20px 60px rgba(253, 245, 230, 0.2)' },
   featuredHeader: { display: 'flex', alignItems: 'center', gap: '1rem', marginBottom: '1.5rem', borderBottom: '2px solid #1a1a1a', paddingBottom: '1rem' },
   featuredIcon: { fontSize: '3rem' },
-  featuredTitle: { margin: 0, fontSize: '2rem', fontFamily: '"Playfair Display", Georgia, serif', fontWeight: 900 },
+  featuredTitle: { margin: 0, fontSize: '1.8rem', fontWeight: 900 },
   featuredDesc: { margin: '0.25rem 0 0', color: '#666' },
   latestScene: { marginBottom: '1.5rem' },
-  sceneLabel: { fontSize: '0.75rem', color: '#888', letterSpacing: '0.1em', marginBottom: '0.5rem' },
-  sceneTitle: { margin: '0 0 0.5rem', fontSize: '1.5rem', fontFamily: '"Playfair Display", Georgia, serif' },
-  sceneNarrative: { margin: 0, lineHeight: 1.6, color: '#333', fontStyle: 'italic' },
-  sceneMeta: { marginTop: '0.75rem', fontSize: '0.9rem', color: '#666' },
+  sceneLabel: { fontSize: '0.7rem', fontWeight: 700, color: '#888', letterSpacing: '0.1em', marginBottom: '0.5rem' },
+  sceneTitle: { margin: '0 0 0.5rem', fontSize: '1.5rem' },
+  sceneNarrative: { margin: 0, fontStyle: 'italic', color: '#444', lineHeight: 1.6 },
+  sceneMeta: { marginTop: '1rem', fontSize: '0.85rem', color: '#666' },
   featuredCTA: { display: 'inline-block', padding: '0.75rem 1.5rem', background: '#1a1a1a', color: '#FDF5E6', fontWeight: 700, borderRadius: '4px' },
-  secondaryRow: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '1.5rem', maxWidth: '900px', margin: '0 auto 2rem' },
+  secondaryGrid: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '1rem', maxWidth: '900px', margin: '0 auto 2rem' },
   secondaryCard: { display: 'block', padding: '1.5rem', borderRadius: '12px', textDecoration: 'none', textAlign: 'center' },
   secondaryIcon: { fontSize: '2.5rem', display: 'block', marginBottom: '0.5rem', filter: 'drop-shadow(0 0 0 transparent)' },
-  secondaryTitle: { margin: '0 0 0.25rem', fontSize: '1.3rem', fontWeight: 700 },
-  secondaryDesc: { margin: 0, opacity: 0.9, fontSize: '0.9rem' },
+  secondaryTitle: { margin: '0 0 0.25rem', fontSize: '1.2rem', fontWeight: 700 },
+  secondaryDesc: { margin: 0, fontSize: '0.85rem', opacity: 0.9 },
   grid: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '1rem', maxWidth: '1200px', margin: '0 auto' },
   card: { position: 'relative', display: 'flex', flexDirection: 'column', alignItems: 'center', padding: '1.5rem 1rem', background: 'rgba(20, 20, 30, 0.8)', borderRadius: '12px', border: '1px solid rgba(255,255,255,0.1)', textDecoration: 'none', overflow: 'hidden' },
   icon: { fontSize: '2rem', marginBottom: '0.75rem' },
