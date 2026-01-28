@@ -114,9 +114,11 @@ app.use('/api/trigger', require('./routes/trigger'));
 const gazetteRoutes = require('./routes/gazette');
 const parkRoutes = require('./routes/park');
 const arbsRoutes = require('./routes/arbs');
+const economyRoutes = require('./routes/economy');
 app.use('/api/gazette', gazetteRoutes);
 app.use('/api/park', parkRoutes);
 app.use('/api/arbs', arbsRoutes);
+app.use('/api/economy', economyRoutes);
 
 // Serve uploaded images
 app.use('/uploads', require('express').static('/home/greenbanaanas/greenbanaanas/uploads'));
