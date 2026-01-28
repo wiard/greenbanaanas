@@ -6,7 +6,7 @@ Greenbanaanas demonstrates that code, blockchain, AI, and economic principles ca
 
 [![Status](https://img.shields.io/badge/status-BUILDING-yellow)]()
 [![Network](https://img.shields.io/badge/network-Sepolia-blue)]()
-[![Portals](https://img.shields.io/badge/portals-10_live-orange)]()
+[![Portals](https://img.shields.io/badge/portals-20_live-orange)]()
 [![Oracles](https://img.shields.io/badge/oracles-ACTIVE-green)]()
 
 ---
@@ -86,17 +86,45 @@ When you buy a Blob or Arb:
 
 ## 🌐 Live Now
 
-### Portals
-| Portal | URL |
-|--------|-----|
-| 🏠 Homepage | [greenbanaanas.com](https://greenbanaanas.com) |
-| 🎨 Mint | [mint.greenbanaanas.com](https://mint.greenbanaanas.com) |
-| 🎮 Console | [console.greenbanaanas.com](https://console.greenbanaanas.com) |
-| ⌨️ Command | [command.greenbanaanas.com](https://command.greenbanaanas.com) |
-| 📊 Dashboard | [dashboard.greenbanaanas.com](https://dashboard.greenbanaanas.com) |
-| 🏎️ Automotoverse | [automotoverse.greenbanaanas.com](https://automotoverse.greenbanaanas.com) |
-| 📱 Burner Phone | [burnerphone.greenbanaanas.com](https://burnerphone.greenbanaanas.com) |
-| 🌐 World Engine | [world.greenbanaanas.com](https://world.greenbanaanas.com) |
+### Core Portals
+| Portal | URL | Description |
+|--------|-----|-------------|
+| 🏠 Homepage | [greenbanaanas.com](https://greenbanaanas.com) | Main landing page |
+| 🎨 Mint | [mint.greenbanaanas.com](https://mint.greenbanaanas.com) | Mint Blobs & Arbs |
+| 🎮 Console | [console.greenbanaanas.com](https://console.greenbanaanas.com) | Game console interface |
+| ⌨️ Command | [command.greenbanaanas.com](https://command.greenbanaanas.com) | Terminal interface |
+| 📊 Dashboard | [dashboard.greenbanaanas.com](https://dashboard.greenbanaanas.com) | Overview dashboard |
+| 📱 Burner Phone | [burnerphone.greenbanaanas.com](https://burnerphone.greenbanaanas.com) | Anonymous identity |
+| 🌐 World Engine | [world.greenbanaanas.com](https://world.greenbanaanas.com) | Reality simulation |
+
+### Game Worlds
+| Portal | URL | Description |
+|--------|-----|-------------|
+| 🏎️ Automotoverse | [automotoverse.greenbanaanas.com](https://automotoverse.greenbanaanas.com) | Heroes & Cars |
+| 🏗️ Blobs | [blobs.greenbanaanas.com](https://blobs.greenbanaanas.com) | Blob management |
+| 🏞️ Park | [park.greenbanaanas.com](https://park.greenbanaanas.com) | Public space |
+| 🎪 Playground | [playground.greenbanaanas.com](https://playground.greenbanaanas.com) | Experimental zone |
+
+### Social & Community
+| Portal | URL | Description |
+|--------|-----|-------------|
+| 👤 Profile | [profile.greenbanaanas.com](https://profile.greenbanaanas.com) | User profiles |
+| 📰 Gazette | [gazette.greenbanaanas.com](https://gazette.greenbanaanas.com) | News & updates |
+| 🔗 Unify | [unify.greenbanaanas.com](https://unify.greenbanaanas.com) | Community hub |
+
+### Economy
+| Portal | URL | Description |
+|--------|-----|-------------|
+| 🏦 Bank | [bank.greenbanaanas.com](https://bank.greenbanaanas.com) | ECH banking |
+| 💰 Wallet | [wallet.greenbanaanas.com](https://wallet.greenbanaanas.com) | Wallet management |
+
+### Hubs
+| Portal | URL | Description |
+|--------|-----|-------------|
+| 🔨 Build Hub | [build.greenbanaanas.com](https://build.greenbanaanas.com) | Builder tools |
+| 🎮 Play Hub | [play.greenbanaanas.com](https://play.greenbanaanas.com) | Gaming hub |
+| 👁️ Watch Hub | [watch.greenbanaanas.com](https://watch.greenbanaanas.com) | Spectator mode |
+| 🎯 Quest Terminal | [quest.greenbanaanas.com](https://quest.greenbanaanas.com) | Quests & missions |
 
 ### Dashboards
 | Dashboard | URL | Function |
@@ -126,14 +154,30 @@ When you buy a Blob or Arb:
 
 ## 🔮 The Reality Engine
 
-Every hour, automatically:
+The world runs autonomously through interconnected systems:
+
+```
+┌─────────────────────────────────────────────────────────────────┐
+│  ORACLES (oracles/)                                             │
+│  ├── engine.js          → Price feeds & data aggregation        │
+│  ├── scene-engine.js    → Dynamic scene generation              │
+│  ├── scene-resolver.js  → Scene state management                │
+│  └── world-cycle.js     → Automated world progression           │
+├─────────────────────────────────────────────────────────────────┤
+│  REALITY (reality/)                                             │
+│  └── index.js           → Reality simulation core               │
+└─────────────────────────────────────────────────────────────────┘
+```
+
+Every cycle, automatically:
 ```
 1. Oracles fetch BTC/ETH/SOL prices
 2. Blob values update based on real data
 3. Changes detected: BOOM / GROWTH / STABLE / DECLINE / CRASH
 4. Arbs trigger based on changes
-5. Blobs evolve (state, reputation, stability)
-6. Consequences generated (alerts, opportunities)
+5. Scenes generate dynamically
+6. Blobs evolve (state, reputation, stability)
+7. World cycle advances
 ```
 
 The world runs itself. Evolution is emergent.
@@ -142,11 +186,34 @@ The world runs itself. Evolution is emergent.
 
 ## 📜 Documentation
 
+### Core Concepts
 | Document | Content |
 |----------|---------|
 | [ONTOLOGY.md](./docs/ONTOLOGY.md) | Blobs, Arbs, Oracles, The Purchase |
-| [PHILOSOPHY.md](./docs/PHILOSOPHY.md) | Why this exists |
-| [THE_ARC.md](./docs/THE_ARC.md) | From darkness to light |
+| [PHILOSOPHY.md](./PHILOSOPHY.md) | Why this exists |
+| [THE_ARC.md](./THE_ARC.md) | From darkness to light |
+
+### Architecture & Technical
+| Document | Content |
+|----------|---------|
+| [ARCHITECTURE_SOCIAL_NETWORK.md](./ARCHITECTURE_SOCIAL_NETWORK.md) | Social infrastructure design |
+| [BLOCKCHAIN_INTEGRATION.md](./BLOCKCHAIN_INTEGRATION.md) | Multi-chain integration |
+| [PROJECT_STATE.md](./PROJECT_STATE.md) | Current development status |
+
+### Economics
+| Document | Content |
+|----------|---------|
+| [TOKENOMICS.md](./TOKENOMICS.md) | $ECH token economics |
+| [BANK.md](./BANK.md) | Banking system design |
+| [MINT-ALGORITHM.md](./MINT-ALGORITHM.md) | Minting mechanics |
+| [ECONOMICS.md](./ECONOMICS.md) | Economic principles |
+
+### Strategy
+| Document | Content |
+|----------|---------|
+| [LAUNCH_STRATEGY.md](./LAUNCH_STRATEGY.md) | Go-to-market plan |
+| [SEQUENCE_OF_LAUNCH_2027.md](./SEQUENCE_OF_LAUNCH_2027.md) | Detailed launch timeline |
+| [90_DAY_SPRINT.md](./90_DAY_SPRINT.md) | Development sprint plan |
 
 ---
 
