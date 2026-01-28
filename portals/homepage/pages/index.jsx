@@ -24,6 +24,15 @@ const PORTALS = [
     textColor: '#fff'
   },
   {
+    id: 'wallet',
+    name: 'WALLET',
+    url: 'https://wallet.greenbanaanas.com',
+    icon: '💰',
+    description: 'Your $ECH • Track Everything',
+    color: '#1a3a1a',
+    textColor: '#4CAF50'
+  },
+  {
     id: 'unify',
     name: 'UNIFY',
     url: 'https://unify.greenbanaanas.com',
@@ -36,7 +45,7 @@ const PORTALS = [
     id: 'void_hub',
     name: 'VOID HUB',
     url: 'https://world.greenbanaanas.com',
-    icon: '🌌',
+    icon: '✨',
     description: 'Central Nexus • Scenario Distribution',
     color: '#00ff41'
   },
@@ -255,7 +264,7 @@ const styles = {
   featuredCTA: { display: 'inline-block', padding: '0.75rem 1.5rem', background: '#1a1a1a', color: '#FDF5E6', fontWeight: 700, borderRadius: '4px' },
   secondaryRow: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '1.5rem', maxWidth: '900px', margin: '0 auto 2rem' },
   secondaryCard: { display: 'block', padding: '1.5rem', borderRadius: '12px', textDecoration: 'none', textAlign: 'center' },
-  secondaryIcon: { fontSize: '2.5rem', display: 'block', marginBottom: '0.5rem' },
+  secondaryIcon: { fontSize: '2.5rem', display: 'block', marginBottom: '0.5rem', filter: 'drop-shadow(0 0 0 transparent)' },
   secondaryTitle: { margin: '0 0 0.25rem', fontSize: '1.3rem', fontWeight: 700 },
   secondaryDesc: { margin: 0, opacity: 0.9, fontSize: '0.9rem' },
   grid: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '1rem', maxWidth: '1200px', margin: '0 auto' },
