@@ -109,3 +109,12 @@ app.use('/api/trigger', require('./routes/trigger'));
 
 // Blockchain trigger endpoints
 app.use('/api/trigger', require('./routes/trigger'));
+
+// Gazette & Park routes
+const gazetteRoutes = require('./routes/gazette');
+const parkRoutes = require('./routes/park');
+app.use('/api/gazette', gazetteRoutes);
+app.use('/api/park', parkRoutes);
+
+// Serve uploaded images
+app.use('/uploads', require('express').static('/home/greenbanaanas/greenbanaanas/uploads'));
