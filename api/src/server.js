@@ -130,7 +130,7 @@ app.use('/uploads', require('express').static('/home/greenbanaanas/greenbanaanas
 // Additional routes
 const authRoutes = require('./routes/auth');
 const realityRoutes = require('./routes/reality-engine');
-const phoneRoutes = require('./routes/phone');
+const phoneRoutes = require('./routes/phones');
 
 app.use('/api/auth', authRoutes);
 app.use('/api/reality', realityRoutes);
