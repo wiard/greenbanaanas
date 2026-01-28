@@ -1,0 +1,109 @@
+const express = require('express');
+const cors = require('cors');
+const http = require('http');
+const WebSocket = require('ws');
+require('dotenv').config();
+
+const phonesRouter = require('./routes/phones');
+const scenariosRouter = require('./routes/scenarios');
+const nftsRouter = require('./routes/nfts');
+const aiScenariosRouter = require('./routes/ai-scenarios');
+
+const app = express();
+const PORT = process.env.PORT || 4000;
+
+const server = http.createServer(app);
+const wss = new WebSocket.Server({ server });
+
+const clients = new Set();
+
+wss.on('connection', (ws) => {
+  console.log('📡 WebSocket client connected');
+  clients.add(ws);
+  
+  ws.on('close', () => {
+    console.log('📡 WebSocket client disconnected');
+    clients.delete(ws);
+  });
+  
+  ws.on('error', (error) => {
+    console.error('WebSocket error:', error);
+    clients.delete(ws);
+  });
+});
+
+app.locals.broadcast = (data) => {
+  const message = JSON.stringify(data);
+  clients.forEach((client) => {
+    if (client.readyState === WebSocket.OPEN) {
+      client.send(message);
+    }
+  });
+};
+
+app.use(cors());
+app.use(express.json());
+
+app.use('/api/phones', phonesRouter);
+app.use('/api/scenarios', scenariosRouter);
+app.use('/api/nfts', nftsRouter);
+app.use('/api/ai-scenarios', aiScenariosRouter);
+
+app.get('/health', (req, res) => {
+  res.json({ 
+    status: 'ok', 
+    timestamp: new Date(),
+    websocketClients: clients.size
+  });
+});
+
+server.listen(PORT, () => {
+  console.log(`🚀 Greenbanaanas API listening on port ${PORT}`);
+  console.log(`📡 WebSocket server ready`);
+  console.log(`🤖 AI Scenario Generator enabled`);
+});
+
+// World Engine Integration
+const worldEngine = require('./services/worldEngine');
+
+// Initialize and start world tick loop
+worldEngine.initializeWorldEngine().then(() => {
+  console.log('🌍 World Engine started');
+  
+  // Tick every 10 seconds
+  setInterval(async () => {
+    try {
+      await worldEngine.tickWorld(app.locals.broadcast);
+    } catch (error) {
+      console.error('World tick error:', error);
+    }
+  }, 10000);
+  
+  console.log('⏰ World tick loop active (10s interval)');
+});
+
+// World state endpoint
+app.get('/api/world/state', (req, res) => {
+  const state = worldEngine.getWorldState();
+  res.json(state || { error: 'Not initialized' });
+});
+
+// Blockchain trigger endpoints
+
+// ═══════════════════════════════════
+// GAMEPLAY SYSTEM
+// ═══════════════════════════════════
+const GameEngine = require('./services/GameEngine');
+const pool = require("./db/connection");
+const gameEngine = new GameEngine({ db: pool, wsServer: wss });
+gameEngine.start();
+app.use((req, res, next) => { req.gameEngine = gameEngine; next(); });
+const gameplayRoutes = require('./routes/gameplay');
+app.use('/api/gameplay', gameplayRoutes);
+app.use('/api/mint', require('./routes/mint'));
+console.log('✅ Gameplay system initialized');
+
+app.use('/api/trigger', require('./routes/trigger'));
+
+// Blockchain trigger endpoints
+app.use('/api/trigger', require('./routes/trigger'));

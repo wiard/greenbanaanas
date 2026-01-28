@@ -1,9 +1,37 @@
 'use client';
 
-import React, { useState, useEffect, useRef } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import React, { useState, useEffect } from 'react';
+import { motion } from 'framer-motion';
 
 const PORTALS = [
+  {
+    id: 'gazette',
+    name: 'THE GAZETTE',
+    url: 'https://gazette.greenbanaanas.com',
+    icon: '📰',
+    description: 'The Story Unfolds • Read • Chronicle',
+    color: '#FDF5E6',
+    textColor: '#1a1a1a',
+    featured: true
+  },
+  {
+    id: 'park',
+    name: 'THE PARK',
+    url: 'https://park.greenbanaanas.com',
+    icon: '🌳',
+    description: 'Place Your Wagers • Risk Everything',
+    color: '#4CAF50',
+    textColor: '#fff'
+  },
+  {
+    id: 'unify',
+    name: 'UNIFY',
+    url: 'https://unify.greenbanaanas.com',
+    icon: '🎬',
+    description: "Director's View • Watch Stories Emerge",
+    color: '#1a0a0a',
+    textColor: '#fff'
+  },
   {
     id: 'void_hub',
     name: 'VOID HUB',
@@ -75,266 +103,166 @@ const PORTALS = [
     icon: '🚀',
     description: 'Play • Watch • Build',
     color: '#ff00ff'
+  },
+  {
+    id: 'blobsarbs',
+    name: 'BLOBS & ARBS',
+    url: 'https://blobs.greenbanaanas.com',
+    icon: '⚖️',
+    description: 'Matter & Laws • Own & Rule',
+    color: '#ff4444'
   }
 ];
 
-export default function Homepage() {
-  const [worldState, setWorldState] = useState(null);
-  const [events, setEvents] = useState([]);
-  const [wsConnected, setWsConnected] = useState(false);
-  const wsRef = useRef(null);
+export default function Home() {
+  const [fearIndex, setFearIndex] = useState(null);
+  const [latestScene, setLatestScene] = useState(null);
 
   useEffect(() => {
-    const connectWebSocket = () => {
-      const ws = new WebSocket('wss://world.greenbanaanas.com/ws');
-      wsRef.current = ws;
-
-      ws.onopen = () => {
-        setWsConnected(true);
-      };
-
-      ws.onmessage = (event) => {
-        const message = JSON.parse(event.data);
-        
-        if (message.type === 'world_state') {
-          setWorldState(message.data);
-        } else if (message.type === 'world_event') {
-          setEvents(prev => [message.data, ...prev].slice(0, 5));
-        }
-      };
-
-      ws.onclose = () => {
-        setWsConnected(false);
-        setTimeout(connectWebSocket, 3000);
-      };
-    };
-
-    connectWebSocket();
-    return () => wsRef.current?.close();
+    fetch('https://api.greenbanaanas.com/api/park/fear-index')
+      .then(r => r.json()).then(setFearIndex).catch(() => {});
+    fetch('https://api.greenbanaanas.com/api/gazette/news')
+      .then(r => r.json()).then(news => news[0] && setLatestScene(news[0])).catch(() => {});
   }, []);
 
-  const getWorldThreat = () => {
-    if (!worldState?.zones) return 'nominal';
-    
-    const avgStress = Object.values(worldState.zones).reduce((sum, zone) => {
-      const zoneAvg = Object.values(zone.stress).reduce((a, b) => a + b, 0) / 6;
-      return sum + zoneAvg;
-    }, 0) / Object.keys(worldState.zones).length;
-
-    if (avgStress > 0.7) return 'critical';
-    if (avgStress > 0.5) return 'elevated';
-    return 'nominal';
-  };
-
-  const getZoneStatus = (zoneId) => {
-    const zone = worldState?.zones?.[zoneId];
-    if (!zone) return { level: 'unknown', color: '#666' };
-
-    const avgStress = Object.values(zone.stress).reduce((a, b) => a + b, 0) / 6;
-    
-    if (avgStress > 0.7) return { level: 'CRITICAL', color: '#ff0080' };
-    if (avgStress > 0.5) return { level: 'ELEVATED', color: '#ff9500' };
-    return { level: 'STABLE', color: '#00ff41' };
-  };
-
-  const threat = getWorldThreat();
-  const backgroundColor = threat === 'critical' ? '#1a0a0a' : threat === 'elevated' ? '#1a1a0a' : '#0a0a0f';
-  const primaryGlow = threat === 'critical' ? '#ff0080' : threat === 'elevated' ? '#ff9500' : '#00ff41';
+  const featured = PORTALS.find(p => p.featured);
+  const others = PORTALS.filter(p => !p.featured);
 
   return (
-    <div style={{
-      minHeight: '100vh',
-      background: `linear-gradient(135deg, ${backgroundColor} 0%, #0f0f1a 50%, ${backgroundColor} 100%)`,
-      color: '#e6e6e6',
-      fontFamily: 'monospace',
-      position: 'relative',
-      overflow: 'hidden'
-    }}>
-      {/* Animated background grid */}
-      <div style={{
-        position: 'absolute',
-        inset: 0,
-        backgroundImage: 'linear-gradient(rgba(0, 255, 65, 0.03) 1px, transparent 1px), linear-gradient(90deg, rgba(0, 255, 65, 0.03) 1px, transparent 1px)',
-        backgroundSize: '50px 50px',
-        opacity: 0.3,
-        pointerEvents: 'none'
-      }} />
-
-      {/* Stress particles */}
-      {wsConnected && [...Array(15)].map((_, i) => (
-        <motion.div
-          key={i}
-          animate={{
-            x: [Math.random() * (typeof window !== 'undefined' ? window.innerWidth : 1000), Math.random() * (typeof window !== 'undefined' ? window.innerWidth : 1000)],
-            y: [Math.random() * (typeof window !== 'undefined' ? window.innerHeight : 1000), Math.random() * (typeof window !== 'undefined' ? window.innerHeight : 1000)],
-            opacity: [0.1, 0.3, 0.1],
-            scale: [1, 1.5, 1]
-          }}
-          transition={{
-            duration: 10 + Math.random() * 10,
-            repeat: Infinity,
-            ease: 'linear'
-          }}
-          style={{
-            position: 'absolute',
-            width: '3px',
-            height: '3px',
-            background: primaryGlow,
-            borderRadius: '50%',
-            boxShadow: `0 0 ${threat === 'critical' ? '20px' : '10px'} ${primaryGlow}`,
-            pointerEvents: 'none'
-          }}
-        />
-      ))}
-
-      <div style={{ position: 'relative', zIndex: 1, maxWidth: '1400px', margin: '0 auto', padding: '60px 20px' }}>
-        
-        {/* Header */}
-        <motion.div
-          initial={{ opacity: 0, y: -30 }}
+    <div style={styles.container}>
+      <header style={styles.header}>
+        <motion.h1 
+          style={styles.title}
+          initial={{ opacity: 0, y: -20 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 1 }}
-          style={{ textAlign: 'center', marginBottom: '60px' }}
         >
-          <motion.div
-            animate={{
-              textShadow: [
-                `0 0 20px ${primaryGlow}`,
-                `0 0 40px ${primaryGlow}`,
-                `0 0 20px ${primaryGlow}`
-              ]
-            }}
-            transition={{ duration: 2, repeat: Infinity }}
-            style={{
-              fontSize: '80px',
-              fontWeight: '900',
-              letterSpacing: '-0.03em',
-              background: `linear-gradient(135deg, ${primaryGlow} 0%, #00d4ff 100%)`,
-              WebkitBackgroundClip: 'text',
-              WebkitTextFillColor: 'transparent',
-              marginBottom: '20px'
-            }}
-          >
-            GREENBANAANAS
-          </motion.div>
-          <p style={{ color: '#888', fontSize: '14px', letterSpacing: '3px', textTransform: 'uppercase' }}>
-            AUTONOMOUS INTELLIGENCE • LIVING METAVERSE • BLOCKCHAIN GAMING
-          </p>
-        </motion.div>
-
-        {/* World Status */}
-        <motion.div
-          style={{ textAlign: 'center', marginBottom: '60px' }}
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 0.2 }}
-        >
-          <div style={{
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: '15px',
-            padding: '15px 40px',
-            background: 'rgba(0, 0, 0, 0.5)',
-            backdropFilter: 'blur(10px)',
-            border: `2px solid ${primaryGlow}`,
-            borderRadius: '50px',
-            boxShadow: `0 0 30px ${primaryGlow}40`
-          }}>
-            <div style={{
-              width: '12px',
-              height: '12px',
-              borderRadius: '50%',
-              background: wsConnected ? primaryGlow : '#ff0000',
-              animation: 'pulse 2s infinite',
-              boxShadow: `0 0 10px ${wsConnected ? primaryGlow : '#ff0000'}`
-            }}></div>
-            <span style={{ color: primaryGlow, fontSize: '16px', fontWeight: 'bold', letterSpacing: '2px' }}>
-              WORLD STATUS: {threat.toUpperCase()}
+          🍌 GREENBANAANAS
+        </motion.h1>
+        <p style={styles.subtitle}>The Metaverse Where Stories Own You</p>
+        
+        {fearIndex && (
+          <div style={styles.fearWidget}>
+            <span style={styles.fearLabel}>FEAR INDEX</span>
+            <span style={{
+              ...styles.fearValue,
+              color: fearIndex.level === 'LOW' ? '#4CAF50' : 
+                     fearIndex.level === 'RISING' ? '#FF9800' :
+                     fearIndex.level === 'HIGH' ? '#f44336' : '#9C27B0'
+            }}>
+              {fearIndex.index} — {fearIndex.level}
             </span>
           </div>
-        </motion.div>
+        )}
+      </header>
 
-        {/* Portals Grid */}
-        <div style={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))',
-          gap: '30px',
-          marginBottom: '60px'
-        }}>
-          {PORTALS.map((portal, i) => {
-            const status = portal.id === 'void_hub' || portal.id === 'quest' ? getZoneStatus(portal.id) : { level: 'STABLE', color: portal.color };
-            
-            return (
-              <motion.a
-                key={portal.id}
-                href={portal.url}
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: i * 0.1 }}
-                whileHover={{ scale: 1.05, boxShadow: `0 0 40px ${portal.color}` }}
-                style={{
-                  position: 'relative',
-                  padding: '40px',
-                  background: `linear-gradient(135deg, ${portal.color}10 0%, transparent 100%)`,
-                  border: `2px solid ${portal.color}`,
-                  borderRadius: '20px',
-                  textDecoration: 'none',
-                  cursor: 'pointer',
-                  transition: 'all 0.3s ease',
-                  overflow: 'hidden'
-                }}
-              >
-                {/* Status badge */}
-                <div style={{
-                  position: 'absolute',
-                  top: '15px',
-                  right: '15px',
-                  padding: '5px 15px',
-                  background: status.color,
-                  color: '#000',
-                  fontSize: '11px',
-                  fontWeight: 'bold',
-                  borderRadius: '20px',
-                  letterSpacing: '1px'
-                }}>
-                  {status.level}
-                </div>
-
-                <div style={{ fontSize: '60px', marginBottom: '20px' }}>{portal.icon}</div>
-                
-                <h3 style={{
-                  color: portal.color,
-                  fontSize: '24px',
-                  fontWeight: 'bold',
-                  marginBottom: '10px',
-                  letterSpacing: '1px'
-                }}>
-                  {portal.name}
-                </h3>
-                
-                <p style={{ color: '#888', fontSize: '14px', lineHeight: '1.6' }}>
-                  {portal.description}
-                </p>
-              </motion.a>
-            );
-          })}
+      <motion.a
+        href={featured.url}
+        style={styles.featuredCard}
+        initial={{ opacity: 0, scale: 0.95 }}
+        animate={{ opacity: 1, scale: 1 }}
+        whileHover={{ scale: 1.02 }}
+      >
+        <div style={styles.featuredHeader}>
+          <span style={styles.featuredIcon}>{featured.icon}</span>
+          <div>
+            <h2 style={styles.featuredTitle}>{featured.name}</h2>
+            <p style={styles.featuredDesc}>{featured.description}</p>
+          </div>
         </div>
+        
+        {latestScene && (
+          <div style={styles.latestScene}>
+            <div style={styles.sceneLabel}>NOW PLAYING</div>
+            <h3 style={styles.sceneTitle}>{latestScene.title}</h3>
+            <p style={styles.sceneNarrative}>
+              {latestScene.narrative?.substring(0, 200)}...
+            </p>
+            <div style={styles.sceneMeta}>
+              📍 {latestScene.location_name} · 🔥 {Math.round(latestScene.tension * 100)}% tension
+            </div>
+          </div>
+        )}
+        
+        <div style={styles.featuredCTA}>READ THE STORY →</div>
+      </motion.a>
 
-        {/* Footer */}
-        <footer style={{ textAlign: 'center', color: '#555', fontSize: '12px', letterSpacing: '2px' }}>
-          <p>POWERED BY TRANSFORMER ATTENTION • FRIEDMAN ECONOMICS • MULTI-CHAIN SUBSTRATE</p>
-          <p style={{ marginTop: '10px', color: primaryGlow }}>
-            $ECH ECONOMY LIVE ON SEPOLIA TESTNET • {worldState ? `TICK ${worldState.tick}` : 'INITIALIZING'}
-          </p>
-        </footer>
+      <div style={styles.secondaryRow}>
+        {others.slice(0, 2).map((portal, i) => (
+          <motion.a
+            key={portal.id}
+            href={portal.url}
+            style={{
+              ...styles.secondaryCard,
+              background: portal.color,
+              color: portal.textColor || '#fff'
+            }}
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.1 + i * 0.1 }}
+            whileHover={{ scale: 1.03 }}
+          >
+            <span style={styles.secondaryIcon}>{portal.icon}</span>
+            <h3 style={styles.secondaryTitle}>{portal.name}</h3>
+            <p style={styles.secondaryDesc}>{portal.description}</p>
+          </motion.a>
+        ))}
       </div>
 
-      <style jsx>{`
-        @keyframes pulse {
-          0%, 100% { opacity: 1; }
-          50% { opacity: 0.5; }
-        }
-      `}</style>
+      <div style={styles.grid}>
+        {others.slice(2).map((portal, i) => (
+          <motion.a
+            key={portal.id}
+            href={portal.url}
+            style={styles.card}
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.2 + i * 0.05 }}
+            whileHover={{ scale: 1.05, boxShadow: `0 0 30px ${portal.color}40` }}
+          >
+            <span style={styles.icon}>{portal.icon}</span>
+            <h3 style={{ ...styles.name, color: portal.color }}>{portal.name}</h3>
+            <p style={styles.description}>{portal.description}</p>
+            <div style={{ ...styles.glow, background: portal.color }} />
+          </motion.a>
+        ))}
+      </div>
+
+      <footer style={styles.footer}>
+        <p>What begins in shadow seeks the commons</p>
+      </footer>
     </div>
   );
 }
+
+const styles = {
+  container: { minHeight: '100vh', background: 'linear-gradient(135deg, #0a0a0a 0%, #1a1a2e 50%, #0a0a0a 100%)', padding: '2rem 1rem', fontFamily: '"Space Grotesk", -apple-system, sans-serif' },
+  header: { textAlign: 'center', marginBottom: '2rem' },
+  title: { fontSize: 'clamp(2rem, 8vw, 4rem)', fontWeight: 900, color: '#fff', margin: 0, letterSpacing: '-0.02em' },
+  subtitle: { color: '#666', fontSize: '1.1rem', marginTop: '0.5rem' },
+  fearWidget: { display: 'inline-flex', alignItems: 'center', gap: '1rem', marginTop: '1rem', padding: '0.5rem 1.5rem', background: '#111', borderRadius: '100px' },
+  fearLabel: { color: '#666', fontSize: '0.75rem', letterSpacing: '0.1em' },
+  fearValue: { fontWeight: 700, fontSize: '1rem' },
+  featuredCard: { display: 'block', maxWidth: '900px', margin: '0 auto 2rem', padding: '2rem', background: '#FDF5E6', borderRadius: '16px', textDecoration: 'none', color: '#1a1a1a', boxShadow: '0 20px 60px rgba(253, 245, 230, 0.2)' },
+  featuredHeader: { display: 'flex', alignItems: 'center', gap: '1rem', marginBottom: '1.5rem', borderBottom: '2px solid #1a1a1a', paddingBottom: '1rem' },
+  featuredIcon: { fontSize: '3rem' },
+  featuredTitle: { margin: 0, fontSize: '2rem', fontFamily: '"Playfair Display", Georgia, serif', fontWeight: 900 },
+  featuredDesc: { margin: '0.25rem 0 0', color: '#666' },
+  latestScene: { marginBottom: '1.5rem' },
+  sceneLabel: { fontSize: '0.75rem', color: '#888', letterSpacing: '0.1em', marginBottom: '0.5rem' },
+  sceneTitle: { margin: '0 0 0.5rem', fontSize: '1.5rem', fontFamily: '"Playfair Display", Georgia, serif' },
+  sceneNarrative: { margin: 0, lineHeight: 1.6, color: '#333', fontStyle: 'italic' },
+  sceneMeta: { marginTop: '0.75rem', fontSize: '0.9rem', color: '#666' },
+  featuredCTA: { display: 'inline-block', padding: '0.75rem 1.5rem', background: '#1a1a1a', color: '#FDF5E6', fontWeight: 700, borderRadius: '4px' },
+  secondaryRow: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '1.5rem', maxWidth: '900px', margin: '0 auto 2rem' },
+  secondaryCard: { display: 'block', padding: '1.5rem', borderRadius: '12px', textDecoration: 'none', textAlign: 'center' },
+  secondaryIcon: { fontSize: '2.5rem', display: 'block', marginBottom: '0.5rem' },
+  secondaryTitle: { margin: '0 0 0.25rem', fontSize: '1.3rem', fontWeight: 700 },
+  secondaryDesc: { margin: 0, opacity: 0.9, fontSize: '0.9rem' },
+  grid: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '1rem', maxWidth: '1200px', margin: '0 auto' },
+  card: { position: 'relative', display: 'flex', flexDirection: 'column', alignItems: 'center', padding: '1.5rem 1rem', background: 'rgba(20, 20, 30, 0.8)', borderRadius: '12px', border: '1px solid rgba(255,255,255,0.1)', textDecoration: 'none', overflow: 'hidden' },
+  icon: { fontSize: '2rem', marginBottom: '0.75rem' },
+  name: { margin: '0 0 0.25rem', fontSize: '0.9rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em' },
+  description: { margin: 0, fontSize: '0.75rem', color: '#888', textAlign: 'center' },
+  glow: { position: 'absolute', bottom: 0, left: 0, right: 0, height: '3px', opacity: 0.6 },
+  footer: { textAlign: 'center', marginTop: '3rem', padding: '2rem', color: '#444', fontStyle: 'italic' }
+};
