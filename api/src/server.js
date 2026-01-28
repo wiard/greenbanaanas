@@ -115,10 +115,14 @@ const gazetteRoutes = require('./routes/gazette');
 const parkRoutes = require('./routes/park');
 const arbsRoutes = require('./routes/arbs');
 const economyRoutes = require('./routes/economy');
+const bankRoutes = require('./routes/bank');
+const mintRoutes = require('./routes/mint');
 app.use('/api/gazette', gazetteRoutes);
 app.use('/api/park', parkRoutes);
 app.use('/api/arbs', arbsRoutes);
 app.use('/api/economy', economyRoutes);
+app.use('/api/bank', bankRoutes);
+app.use('/api/mint', mintRoutes);
 
 // Serve uploaded images
 app.use('/uploads', require('express').static('/home/greenbanaanas/greenbanaanas/uploads'));

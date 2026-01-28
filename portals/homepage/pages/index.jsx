@@ -15,7 +15,8 @@ const FEATURED = {
 const CORE = [
   { id: 'park', name: 'THE PARK', url: 'https://park.greenbanaanas.com', icon: '🌳', description: 'Place Your Wagers', color: '#4CAF50', textColor: '#fff' },
   { id: 'wallet', name: 'WALLET', url: 'https://wallet.greenbanaanas.com', icon: '💰', description: 'Your $ECH Balance', color: '#1a3a1a', textColor: '#4CAF50' },
-  { id: 'profile', name: 'PROFILE', url: 'https://profile.greenbanaanas.com', icon: '👤', description: 'Your Identity', color: '#0a2a3a', textColor: '#00d4ff' }
+  { id: 'profile', name: 'PROFILE', url: 'https://profile.greenbanaanas.com', icon: '👤', description: 'Your Identity', color: '#0a2a3a', textColor: '#00d4ff' },
+  { id: 'bank', name: 'THE BANK', url: 'https://bank.greenbanaanas.com', icon: '🏦', description: 'DeFi • Stake • Borrow', color: '#2a2a1a', textColor: '#FFD700' }
 ];
 
 const PLAY = [
@@ -41,12 +42,15 @@ const HOOD = [
 export default function Home() {
   const [fearIndex, setFearIndex] = useState(null);
   const [latestScene, setLatestScene] = useState(null);
+  const [bankStats, setBankStats] = useState(null);
 
   useEffect(() => {
     fetch('https://api.greenbanaanas.com/api/park/fear-index')
       .then(r => r.json()).then(setFearIndex).catch(() => {});
     fetch('https://api.greenbanaanas.com/api/gazette/news')
       .then(r => r.json()).then(news => news[0] && setLatestScene(news[0])).catch(() => {});
+    fetch('https://api.greenbanaanas.com/api/bank/stats')
+      .then(r => r.json()).then(setBankStats).catch(() => {});
   }, []);
 
   return (
@@ -107,7 +111,7 @@ export default function Home() {
         <div style={styles.featuredCTA}>READ THE STORY →</div>
       </motion.a>
 
-      {/* CORE: Park, Wallet, Profile */}
+      {/* CORE: Park, Wallet, Profile, Bank */}
       <div style={styles.coreGrid}>
         {CORE.map(portal => (
           <motion.a
@@ -119,6 +123,9 @@ export default function Home() {
             <span style={styles.coreIcon}>{portal.icon}</span>
             <h3 style={styles.coreTitle}>{portal.name}</h3>
             <p style={styles.coreDesc}>{portal.description}</p>
+            {portal.id === 'bank' && bankStats && (
+              <div style={styles.bankMini}>{parseFloat(bankStats.total_staked || 0).toLocaleString()} $ECH staked</div>
+            )}
           </motion.a>
         ))}
       </div>
@@ -221,11 +228,12 @@ const styles = {
   sceneMeta: { marginTop: '1rem', fontSize: '0.85rem', color: '#666' },
   featuredCTA: { display: 'inline-block', padding: '0.75rem 1.5rem', background: '#1a1a1a', color: '#FDF5E6', fontWeight: 700, borderRadius: '4px' },
   
-  coreGrid: { display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '1rem', maxWidth: '900px', margin: '0 auto 3rem' },
+  coreGrid: { display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '1rem', maxWidth: '900px', margin: '0 auto 3rem' },
   coreCard: { display: 'block', padding: '1.5rem', borderRadius: '12px', textDecoration: 'none', textAlign: 'center' },
   coreIcon: { fontSize: '2.5rem', display: 'block', marginBottom: '0.5rem' },
-  coreTitle: { margin: '0 0 0.25rem', fontSize: '1.2rem', fontWeight: 700 },
-  coreDesc: { margin: 0, fontSize: '0.85rem', opacity: 0.9 },
+  coreTitle: { margin: '0 0 0.25rem', fontSize: '1rem', fontWeight: 700 },
+  coreDesc: { margin: 0, fontSize: '0.8rem', opacity: 0.9 },
+  bankMini: { marginTop: '0.5rem', fontSize: '0.7rem', opacity: 0.8 },
   
   section: { maxWidth: '900px', margin: '0 auto 2rem' },
   sectionHeader: { display: 'flex', alignItems: 'center', gap: '0.75rem', marginBottom: '1rem' },
