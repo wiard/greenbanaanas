@@ -198,3 +198,190 @@ router.get('/history/recent', async (req, res) => {
 });
 
 module.exports = router;
+
+// ═══════════════════════════════════════════════════════════════
+// 🧠 WHAT IF SIMULATOR - Test before you act
+// ═══════════════════════════════════════════════════════════════
+
+// POST /api/arbs/:id/simulate - Simulate an arb activation WITHOUT executing
+router.post('/:id/simulate', async (req, res) => {
+  const { target_blob_id, target_scene_id } = req.body;
+  
+  try {
+    const { rows: [arb] } = await pool.query('SELECT * FROM arbs WHERE id = $1', [req.params.id]);
+    if (!arb) return res.status(404).json({ error: 'Arb not found' });
+    
+    let simulation = {
+      arb: arb.name,
+      type: arb.type,
+      subtype: arb.subtype,
+      power: arb.power,
+      prediction: {},
+      risks: [],
+      opportunities: []
+    };
+    
+    // Simulate based on arb type
+    switch (arb.subtype) {
+      case 'TAXATION':
+        simulation.prediction = {
+          effect: 'Extract 10% from all scene winnings',
+          estimated_revenue: '10-50 $ECH per resolved scene',
+          duration: 'Until next cycle'
+        };
+        simulation.risks = ['Other players may avoid taxed city', 'Retaliation with EMBARGO'];
+        simulation.opportunities = ['Passive income', 'Control over economy'];
+        break;
+        
+      case 'EMBARGO':
+        if (target_blob_id) {
+          const { rows: [blob] } = await pool.query('SELECT * FROM blobs WHERE id = $1', [target_blob_id]);
+          if (blob) {
+            const { rows: activeScenes } = await pool.query(
+              `SELECT COUNT(*) as count FROM scenes WHERE $1 = ANY(participants) AND status = 'active'`,
+              [target_blob_id]
+            );
+            simulation.prediction = {
+              target: blob.name,
+              scenes_affected: activeScenes[0].count,
+              effect: `${blob.name} cannot participate in scenes for 24h`,
+              market_impact: blob.traits?.charisma > 0.8 ? 'HIGH - popular blob' : 'MEDIUM'
+            };
+            simulation.risks = ['Target owner may retaliate', 'Reduces scene variety'];
+            simulation.opportunities = ['Remove competitor', 'Manipulate odds'];
+          }
+        }
+        break;
+        
+      case 'PROTECTION':
+        if (target_blob_id) {
+          const { rows: [blob] } = await pool.query('SELECT * FROM blobs WHERE id = $1', [target_blob_id]);
+          if (blob) {
+            simulation.prediction = {
+              target: blob.name,
+              effect: `${blob.name} immune to all Arbs for 48h`,
+              strategic_value: 'Defensive play'
+            };
+            simulation.risks = ['Costs opportunity to use offensive Arb'];
+            simulation.opportunities = ['Protect valuable asset', 'Counter incoming attacks'];
+          }
+        }
+        break;
+        
+      case 'CHAOS':
+        if (target_blob_id) {
+          const { rows: [blob] } = await pool.query('SELECT * FROM blobs WHERE id = $1', [target_blob_id]);
+          if (blob) {
+            simulation.prediction = {
+              target: blob.name,
+              current_traits: blob.traits,
+              effect: 'All traits randomized',
+              possible_outcomes: [
+                'Could become more powerful',
+                'Could become weaker', 
+                'Relationships may shift'
+              ]
+            };
+            simulation.risks = ['Unpredictable outcome', 'May strengthen enemy'];
+            simulation.opportunities = ['Disrupt dominant blob', 'Create chaos in market'];
+          }
+        }
+        break;
+        
+      case 'DESTRUCTION':
+        if (target_blob_id) {
+          const { rows: [blob] } = await pool.query('SELECT * FROM blobs WHERE id = $1', [target_blob_id]);
+          const { rows: relations } = await pool.query(
+            'SELECT COUNT(*) as count FROM blob_relations WHERE blob_a = $1 OR blob_b = $1',
+            [target_blob_id]
+          );
+          if (blob) {
+            simulation.prediction = {
+              target: blob.name,
+              effect: 'PERMANENT DELETION - IRREVERSIBLE',
+              relations_destroyed: relations[0].count,
+              scenes_orphaned: 'All active scenes with this blob'
+            };
+            simulation.risks = ['CANNOT BE UNDONE', 'Community backlash', 'Loss of narrative history'];
+            simulation.opportunities = ['Remove powerful enemy', 'Market disruption'];
+            simulation.warning = '⚠️ THIS ACTION IS PERMANENT';
+          }
+        }
+        break;
+        
+      default:
+        simulation.prediction = { effect: arb.description };
+        simulation.risks = ['Unknown side effects'];
+        simulation.opportunities = ['Strategic advantage'];
+    }
+    
+    // Calculate confidence score
+    simulation.confidence = Math.round(arb.power * 100);
+    simulation.recommendation = arb.power > 0.7 
+      ? 'HIGH IMPACT - Use strategically' 
+      : 'MODERATE IMPACT - Lower risk';
+    
+    res.json(simulation);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// GET /api/simulate/scene/:id - Predict scene outcome
+router.get('/simulate/scene/:id', async (req, res) => {
+  try {
+    const { rows: [scene] } = await pool.query(`
+      SELECT s.*, l.name as location_name 
+      FROM scenes s 
+      LEFT JOIN blobs l ON s.location_blob_id = l.id
+      WHERE s.id = $1
+    `, [req.params.id]);
+    
+    if (!scene) return res.status(404).json({ error: 'Scene not found' });
+    
+    const { rows: participants } = await pool.query(
+      'SELECT * FROM blobs WHERE id = ANY($1)',
+      [scene.participants]
+    );
+    
+    // Calculate win probabilities
+    let predictions = participants.map(p => {
+      let score = 50;
+      const traits = p.traits || {};
+      
+      if (traits.charisma) score += traits.charisma * 15;
+      if (traits.ambition) score += traits.ambition * 10;
+      if (scene.mood === 'CONFRONTATION' && traits.rivalry_prone) score += 15;
+      if (scene.mood === 'SEDUCTION' && traits.romantic) score += 20;
+      if (scene.mood === 'CONFRONTATION' && p.category === 'ATHLETE') score += 10;
+      if (scene.mood === 'SEDUCTION' && p.category === 'STAR') score += 15;
+      
+      return { blob: p.name, category: p.category, raw_score: score };
+    });
+    
+    // Normalize to percentages
+    const totalScore = predictions.reduce((sum, p) => sum + p.raw_score, 0);
+    predictions = predictions.map(p => ({
+      ...p,
+      win_probability: Math.round((p.raw_score / totalScore) * 100)
+    }));
+    
+    predictions.sort((a, b) => b.win_probability - a.win_probability);
+    
+    res.json({
+      scene: scene.title,
+      mood: scene.mood,
+      tension: scene.tension,
+      location: scene.location_name,
+      predictions,
+      factors: [
+        `Mood (${scene.mood}) favors ${scene.mood === 'CONFRONTATION' ? 'ATHLETES' : scene.mood === 'SEDUCTION' ? 'STARS' : 'all equally'}`,
+        `Tension at ${Math.round(scene.tension * 100)}% increases unpredictability`,
+        'Existing relations may shift odds'
+      ],
+      disclaimer: 'Predictions are probabilistic. Chaos is always possible.'
+    });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
