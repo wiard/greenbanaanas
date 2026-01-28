@@ -25,12 +25,75 @@ const PORTALS = [
   },
   {
     id: 'wallet',
+  },
+  {
+    id: 'profile',
+    name: 'PROFILE',
+    url: 'https://profile.greenbanaanas.com',
+    icon: '👤',
+    description: 'Your Identity • Reputation',
+    color: '#00d4ff',
+    textColor: '#fff'
     name: 'WALLET',
+  },
+  {
+    id: 'profile',
+    name: 'PROFILE',
+    url: 'https://profile.greenbanaanas.com',
+    icon: '👤',
+    description: 'Your Identity • Reputation',
+    color: '#00d4ff',
+    textColor: '#fff'
     url: 'https://wallet.greenbanaanas.com',
+  },
+  {
+    id: 'profile',
+    name: 'PROFILE',
+    url: 'https://profile.greenbanaanas.com',
+    icon: '👤',
+    description: 'Your Identity • Reputation',
+    color: '#00d4ff',
+    textColor: '#fff'
     icon: '💰',
+  },
+  {
+    id: 'profile',
+    name: 'PROFILE',
+    url: 'https://profile.greenbanaanas.com',
+    icon: '👤',
+    description: 'Your Identity • Reputation',
+    color: '#00d4ff',
+    textColor: '#fff'
     description: 'Your $ECH • Track Everything',
+  },
+  {
+    id: 'profile',
+    name: 'PROFILE',
+    url: 'https://profile.greenbanaanas.com',
+    icon: '👤',
+    description: 'Your Identity • Reputation',
+    color: '#00d4ff',
+    textColor: '#fff'
     color: '#1a3a1a',
+  },
+  {
+    id: 'profile',
+    name: 'PROFILE',
+    url: 'https://profile.greenbanaanas.com',
+    icon: '👤',
+    description: 'Your Identity • Reputation',
+    color: '#00d4ff',
+    textColor: '#fff'
     textColor: '#4CAF50'
+  },
+  {
+    id: 'profile',
+    name: 'PROFILE',
+    url: 'https://profile.greenbanaanas.com',
+    icon: '👤',
+    description: 'Your Identity • Reputation',
+    color: '#00d4ff',
+    textColor: '#fff'
   },
   {
     id: 'unify',
