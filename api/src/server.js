@@ -126,3 +126,12 @@ app.use('/api/mint', mintRoutes);
 
 // Serve uploaded images
 app.use('/uploads', require('express').static('/home/greenbanaanas/greenbanaanas/uploads'));
+
+// Additional routes
+const authRoutes = require('./routes/auth');
+const realityRoutes = require('./routes/reality-engine');
+const phoneRoutes = require('./routes/phone');
+
+app.use('/api/auth', authRoutes);
+app.use('/api/reality', realityRoutes);
+app.use('/api/phone', phoneRoutes);

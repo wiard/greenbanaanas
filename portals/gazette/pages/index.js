@@ -1,12 +1,22 @@
 import { useState, useEffect } from 'react';
 import Head from 'next/head';
-import WalletWidget from '../components/WalletWidget';
+import AuthModal from '../components/AuthModal';
+import UserMenu from '../components/UserMenu';
 
 export default function Gazette() {
   const [news, setNews] = useState([]);
   const [sectionPosts, setSectionPosts] = useState({});
+  const [user, setUser] = useState(null);
+  const [showAuth, setShowAuth] = useState(false);
 
   useEffect(() => {
+    // Check for existing user
+    const stored = localStorage.getItem('ech_user');
+    if (stored) {
+      setUser(JSON.parse(stored));
+    }
+
+    // Fetch content
     fetch('https://api.greenbanaanas.com/api/gazette/news')
       .then(r => r.json()).then(setNews).catch(() => []);
     
@@ -17,6 +27,16 @@ export default function Gazette() {
         .catch(() => {});
     });
   }, []);
+
+  const handleLogin = (userData) => {
+    setUser(userData);
+  };
+
+  const handleLogout = () => {
+    localStorage.removeItem('ech_user');
+    localStorage.removeItem('ech_wallet');
+    setUser(null);
+  };
 
   const formatDate = () => new Date().toLocaleDateString('en-US', {
     weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'
@@ -35,7 +55,7 @@ export default function Gazette() {
           <div style={styles.topBar}>
             <span style={styles.edition}>METAVERSE EDITION</span>
             <span style={styles.date}>{formatDate()}</span>
-            <WalletWidget />
+            <UserMenu user={user} onLogout={handleLogout} onOpenAuth={() => setShowAuth(true)} />
           </div>
           <div style={styles.mastheadMain}>
             <div style={styles.mastheadLine}></div>
@@ -176,11 +196,14 @@ export default function Gazette() {
             <a href="https://park.greenbanaanas.com">The Park</a>
             <a href="https://wallet.greenbanaanas.com">Wallet</a>
             <a href="https://bank.greenbanaanas.com">Bank</a>
+            <a href="https://burnerphone.greenbanaanas.com">📱 Phone</a>
             <a href="/post">Write for Us</a>
           </div>
           <p style={styles.footerText}>© 2026 The Greenbanaanas Gazette · Metaverse Edition</p>
         </footer>
       </div>
+
+      <AuthModal isOpen={showAuth} onClose={() => setShowAuth(false)} onLogin={handleLogin} />
     </>
   );
 }
@@ -244,6 +267,6 @@ const styles = {
   bottomText: { fontSize: '0.9rem', color: '#555', lineHeight: 1.5, margin: 0 },
   
   footer: { borderTop: '3px double #1a1a1a', padding: '2rem', textAlign: 'center', background: '#f5efe0' },
-  footerLinks: { display: 'flex', justifyContent: 'center', gap: '2rem', marginBottom: '1rem', fontSize: '0.9rem' },
+  footerLinks: { display: 'flex', justifyContent: 'center', gap: '2rem', marginBottom: '1rem', fontSize: '0.9rem', flexWrap: 'wrap' },
   footerText: { fontSize: '0.8rem', color: '#888', margin: 0 }
 };
