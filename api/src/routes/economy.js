@@ -290,3 +290,82 @@ router.get('/stats', async (req, res) => {
 });
 
 module.exports = router;
+
+// GET /api/economy/profile/:address - Public profile
+router.get('/profile/:address', async (req, res) => {
+  try {
+    const { address } = req.params;
+    
+    // Get wallet
+    const { rows: [wallet] } = await pool.query(
+      'SELECT * FROM wallets WHERE address = $1', [address]
+    );
+    if (!wallet) return res.status(404).json({ error: 'Profile not found' });
+    
+    // Get owned blobs
+    const { rows: blobs } = await pool.query(`
+      SELECT b.*, bo.purchase_price FROM blob_ownership bo
+      JOIN blobs b ON bo.blob_id = b.id WHERE bo.owner_wallet = $1
+    `, [address]);
+    
+    // Get owned arbs
+    const { rows: arbs } = await pool.query(
+      'SELECT * FROM arbs WHERE owner_wallet = $1', [address]
+    );
+    
+    // Get chronicles (uploaded images)
+    const { rows: chronicles } = await pool.query(`
+      SELECT * FROM scene_images WHERE uploader_wallet = $1 ORDER BY created_at DESC LIMIT 10
+    `, [address]);
+    
+    // Calculate chronicle score (likes on images)
+    const { rows: [score] } = await pool.query(`
+      SELECT COALESCE(SUM(likes), 0) as total_likes FROM scene_images WHERE uploader_wallet = $1
+    `, [address]);
+    
+    // Get activity
+    const { rows: activity } = await pool.query(`
+      SELECT * FROM transactions WHERE from_wallet = $1 OR to_wallet = $1
+      ORDER BY created_at DESC LIMIT 20
+    `, [address]);
+    
+    // Calculate rank
+    let rank = 'Newcomer';
+    const totalValue = parseFloat(wallet.balance) + blobs.length * 100 + arbs.length * 200 + parseInt(score.total_likes) * 10;
+    if (totalValue >= 10000) rank = 'Legend';
+    else if (totalValue >= 5000) rank = 'Veteran';
+    else if (totalValue >= 1000) rank = 'Rising';
+    
+    res.json({
+      username: wallet.username,
+      balance: wallet.balance,
+      total_earned: wallet.total_earned,
+      total_spent: wallet.total_spent,
+      created_at: wallet.created_at,
+      blobs_owned: blobs.length,
+      arbs_controlled: arbs.length,
+      chronicle_score: parseInt(score.total_likes),
+      rank,
+      blobs,
+      arbs,
+      chronicles,
+      activity
+    });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// POST /api/economy/wallet/:address/username - Set username
+router.post('/wallet/:address/username', async (req, res) => {
+  const { username } = req.body;
+  if (!username || username.length < 2 || username.length > 20) {
+    return res.status(400).json({ error: 'Username must be 2-20 characters' });
+  }
+  try {
+    await pool.query('UPDATE wallets SET username = $1 WHERE address = $2', [username, req.params.address]);
+    res.json({ success: true, username });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
