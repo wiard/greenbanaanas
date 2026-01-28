@@ -208,7 +208,7 @@ export default function Home() {
 }
 
 const styles = {
-  container: { minHeight: '100vh', background: 'linear-gradient(135deg, #0a0a0a 0%, #1a1a2e 50%, #0a0a0a 100%)', padding: '2rem 1rem', fontFamily: 'system-ui, -apple-system, sans-serif' },
+  container: { minHeight: '100vh', background: 'linear-gradient(135deg, #0a0a0a 0%, #1a1a2e 50%, #0a0a0a 100%)', padding: '2rem 1rem', fontFamily: 'system-ui, -apple-system, sans-serif', width: '100%', maxWidth: '100vw', overflowX: 'hidden', boxSizing: 'border-box' },
   header: { textAlign: 'center', marginBottom: '2rem' },
   title: { fontSize: '3rem', fontWeight: 900, background: 'linear-gradient(90deg, #FFD700, #FFA500)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', margin: 0 },
   subtitle: { color: '#888', marginTop: '0.5rem', fontSize: '1.1rem', fontStyle: 'italic' },
@@ -228,7 +228,7 @@ const styles = {
   sceneMeta: { marginTop: '1rem', fontSize: '0.85rem', color: '#666' },
   featuredCTA: { display: 'inline-block', padding: '0.75rem 1.5rem', background: '#1a1a1a', color: '#FDF5E6', fontWeight: 700, borderRadius: '4px' },
   
-  coreGrid: { display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '1rem', maxWidth: '900px', margin: '0 auto 3rem' },
+  coreGrid: { display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '1rem', maxWidth: '900px', margin: '0 auto 3rem', width: '100%', boxSizing: 'border-box' },
   coreCard: { display: 'block', padding: '1.5rem', borderRadius: '12px', textDecoration: 'none', textAlign: 'center' },
   coreIcon: { fontSize: '2.5rem', display: 'block', marginBottom: '0.5rem' },
   coreTitle: { margin: '0 0 0.25rem', fontSize: '1rem', fontWeight: 700 },

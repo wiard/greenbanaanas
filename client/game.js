@@ -5,7 +5,11 @@ export function startGame() {
     height: 280,
     parent: "game",
     backgroundColor: "#ffffff",
-    scene: { create, update }
+    scene: { create, update },
+    scale: {
+      mode: Phaser.Scale.FIT,
+      autoCenter: Phaser.Scale.CENTER_HORIZONTALLY
+    }
   };
 
   new Phaser.Game(config);

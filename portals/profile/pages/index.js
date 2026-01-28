@@ -8,10 +8,13 @@ export default function ProfileHome() {
   
   useEffect(() => {
     // Redirect naar eigen profile
-    const addr = localStorage.getItem('ech_wallet');
-    if (addr) {
-      router.push(`/${addr}`);
+    let addr = localStorage.getItem('ech_wallet');
+    if (!addr) {
+      // Maak nieuwe wallet aan als er geen is
+      addr = '0x' + Math.random().toString(16).slice(2, 14) + Date.now().toString(16);
+      localStorage.setItem('ech_wallet', addr);
     }
+    router.push(`/${addr}`);
   }, []);
 
   return (

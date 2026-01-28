@@ -33,10 +33,10 @@ export function initUI() {
 
   function sliderRow(label, key, value) {
     return `
-      <div style="display:flex; align-items:center; gap:10px; margin:8px 0;">
-        <div style="width:120px;">${label}</div>
-        <input id="head_${key}" type="range" min="0" max="1" step="0.01" value="${value}" style="flex:1;">
-        <div style="width:52px; text-align:right; color:#666; font-size:12px;">${value.toFixed(2)}</div>
+      <div style="display:flex; align-items:center; gap:8px; margin:8px 0; flex-wrap:wrap;">
+        <div style="min-width:80px; flex-shrink:0;">${label}</div>
+        <input id="head_${key}" type="range" min="0" max="1" step="0.01" value="${value}" style="flex:1; min-width:100px;">
+        <div style="min-width:40px; text-align:right; color:#666; font-size:12px;">${value.toFixed(2)}</div>
       </div>
     `;
   }
@@ -46,14 +46,19 @@ export function initUI() {
     if (!c) {
       c = document.createElement("canvas");
       c.id = "heatmap";
-      c.width = 520;
-      c.height = 210;
       c.style.width = "100%";
+      c.style.height = "auto";
       c.style.border = "1px solid #eee";
       c.style.borderRadius = "12px";
       c.style.display = "block";
       c.style.marginTop = "8px";
     }
+    // Set canvas resolution based on container width
+    const container = document.getElementById("heatmap_mount") || document.getElementById("ui");
+    const width = Math.min(container?.clientWidth || 520, 520);
+    const scale = width / 520;
+    c.width = width;
+    c.height = Math.round(210 * scale);
     return c;
   }
 
@@ -79,34 +84,35 @@ export function initUI() {
     const ctx = canvas.getContext("2d");
     const W = canvas.width;
     const H = canvas.height;
+    const scale = W / 520; // Scale factor based on reference width
 
     ctx.clearRect(0, 0, W, H);
 
-    const pad = 12;
-    const top = 30;
-    const left = 120;
+    const pad = Math.round(12 * scale);
+    const top = Math.round(30 * scale);
+    const left = Math.round(120 * scale);
     const cellW = Math.floor((W - left - pad) / entityIds.length);
-    const cellH = 34;
+    const cellH = Math.round(34 * scale);
 
     ctx.fillStyle = "#111";
-    ctx.font = "bold 14px system-ui";
-    ctx.fillText(`HEATMAP (top ${entityIds.length})`, pad, 18);
+    ctx.font = `bold ${Math.round(14 * scale)}px system-ui`;
+    ctx.fillText(`HEATMAP (top ${entityIds.length})`, pad, Math.round(18 * scale));
 
-    ctx.font = "11px system-ui";
+    ctx.font = `${Math.round(11 * scale)}px system-ui`;
     ctx.fillStyle = "#444";
     entityIds.forEach((eid, j) => {
       const label = entitiesMeta?.find(e => e.id === eid)?.label ?? eid;
-      const x = left + j * cellW + 4;
+      const x = left + j * cellW + Math.round(4 * scale);
       const shortLabel = label.length > 10 ? label.slice(0, 9) + '…' : label;
-      ctx.fillText(shortLabel, x, top - 8);
+      ctx.fillText(shortLabel, x, top - Math.round(8 * scale));
     });
 
     headKeys.forEach((hk, i) => {
       const y = top + i * cellH;
 
-      ctx.font = "12px system-ui";
+      ctx.font = `${Math.round(12 * scale)}px system-ui`;
       ctx.fillStyle = "#222";
-      ctx.fillText(hk, pad, y + 22);
+      ctx.fillText(hk, pad, y + Math.round(22 * scale));
 
       entityIds.forEach((eid, j) => {
         const v = matrix[i][j];
@@ -114,18 +120,18 @@ export function initUI() {
         const yy = y;
 
         ctx.fillStyle = colorFor(v);
-        drawRoundedRect(ctx, x + 2, yy + 4, cellW - 6, cellH - 8, 8);
+        drawRoundedRect(ctx, x + 2, yy + Math.round(4 * scale), cellW - 6, cellH - Math.round(8 * scale), Math.round(8 * scale));
         ctx.fill();
 
         ctx.fillStyle = v > 0.6 ? "rgba(0,0,0,0.85)" : "rgba(0,0,0,0.65)";
-        ctx.font = "bold 11px system-ui";
-        ctx.fillText(v.toFixed(2), x + 8, yy + 24);
+        ctx.font = `bold ${Math.round(11 * scale)}px system-ui`;
+        ctx.fillText(v.toFixed(2), x + Math.round(8 * scale), yy + Math.round(24 * scale));
       });
     });
 
     ctx.strokeStyle = "rgba(0,0,0,0.06)";
     ctx.lineWidth = 1;
-    drawRoundedRect(ctx, left - 8, top + 2, (cellW * entityIds.length) + 8, (cellH * headKeys.length) + 2, 12);
+    drawRoundedRect(ctx, left - Math.round(8 * scale), top + 2, (cellW * entityIds.length) + Math.round(8 * scale), (cellH * headKeys.length) + 2, Math.round(12 * scale));
     ctx.stroke();
   }
 
@@ -161,7 +167,7 @@ export function initUI() {
     if (availableDrivers.length > 0) {
       driverHTML = `
         <h3 style="margin:14px 0 8px 0;">🎭 DRIVER (persona)</h3>
-        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:10px;">
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(120px, 1fr)); gap:8px; margin-bottom:10px;">
           ${availableDrivers.map(d => `
             <button 
               class="driver-btn" 
@@ -207,7 +213,7 @@ export function initUI() {
         headsComparisonHTML = `
           <div style="margin:8px 0; padding:6px; background:#fef3c7; border-left:3px solid #f59e0b; border-radius:4px; font-size:11px;">
             <b>Driver effect:</b> Your heads are biased by ${driverMeta?.name || currentDriver}
-            <div style="margin-top:4px; display:grid; grid-template-columns:repeat(4, 1fr); gap:4px;">
+            <div style="margin-top:4px; display:grid; grid-template-columns:repeat(auto-fit, minmax(70px, 1fr)); gap:4px; font-size:10px;">
               ${Object.keys(rawHeads).map(k => {
                 const raw = rawHeads[k].toFixed(2);
                 const eff = effectiveHeads[k].toFixed(2);
@@ -405,6 +411,12 @@ export function initUI() {
       setTimeout(() => {
         const ontologyCanvas = document.getElementById('ontology-graph');
         if (ontologyCanvas) {
+          // Set canvas resolution based on container width
+          const container = ontologyCanvas.parentElement;
+          const width = Math.min(container?.clientWidth - 32 || 400, 400);
+          const scale = width / 400;
+          ontologyCanvas.width = width;
+          ontologyCanvas.height = Math.round(300 * scale);
           drawOntologyGraph(ontologyCanvas, s);
         }
       }, 10);

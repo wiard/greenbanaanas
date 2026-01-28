@@ -164,9 +164,9 @@ export default function Profile() {
 }
 
 const styles = {
-  container: { minHeight: '100vh', background: 'linear-gradient(135deg, #0a0a0a 0%, #1a1a2e 100%)', color: '#fff', fontFamily: '"Space Grotesk", sans-serif' },
+  container: { minHeight: '100vh', background: 'linear-gradient(135deg, #0a0a0a 0%, #1a1a2e 100%)', color: '#fff', fontFamily: '"Space Grotesk", sans-serif', width: '100%', maxWidth: '100vw', overflowX: 'hidden', boxSizing: 'border-box' },
   loading: { minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#0a0a0a', color: '#666' },
-  header: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '1rem 2rem', borderBottom: '1px solid #222' },
+  header: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '1rem', borderBottom: '1px solid #222', flexWrap: 'wrap', gap: '0.5rem', width: '100%', boxSizing: 'border-box' },
   logo: { color: '#4CAF50', textDecoration: 'none', fontWeight: 700, fontSize: '1.1rem' },
   
   profileCard: { maxWidth: '400px', margin: '2rem auto', textAlign: 'center', padding: '2rem', background: 'linear-gradient(135deg, #1a1a2e 0%, #0a0a1a 100%)', borderRadius: '20px', border: '1px solid #333' },
@@ -207,5 +207,5 @@ const styles = {
   activityTime: { fontSize: '0.75rem', color: '#666' },
   empty: { padding: '2rem', textAlign: 'center', color: '#555' },
   
-  footer: { maxWidth: '800px', margin: '2rem auto 0', padding: '2rem', textAlign: 'center', display: 'flex', justifyContent: 'center', gap: '2rem', borderTop: '1px solid #222', color: '#888' }
+  footer: { maxWidth: '800px', margin: '2rem auto 0', padding: '2rem 1rem', textAlign: 'center', display: 'flex', justifyContent: 'center', flexWrap: 'wrap', gap: '1rem', borderTop: '1px solid #222', color: '#888' }
 };

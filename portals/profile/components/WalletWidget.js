@@ -85,7 +85,7 @@ export default function WalletWidget() {
 const styles = {
   container: { position: 'relative', zIndex: 1000 },
   widget: { padding: '0.5rem 1rem', background: '#1a1a1a', color: '#4CAF50', border: 'none', borderRadius: '20px', cursor: 'pointer', fontFamily: 'inherit', fontWeight: 600, fontSize: '0.9rem' },
-  dropdown: { position: 'absolute', top: '100%', right: 0, marginTop: '0.5rem', width: '260px', background: '#1a1a1a', borderRadius: '12px', padding: '1rem', boxShadow: '0 4px 20px rgba(0,0,0,0.4)', color: '#fff', fontFamily: 'system-ui, sans-serif' },
+  dropdown: { position: 'fixed', top: '60px', right: '8px', left: '8px', maxWidth: '280px', marginLeft: 'auto', background: '#1a1a1a', borderRadius: '12px', padding: '1rem', boxShadow: '0 4px 20px rgba(0,0,0,0.4)', color: '#fff', fontFamily: 'system-ui, sans-serif' },
   header: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem', paddingBottom: '0.5rem', borderBottom: '1px solid #333', fontWeight: 600 },
   close: { background: 'none', border: 'none', color: '#666', cursor: 'pointer', fontSize: '1.2rem' },
   balance: { textAlign: 'center', marginBottom: '1rem' },

@@ -215,8 +215,8 @@ export default function Bank() {
 }
 
 const styles = {
-  container: { minHeight: '100vh', background: 'linear-gradient(135deg, #0a0a0a 0%, #1a2a1a 50%, #0a0a0a 100%)', color: '#fff', fontFamily: '"Space Grotesk", sans-serif' },
-  header: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '1rem 2rem', borderBottom: '1px solid #333', flexWrap: 'wrap', gap: '1rem' },
+  container: { minHeight: '100vh', background: 'linear-gradient(135deg, #0a0a0a 0%, #1a2a1a 50%, #0a0a0a 100%)', color: '#fff', fontFamily: '"Space Grotesk", sans-serif', width: '100%', maxWidth: '100vw', overflowX: 'hidden' },
+  header: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '1rem', borderBottom: '1px solid #333', flexWrap: 'wrap', gap: '0.75rem', width: '100%', boxSizing: 'border-box' },
   logo: { color: '#4CAF50', textDecoration: 'none', fontWeight: 700 },
   title: { margin: 0, fontSize: '1.5rem', color: '#FFD700' },
   
@@ -260,5 +260,5 @@ const styles = {
   borrowInfo: { background: '#111', borderRadius: '12px', padding: '1.5rem', border: '1px solid #333' },
   borrowLink: { display: 'inline-block', marginTop: '1rem', color: '#4CAF50' },
   
-  footer: { maxWidth: '900px', margin: '3rem auto 0', padding: '2rem 1rem', textAlign: 'center', display: 'flex', justifyContent: 'center', gap: '2rem', borderTop: '1px solid #222', color: '#888' }
+  footer: { maxWidth: '900px', margin: '3rem auto 0', padding: '2rem 1rem', textAlign: 'center', display: 'flex', justifyContent: 'center', flexWrap: 'wrap', gap: '1rem', borderTop: '1px solid #222', color: '#888' }
 };
