@@ -1,81 +1,89 @@
 import { useState, useEffect } from 'react';
 
 export default function WalletWidget() {
-  const [wallet, setWallet] = useState(null);
-  const [open, setOpen] = useState(false);
-  const [address, setAddress] = useState(null);
+  const [user, setUser] = useState(null);
+  const [balance, setBalance] = useState(0);
+  const [showDetails, setShowDetails] = useState(false);
 
   useEffect(() => {
-    let addr = localStorage.getItem('ech_wallet');
-    if (!addr) {
-      addr = '0x' + Math.random().toString(16).slice(2, 14) + Date.now().toString(16);
-      localStorage.setItem('ech_wallet', addr);
+    // Check for logged in user first
+    const storedUser = localStorage.getItem('ech_user');
+    if (storedUser) {
+      const userData = JSON.parse(storedUser);
+      setUser(userData);
+      setBalance(parseFloat(userData.balance) || 0);
+      
+      // Refresh balance from API
+      fetch(`https://api.greenbanaanas.com/api/economy/wallet/${userData.address}`)
+        .then(r => r.json())
+        .then(data => {
+          if (data.balance) setBalance(parseFloat(data.balance));
+        })
+        .catch(() => {});
+    } else {
+      // Fallback to old wallet-only system
+      let addr = localStorage.getItem('ech_wallet');
+      if (addr) {
+        fetch(`https://api.greenbanaanas.com/api/economy/wallet/${addr}`)
+          .then(r => r.json())
+          .then(data => {
+            setBalance(parseFloat(data.balance) || 0);
+            setUser({ address: addr });
+          })
+          .catch(() => {});
+      }
     }
-    setAddress(addr);
-    
-    fetch(`https://api.greenbanaanas.com/api/economy/wallet/${addr}`)
-      .then(r => r.json())
-      .then(setWallet)
-      .catch(console.error);
   }, []);
 
-  if (!wallet) return <div style={styles.widget}>💰 ...</div>;
+  if (!user) {
+    return (
+      <div style={styles.widget}>
+        <span style={styles.icon}>💰</span>
+        <span style={styles.balance}>---</span>
+      </div>
+    );
+  }
 
   return (
     <div style={styles.container}>
-      <button style={styles.widget} onClick={() => setOpen(!open)}>
-        💰 {parseFloat(wallet.wallet.balance).toFixed(0)} $ECH
-      </button>
+      <div style={styles.widget} onClick={() => setShowDetails(!showDetails)}>
+        <span style={styles.icon}>💰</span>
+        <span style={styles.balance}>{balance.toLocaleString()} $ECH</span>
+        {user.username && <span style={styles.username}>· {user.username}</span>}
+      </div>
       
-      {open && (
+      {showDetails && (
         <div style={styles.dropdown}>
-          <div style={styles.header}>
-            <span>Your Wallet</span>
-            <button style={styles.close} onClick={() => setOpen(false)}>✕</button>
-          </div>
-          
-          <div style={styles.balance}>
-            <span style={styles.balanceLabel}>Balance</span>
-            <span style={styles.balanceValue}>{parseFloat(wallet.wallet.balance).toFixed(2)} $ECH</span>
-          </div>
-          
-          <div style={styles.stats}>
-            <div style={styles.stat}>
-              <span>🧬</span>
-              <span>{wallet.ownedBlobs?.length || 0} Blobs</span>
-            </div>
-            <div style={styles.stat}>
-              <span>⚖️</span>
-              <span>{wallet.ownedArbs?.length || 0} Arbs</span>
-            </div>
-          </div>
-          
-          {wallet.ownedBlobs?.length > 0 && (
-            <div style={styles.section}>
-              <div style={styles.sectionTitle}>Your Blobs</div>
-              {wallet.ownedBlobs.slice(0, 3).map(b => (
-                <div key={b.id} style={styles.item}>{b.name}</div>
-              ))}
+          {user.username && (
+            <div style={styles.row}>
+              <span style={styles.label}>User</span>
+              <span style={styles.value}>{user.username}</span>
             </div>
           )}
-          
-          <div style={styles.section}>
-            <div style={styles.sectionTitle}>Recent Activity</div>
-            {wallet.transactions?.slice(0, 3).map(tx => (
-              <div key={tx.id} style={styles.tx}>
-                <span>{tx.tx_type}</span>
-                <span style={{color: tx.to_wallet === address ? '#4CAF50' : '#f44336'}}>
-                  {tx.to_wallet === address ? '+' : '-'}{parseFloat(tx.amount).toFixed(0)}
-                </span>
-              </div>
-            ))}
+          {user.email && (
+            <div style={styles.row}>
+              <span style={styles.label}>Email</span>
+              <span style={styles.value}>{user.email}</span>
+            </div>
+          )}
+          {user.role && (
+            <div style={styles.row}>
+              <span style={styles.label}>Role</span>
+              <span style={{...styles.value, ...styles.role}}>{user.role}</span>
+            </div>
+          )}
+          <div style={styles.row}>
+            <span style={styles.label}>Wallet</span>
+            <span style={styles.address}>{user.address?.slice(0, 8)}...{user.address?.slice(-6)}</span>
           </div>
-          
-          <a href="https://blobs.greenbanaanas.com" style={styles.link}>
-            Buy Blobs & Arbs →
-          </a>
-          
-          <div style={styles.address}>{address?.slice(0, 12)}...</div>
+          <div style={styles.row}>
+            <span style={styles.label}>Balance</span>
+            <span style={styles.value}>{balance.toLocaleString()} $ECH</span>
+          </div>
+          <div style={styles.links}>
+            <a href="https://wallet.greenbanaanas.com" style={styles.link}>Wallet →</a>
+            <a href="https://bank.greenbanaanas.com" style={styles.link}>Bank →</a>
+          </div>
         </div>
       )}
     </div>
@@ -83,20 +91,17 @@ export default function WalletWidget() {
 }
 
 const styles = {
-  container: { position: 'relative', zIndex: 1000 },
-  widget: { padding: '0.5rem 1rem', background: '#1a1a1a', color: '#4CAF50', border: 'none', borderRadius: '20px', cursor: 'pointer', fontFamily: 'inherit', fontWeight: 600, fontSize: '0.9rem' },
-  dropdown: { position: 'absolute', top: '100%', right: 0, marginTop: '0.5rem', width: '260px', background: '#1a1a1a', borderRadius: '12px', padding: '1rem', boxShadow: '0 4px 20px rgba(0,0,0,0.4)', color: '#fff', fontFamily: 'system-ui, sans-serif' },
-  header: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem', paddingBottom: '0.5rem', borderBottom: '1px solid #333', fontWeight: 600 },
-  close: { background: 'none', border: 'none', color: '#666', cursor: 'pointer', fontSize: '1.2rem' },
-  balance: { textAlign: 'center', marginBottom: '1rem' },
-  balanceLabel: { display: 'block', fontSize: '0.75rem', color: '#888' },
-  balanceValue: { fontSize: '1.6rem', fontWeight: 700, color: '#4CAF50' },
-  stats: { display: 'flex', justifyContent: 'space-around', marginBottom: '1rem', padding: '0.5rem', background: '#222', borderRadius: '8px', fontSize: '0.85rem' },
-  stat: { display: 'flex', gap: '0.3rem', alignItems: 'center' },
-  section: { marginBottom: '0.75rem' },
-  sectionTitle: { fontSize: '0.7rem', color: '#666', marginBottom: '0.4rem', textTransform: 'uppercase', letterSpacing: '0.05em' },
-  item: { fontSize: '0.85rem', padding: '0.2rem 0', color: '#ccc' },
-  tx: { display: 'flex', justifyContent: 'space-between', fontSize: '0.8rem', padding: '0.2rem 0', color: '#aaa' },
-  link: { display: 'block', textAlign: 'center', padding: '0.6rem', background: '#333', borderRadius: '6px', color: '#4CAF50', textDecoration: 'none', fontSize: '0.85rem', marginTop: '0.5rem' },
-  address: { textAlign: 'center', fontSize: '0.65rem', color: '#444', marginTop: '0.75rem', paddingTop: '0.5rem', borderTop: '1px solid #222' }
+  container: { position: 'relative' },
+  widget: { display: 'flex', alignItems: 'center', gap: '0.4rem', background: '#1a1a1a', color: '#FDF5E6', padding: '0.4rem 0.75rem', borderRadius: '6px', cursor: 'pointer', fontSize: '0.85rem' },
+  icon: { fontSize: '1rem' },
+  balance: { fontWeight: 600 },
+  username: { color: '#aaa', fontSize: '0.8rem' },
+  dropdown: { position: 'absolute', top: '100%', right: 0, marginTop: '0.5rem', background: '#1a1a1a', border: '1px solid #333', borderRadius: '8px', padding: '1rem', minWidth: '220px', zIndex: 100, color: '#FDF5E6' },
+  row: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.6rem', fontSize: '0.85rem' },
+  label: { color: '#888' },
+  value: { fontWeight: 500 },
+  role: { background: '#4CAF50', padding: '0.15rem 0.5rem', borderRadius: '4px', fontSize: '0.75rem', textTransform: 'uppercase' },
+  address: { fontFamily: 'monospace', fontSize: '0.8rem', color: '#aaa' },
+  links: { display: 'flex', gap: '1rem', marginTop: '0.75rem', paddingTop: '0.75rem', borderTop: '1px solid #333' },
+  link: { color: '#4CAF50', fontSize: '0.8rem', textDecoration: 'none' }
 };
