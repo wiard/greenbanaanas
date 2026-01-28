@@ -209,7 +209,7 @@ export default function Gazette() {
 }
 
 const styles = {
-  container: { minHeight: '100vh', background: '#FDF5E6', fontFamily: '"Libre Baskerville", Georgia, serif' },
+  container: { minHeight: '100vh', background: '#FDF5E6', fontFamily: '"Libre Baskerville", Georgia, serif', color: '#1a1a1a' },
   
   header: { padding: '1rem 2rem', borderBottom: '1px solid #1a1a1a' },
   topBar: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', maxWidth: '1200px', margin: '0 auto', fontSize: '0.75rem', color: '#666', textTransform: 'uppercase', letterSpacing: '0.1em' },
