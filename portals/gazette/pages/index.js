@@ -3,26 +3,20 @@ import Head from 'next/head';
 import WalletWidget from '../components/WalletWidget';
 
 export default function Gazette() {
-  const [sections, setSections] = useState([]);
   const [news, setNews] = useState([]);
-  const [activeSection, setActiveSection] = useState(null);
-  const [posts, setPosts] = useState([]);
-  const [ads, setAds] = useState([]);
+  const [sectionPosts, setSectionPosts] = useState({});
 
   useEffect(() => {
-    fetch('https://api.greenbanaanas.com/api/gazette/sections')
-      .then(r => r.json()).then(setSections);
     fetch('https://api.greenbanaanas.com/api/gazette/news')
-      .then(r => r.json()).then(setNews);
-    fetch('https://api.greenbanaanas.com/api/gazette/ads/active')
-      .then(r => r.json()).then(setAds);
+      .then(r => r.json()).then(setNews).catch(() => []);
+    
+    ['financial', 'sports', 'crypto', 'blockamoto', 'automoto'].forEach(slug => {
+      fetch(`https://api.greenbanaanas.com/api/gazette/section/${slug}`)
+        .then(r => r.json())
+        .then(data => setSectionPosts(prev => ({ ...prev, [slug]: data.posts || [] })))
+        .catch(() => {});
+    });
   }, []);
-
-  const loadSection = async (slug) => {
-    setActiveSection(slug);
-    const data = await fetch(`https://api.greenbanaanas.com/api/gazette/section/${slug}`).then(r => r.json());
-    setPosts(data.posts || []);
-  };
 
   const formatDate = () => new Date().toLocaleDateString('en-US', {
     weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'
@@ -36,158 +30,155 @@ export default function Gazette() {
       </Head>
 
       <div style={styles.container}>
-        {/* HEADER */}
+        {/* MASTHEAD */}
         <header style={styles.header}>
           <div style={styles.topBar}>
+            <span style={styles.edition}>METAVERSE EDITION</span>
             <span style={styles.date}>{formatDate()}</span>
             <WalletWidget />
           </div>
-          <h1 style={styles.masthead}>The Greenbanaanas Gazette</h1>
+          <div style={styles.mastheadMain}>
+            <div style={styles.mastheadLine}></div>
+            <h1 style={styles.masthead}>The Greenbanaanas Gazette</h1>
+            <div style={styles.mastheadLine}></div>
+          </div>
           <p style={styles.tagline}>"All the news that's fit to fear"</p>
-          
-          {/* SECTION TABS */}
-          <nav style={styles.nav}>
-            <button 
-              style={{...styles.navBtn, ...(activeSection === null ? styles.navBtnActive : {})}}
-              onClick={() => setActiveSection(null)}
-            >
-              🏠 Headlines
-            </button>
-            {sections.slice(0, 6).map(s => (
-              <button
-                key={s.slug}
-                style={{...styles.navBtn, ...(activeSection === s.slug ? styles.navBtnActive : {})}}
-                onClick={() => loadSection(s.slug)}
-              >
-                {s.icon} {s.name}
-              </button>
-            ))}
-          </nav>
         </header>
 
-        {/* MAIN CONTENT */}
-        {activeSection === null ? (
-          <main style={styles.main}>
-            {/* HEADLINES */}
-            <div style={styles.headlines}>
-              {news.slice(0, 1).map(story => (
-                <article key={story.id} style={styles.leadStory}>
-                  <a href={`/story/${story.id}`} style={styles.storyLink}>
-                    <span style={styles.mood}>{story.mood}</span>
-                    <h2 style={styles.leadTitle}>{story.title}</h2>
-                    <p style={styles.leadNarrative}>{story.narrative?.slice(0, 300)}...</p>
-                    <div style={styles.meta}>📍 {story.location_name} · 🔥 {Math.round(story.tension * 100)}%</div>
-                  </a>
+        <main style={styles.main}>
+          {/* LEAD STORY */}
+          {news[0] && (
+            <article style={styles.leadArticle}>
+              <a href={`/story/${news[0].id}`} style={styles.leadLink}>
+                <h2 style={styles.leadHeadline}>{news[0].title}</h2>
+              </a>
+              <div style={styles.leadBody}>
+                <p style={styles.leadText}>
+                  <span style={styles.dropCap}>{news[0].narrative?.[0]}</span>
+                  {news[0].narrative?.slice(1, 500)}...
+                </p>
+                <div style={styles.leadMeta}>
+                  <span>📍 {news[0].location_name}</span>
+                  <span>🔥 Tension: {Math.round(news[0].tension * 100)}%</span>
+                  <a href={`/story/${news[0].id}`} style={styles.continueLink}>Continue reading →</a>
+                </div>
+              </div>
+            </article>
+          )}
+
+          {/* SECONDARY HEADLINES */}
+          <div style={styles.secondaryRow}>
+            {news.slice(1, 4).map(story => (
+              <article key={story.id} style={styles.secondaryArticle}>
+                <span style={styles.secondaryMood}>{story.mood}</span>
+                <a href={`/story/${story.id}`} style={styles.secondaryLink}>
+                  <h3 style={styles.secondaryHeadline}>{story.title}</h3>
+                </a>
+                <p style={styles.secondaryText}>{story.narrative?.slice(0, 150)}...</p>
+                <span style={styles.secondaryMeta}>📍 {story.location_name}</span>
+              </article>
+            ))}
+          </div>
+
+          {/* SECTION DIVIDER */}
+          <div style={styles.sectionDivider}>
+            <span>✦ SECTIONS ✦</span>
+          </div>
+
+          {/* THREE COLUMN LAYOUT */}
+          <div style={styles.columnsContainer}>
+            {/* LEFT COLUMN */}
+            <div style={styles.columnLeft}>
+              <div style={styles.sectionHeader}>
+                <h4 style={styles.sectionTitle}>💹 FINANCIAL</h4>
+              </div>
+              {(sectionPosts.financial || []).slice(0, 2).map(post => (
+                <article key={post.id} style={styles.columnArticle}>
+                  <h5 style={styles.columnHeadline}>{post.title}</h5>
+                  <p style={styles.columnText}>{post.content?.slice(0, 200)}...</p>
                 </article>
               ))}
               
-              <div style={styles.sideStories}>
-                {news.slice(1, 4).map(story => (
-                  <article key={story.id} style={styles.sideStory}>
-                    <a href={`/story/${story.id}`} style={styles.storyLink}>
-                      <h3 style={styles.sideTitle}>{story.title}</h3>
-                      <span style={styles.sideMeta}>{story.location_name}</span>
-                    </a>
-                  </article>
-                ))}
+              <div style={styles.sectionHeader}>
+                <h4 style={styles.sectionTitle}>🎩 BLOCKAMOTOVERSE</h4>
               </div>
+              {(sectionPosts.blockamoto || []).slice(0, 2).map(post => (
+                <article key={post.id} style={styles.columnArticle}>
+                  <h5 style={styles.columnHeadline}>{post.title}</h5>
+                  <p style={styles.columnText}>{post.content?.slice(0, 200)}...</p>
+                </article>
+              ))}
             </div>
 
-            {/* THREE COLUMNS */}
-            <div style={styles.columns}>
-              {/* FINANCIAL */}
-              <section style={styles.column}>
-                <h3 style={styles.columnTitle}>💹 Financial</h3>
-                <div style={styles.columnContent}>
-                  <p style={styles.placeholder}>Market updates coming soon...</p>
-                  <a href="#" onClick={(e) => {e.preventDefault(); loadSection('financial')}} style={styles.moreLink}>More Financial →</a>
-                </div>
-              </section>
-
-              {/* SPORTS */}
-              <section style={styles.column}>
-                <h3 style={styles.columnTitle}>⚽ Sports</h3>
-                <div style={styles.columnContent}>
-                  {news.filter(n => ['CONFRONTATION', 'CELEBRATION'].includes(n.mood)).slice(0, 2).map(story => (
-                    <a key={story.id} href={`/story/${story.id}`} style={styles.miniStory}>
-                      <strong>{story.title}</strong>
-                    </a>
-                  ))}
-                  <a href="#" onClick={(e) => {e.preventDefault(); loadSection('sports')}} style={styles.moreLink}>More Sports →</a>
-                </div>
-              </section>
-
-              {/* CRYPTO */}
-              <section style={styles.column}>
-                <h3 style={styles.columnTitle}>₿ Crypto</h3>
-                <div style={styles.columnContent}>
-                  <p style={styles.placeholder}>Blockchain insights...</p>
-                  <a href="#" onClick={(e) => {e.preventDefault(); loadSection('crypto')}} style={styles.moreLink}>More Crypto →</a>
-                </div>
-              </section>
+            {/* CENTER COLUMN */}
+            <div style={styles.columnCenter}>
+              <div style={styles.sectionHeader}>
+                <h4 style={styles.sectionTitle}>⚽ SPORTS</h4>
+              </div>
+              {(sectionPosts.sports || []).slice(0, 2).map(post => (
+                <article key={post.id} style={styles.columnArticle}>
+                  <h5 style={styles.columnHeadline}>{post.title}</h5>
+                  <p style={styles.columnText}>{post.content?.slice(0, 250)}...</p>
+                </article>
+              ))}
+              
+              <div style={styles.sectionHeader}>
+                <h4 style={styles.sectionTitle}>🏎️ AUTOMOTOVERSE</h4>
+              </div>
+              {(sectionPosts.automoto || []).slice(0, 2).map(post => (
+                <article key={post.id} style={styles.columnArticle}>
+                  <h5 style={styles.columnHeadline}>{post.title}</h5>
+                  <p style={styles.columnText}>{post.content?.slice(0, 200)}...</p>
+                </article>
+              ))}
             </div>
 
-            {/* WIDE COLUMN - ADS & SOCIAL */}
-            <div style={styles.wideColumn}>
-              <div style={styles.adsSection}>
-                <h3 style={styles.adsTitle}>📢 Classifieds</h3>
-                {ads.length > 0 ? ads.slice(0, 3).map(ad => (
-                  <div key={ad.id} style={styles.adCard}>
-                    <span style={styles.adBadge}>AD</span>
-                    <strong>{ad.title}</strong>
-                    <p>{ad.content}</p>
-                    {ad.link_url && <a href={ad.link_url} style={styles.adLink}>Learn more →</a>}
-                  </div>
-                )) : (
-                  <div style={styles.adPlaceholder}>
-                    <p>Advertise here! 50 $ECH/day</p>
-                    <a href="/advertise" style={styles.adCta}>Place an Ad →</a>
-                  </div>
-                )}
+            {/* RIGHT COLUMN */}
+            <div style={styles.columnRight}>
+              <div style={styles.sectionHeader}>
+                <h4 style={styles.sectionTitle}>₿ CRYPTO</h4>
               </div>
-
-              <div style={styles.socialSection}>
-                <h3 style={styles.adsTitle}>📸 Social Feed</h3>
-                <a href="#" onClick={(e) => {e.preventDefault(); loadSection('social')}} style={styles.moreLink}>View Social Feed →</a>
+              {(sectionPosts.crypto || []).slice(0, 2).map(post => (
+                <article key={post.id} style={styles.columnArticle}>
+                  <h5 style={styles.columnHeadline}>{post.title}</h5>
+                  <p style={styles.columnText}>{post.content?.slice(0, 200)}...</p>
+                </article>
+              ))}
+              
+              <div style={styles.adBox}>
+                <span style={styles.adLabel}>ADVERTISEMENT</span>
+                <div style={styles.adContent}>
+                  <p style={styles.adText}>Your message here</p>
+                  <p style={styles.adPrice}>50 $ECH/day</p>
+                  <a href="/advertise" style={styles.adButton}>Place Ad</a>
+                </div>
               </div>
             </div>
-          </main>
-        ) : (
-          /* SECTION VIEW */
-          <main style={styles.sectionMain}>
-            <button style={styles.backBtn} onClick={() => setActiveSection(null)}>← Back to Headlines</button>
-            <h2 style={styles.sectionTitle}>{sections.find(s => s.slug === activeSection)?.icon} {sections.find(s => s.slug === activeSection)?.name}</h2>
-            
-            {posts.length > 0 ? (
-              <div style={styles.postsGrid}>
-                {posts.map(post => (
-                  <article key={post.id} style={styles.postCard}>
-                    {post.image_url && <img src={post.image_url} style={styles.postImage} alt="" />}
-                    <h3 style={styles.postTitle}>{post.title || 'Untitled'}</h3>
-                    <p style={styles.postContent}>{post.content.slice(0, 150)}...</p>
-                    <div style={styles.postMeta}>
-                      <span>📸 {post.author_display || post.author_wallet?.slice(0, 10)}</span>
-                      <span>❤️ {post.likes}</span>
-                    </div>
-                  </article>
-                ))}
-              </div>
-            ) : (
-              <div style={styles.emptySection}>
-                <p>No posts in this section yet. Be the first!</p>
-                <a href="/post" style={styles.postCta}>Create a Post →</a>
-              </div>
-            )}
-          </main>
-        )}
+          </div>
+
+          {/* BOTTOM STORIES */}
+          <div style={styles.bottomRow}>
+            {news.slice(4, 7).map(story => (
+              <article key={story.id} style={styles.bottomArticle}>
+                <a href={`/story/${story.id}`} style={styles.bottomLink}>
+                  <h4 style={styles.bottomHeadline}>{story.title}</h4>
+                </a>
+                <p style={styles.bottomText}>{story.narrative?.slice(0, 100)}...</p>
+              </article>
+            ))}
+          </div>
+        </main>
 
         {/* FOOTER */}
         <footer style={styles.footer}>
-          <a href="https://greenbanaanas.com">🍌 Home</a>
-          <a href="https://park.greenbanaanas.com">🌳 Park</a>
-          <a href="https://wallet.greenbanaanas.com">💰 Wallet</a>
-          <a href="/post">✍️ Write</a>
-          <a href="/advertise">📢 Advertise</a>
+          <div style={styles.footerLinks}>
+            <a href="https://greenbanaanas.com">Home</a>
+            <a href="https://park.greenbanaanas.com">The Park</a>
+            <a href="https://wallet.greenbanaanas.com">Wallet</a>
+            <a href="https://bank.greenbanaanas.com">Bank</a>
+            <a href="/post">Write for Us</a>
+          </div>
+          <p style={styles.footerText}>© 2026 The Greenbanaanas Gazette · Metaverse Edition</p>
         </footer>
       </div>
     </>
@@ -196,60 +187,63 @@ export default function Gazette() {
 
 const styles = {
   container: { minHeight: '100vh', background: '#FDF5E6', fontFamily: '"Libre Baskerville", Georgia, serif' },
-  header: { textAlign: 'center', padding: '1rem', borderBottom: '3px double #1a1a1a' },
-  topBar: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' },
-  date: { fontSize: '0.85rem', color: '#666' },
-  masthead: { fontFamily: '"Playfair Display", serif', fontSize: '3rem', fontWeight: 900, margin: '0.5rem 0', letterSpacing: '-0.02em' },
-  tagline: { fontStyle: 'italic', color: '#666', margin: 0 },
   
-  nav: { display: 'flex', justifyContent: 'center', flexWrap: 'wrap', gap: '0.5rem', marginTop: '1rem', padding: '0.5rem', background: '#f5efe0', borderRadius: '4px' },
-  navBtn: { padding: '0.4rem 0.8rem', background: 'transparent', border: '1px solid transparent', borderRadius: '4px', cursor: 'pointer', fontFamily: 'inherit', fontSize: '0.8rem' },
-  navBtnActive: { background: '#1a1a1a', color: '#FDF5E6' },
+  header: { padding: '1rem 2rem', borderBottom: '1px solid #1a1a1a' },
+  topBar: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', maxWidth: '1200px', margin: '0 auto', fontSize: '0.75rem', color: '#666', textTransform: 'uppercase', letterSpacing: '0.1em' },
+  edition: { },
+  date: { },
+  mastheadMain: { display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '1rem', margin: '1rem 0' },
+  mastheadLine: { flex: 1, height: '2px', background: '#1a1a1a', maxWidth: '200px' },
+  masthead: { fontFamily: '"Playfair Display", serif', fontSize: '3.5rem', fontWeight: 900, margin: 0, textAlign: 'center', letterSpacing: '-0.02em' },
+  tagline: { textAlign: 'center', fontStyle: 'italic', color: '#666', margin: '0.5rem 0 0' },
   
-  main: { maxWidth: '1200px', margin: '0 auto', padding: '2rem 1rem' },
+  main: { maxWidth: '1200px', margin: '0 auto', padding: '2rem' },
   
-  headlines: { display: 'grid', gridTemplateColumns: '2fr 1fr', gap: '2rem', marginBottom: '2rem' },
-  leadStory: { borderRight: '1px solid #ddd', paddingRight: '2rem' },
-  storyLink: { textDecoration: 'none', color: 'inherit' },
-  mood: { fontSize: '0.75rem', fontWeight: 600, color: '#888', textTransform: 'uppercase', letterSpacing: '0.1em' },
-  leadTitle: { fontFamily: '"Playfair Display", serif', fontSize: '2.2rem', fontWeight: 900, margin: '0.5rem 0', lineHeight: 1.1 },
-  leadNarrative: { fontSize: '1.1rem', lineHeight: 1.6, color: '#333' },
-  meta: { marginTop: '1rem', fontSize: '0.85rem', color: '#888' },
+  leadArticle: { borderBottom: '2px solid #1a1a1a', paddingBottom: '2rem', marginBottom: '2rem' },
+  leadLink: { textDecoration: 'none', color: 'inherit' },
+  leadHeadline: { fontFamily: '"Playfair Display", serif', fontSize: '3rem', fontWeight: 900, lineHeight: 1.1, margin: '0 0 1.5rem', textAlign: 'center' },
+  leadBody: { columns: '2', columnGap: '2rem' },
+  leadText: { fontSize: '1.1rem', lineHeight: 1.8, textAlign: 'justify', margin: 0 },
+  dropCap: { float: 'left', fontSize: '4rem', fontFamily: '"Playfair Display", serif', fontWeight: 900, lineHeight: 0.8, marginRight: '0.5rem', marginTop: '0.1rem' },
+  leadMeta: { display: 'flex', gap: '2rem', marginTop: '1.5rem', fontSize: '0.9rem', color: '#666', breakInside: 'avoid' },
+  continueLink: { color: '#1a1a1a', fontWeight: 600 },
   
-  sideStories: { display: 'flex', flexDirection: 'column', gap: '1rem' },
-  sideStory: { paddingBottom: '1rem', borderBottom: '1px solid #ddd' },
-  sideTitle: { fontFamily: '"Playfair Display", serif', fontSize: '1.2rem', margin: 0, lineHeight: 1.3 },
-  sideMeta: { fontSize: '0.75rem', color: '#888' },
+  secondaryRow: { display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '2rem', borderBottom: '1px solid #ddd', paddingBottom: '2rem', marginBottom: '2rem' },
+  secondaryArticle: { paddingRight: '2rem', borderRight: '1px solid #ddd' },
+  secondaryMood: { fontSize: '0.7rem', color: '#888', textTransform: 'uppercase', letterSpacing: '0.1em' },
+  secondaryLink: { textDecoration: 'none', color: 'inherit' },
+  secondaryHeadline: { fontFamily: '"Playfair Display", serif', fontSize: '1.4rem', fontWeight: 700, lineHeight: 1.2, margin: '0.5rem 0' },
+  secondaryText: { fontSize: '0.95rem', lineHeight: 1.6, color: '#333', margin: '0.5rem 0' },
+  secondaryMeta: { fontSize: '0.8rem', color: '#888' },
   
-  columns: { display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '2rem', marginBottom: '2rem', borderTop: '2px solid #1a1a1a', paddingTop: '1.5rem' },
-  column: { },
-  columnTitle: { fontFamily: '"Playfair Display", serif', fontSize: '1.1rem', borderBottom: '1px solid #ddd', paddingBottom: '0.5rem', marginBottom: '1rem' },
-  columnContent: { fontSize: '0.9rem' },
-  placeholder: { color: '#888', fontStyle: 'italic' },
-  miniStory: { display: 'block', marginBottom: '0.75rem', textDecoration: 'none', color: '#1a1a1a', fontSize: '0.9rem', lineHeight: 1.4 },
-  moreLink: { display: 'inline-block', marginTop: '0.5rem', fontSize: '0.8rem', color: '#666' },
+  sectionDivider: { textAlign: 'center', margin: '2rem 0', fontSize: '0.8rem', color: '#888', letterSpacing: '0.2em' },
   
-  wideColumn: { display: 'grid', gridTemplateColumns: '2fr 1fr', gap: '2rem', borderTop: '2px solid #1a1a1a', paddingTop: '1.5rem' },
-  adsSection: { },
-  adsTitle: { fontFamily: '"Playfair Display", serif', fontSize: '1.1rem', borderBottom: '1px solid #ddd', paddingBottom: '0.5rem', marginBottom: '1rem' },
-  adCard: { background: '#fff', padding: '1rem', marginBottom: '1rem', borderRadius: '4px', border: '1px solid #ddd', position: 'relative' },
-  adBadge: { position: 'absolute', top: '0.5rem', right: '0.5rem', background: '#ff9500', color: '#fff', padding: '0.1rem 0.4rem', borderRadius: '2px', fontSize: '0.65rem', fontWeight: 700 },
-  adLink: { fontSize: '0.85rem', color: '#1a1a1a' },
-  adPlaceholder: { background: '#f5f5f5', padding: '2rem', textAlign: 'center', borderRadius: '4px', border: '2px dashed #ddd' },
-  adCta: { display: 'inline-block', marginTop: '0.5rem', padding: '0.5rem 1rem', background: '#1a1a1a', color: '#FDF5E6', textDecoration: 'none', borderRadius: '4px' },
-  socialSection: { },
+  columnsContainer: { display: 'grid', gridTemplateColumns: '1fr 1.2fr 1fr', gap: '2rem', marginBottom: '2rem' },
+  columnLeft: { borderRight: '1px solid #ddd', paddingRight: '2rem' },
+  columnCenter: { borderRight: '1px solid #ddd', paddingRight: '2rem' },
+  columnRight: { },
   
-  sectionMain: { maxWidth: '900px', margin: '0 auto', padding: '2rem 1rem' },
-  backBtn: { background: 'none', border: 'none', cursor: 'pointer', fontFamily: 'inherit', color: '#666', marginBottom: '1rem' },
-  sectionTitle: { fontFamily: '"Playfair Display", serif', fontSize: '2rem', marginBottom: '1.5rem' },
-  postsGrid: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: '1.5rem' },
-  postCard: { background: '#fff', borderRadius: '8px', overflow: 'hidden', border: '1px solid #ddd' },
-  postImage: { width: '100%', height: '150px', objectFit: 'cover' },
-  postTitle: { margin: '1rem 1rem 0.5rem', fontSize: '1.1rem', fontFamily: '"Playfair Display", serif' },
-  postContent: { margin: '0 1rem', fontSize: '0.9rem', color: '#666' },
-  postMeta: { display: 'flex', justifyContent: 'space-between', margin: '1rem', fontSize: '0.8rem', color: '#888' },
-  emptySection: { textAlign: 'center', padding: '3rem', background: '#fff', borderRadius: '8px' },
-  postCta: { display: 'inline-block', marginTop: '1rem', padding: '0.75rem 1.5rem', background: '#1a1a1a', color: '#FDF5E6', textDecoration: 'none', borderRadius: '4px' },
+  sectionHeader: { borderBottom: '2px solid #1a1a1a', marginBottom: '1rem', paddingBottom: '0.5rem' },
+  sectionTitle: { fontFamily: '"Playfair Display", serif', fontSize: '0.9rem', fontWeight: 700, margin: 0, letterSpacing: '0.05em' },
   
-  footer: { borderTop: '2px solid #1a1a1a', padding: '1.5rem', textAlign: 'center', display: 'flex', justifyContent: 'center', gap: '2rem', flexWrap: 'wrap' }
+  columnArticle: { marginBottom: '1.5rem', paddingBottom: '1.5rem', borderBottom: '1px solid #eee' },
+  columnHeadline: { fontFamily: '"Playfair Display", serif', fontSize: '1.1rem', fontWeight: 700, margin: '0 0 0.5rem', lineHeight: 1.3 },
+  columnText: { fontSize: '0.9rem', lineHeight: 1.6, color: '#444', margin: 0, textAlign: 'justify' },
+  
+  adBox: { background: '#f5f5f0', border: '1px solid #ddd', padding: '1rem', marginTop: '1.5rem' },
+  adLabel: { fontSize: '0.65rem', color: '#888', letterSpacing: '0.15em', display: 'block', marginBottom: '0.5rem' },
+  adContent: { textAlign: 'center' },
+  adText: { fontStyle: 'italic', color: '#666', margin: '0.5rem 0' },
+  adPrice: { fontWeight: 700, fontSize: '1.1rem', margin: '0.5rem 0' },
+  adButton: { display: 'inline-block', padding: '0.5rem 1rem', background: '#1a1a1a', color: '#FDF5E6', textDecoration: 'none', fontSize: '0.85rem' },
+  
+  bottomRow: { display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '2rem', borderTop: '2px solid #1a1a1a', paddingTop: '2rem' },
+  bottomArticle: { },
+  bottomLink: { textDecoration: 'none', color: 'inherit' },
+  bottomHeadline: { fontFamily: '"Playfair Display", serif', fontSize: '1.1rem', fontWeight: 700, margin: '0 0 0.5rem', lineHeight: 1.3 },
+  bottomText: { fontSize: '0.9rem', color: '#555', lineHeight: 1.5, margin: 0 },
+  
+  footer: { borderTop: '3px double #1a1a1a', padding: '2rem', textAlign: 'center', background: '#f5efe0' },
+  footerLinks: { display: 'flex', justifyContent: 'center', gap: '2rem', marginBottom: '1rem', fontSize: '0.9rem' },
+  footerText: { fontSize: '0.8rem', color: '#888', margin: 0 }
 };
