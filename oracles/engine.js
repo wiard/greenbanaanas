@@ -401,3 +401,15 @@ if (require.main === module) {
       process.exit(1);
     });
 }
+
+// ───────────────────────────────────────────────────────────────
+// 🎬 SCENE ENGINE INTEGRATION
+// ───────────────────────────────────────────────────────────────
+const { runSceneEngine } = require('./scene-engine');
+
+async function runFullCycle() {
+  await runRealityEngine();
+  await runSceneEngine();
+}
+
+module.exports.runFullCycle = runFullCycle;
