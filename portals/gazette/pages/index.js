@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import WalletWidget from '../components/WalletWidget';
 import Head from 'next/head';
 
 const MOODS = {
@@ -37,6 +38,7 @@ export default function Gazette() {
       </Head>
       <div style={styles.container}>
         <header style={styles.header}>
+          <div style={styles.topBar}><WalletWidget /></div>
           <div style={styles.dateLine}>{formatDate(new Date())}</div>
           <h1 style={styles.masthead}>The Greenbanaanas Gazette</h1>
           <div style={styles.tagline}>"All the news that's fit to fear"</div>
@@ -101,7 +103,8 @@ export default function Gazette() {
 
 const styles = {
   container: { minHeight: '100vh', background: '#FDF5E6', fontFamily: '"Libre Baskerville", Georgia, serif', color: '#1a1a1a' },
-  header: { textAlign: 'center', padding: '2rem 1rem', borderBottom: '3px double #1a1a1a' },
+  topBar: { position: 'absolute', top: '1rem', right: '1rem' },
+  header: { position: 'relative', textAlign: 'center', padding: '2rem 1rem', borderBottom: '3px double #1a1a1a' },
   dateLine: { fontSize: '0.9rem', textTransform: 'uppercase', letterSpacing: '0.2em', marginBottom: '0.5rem' },
   masthead: { fontFamily: '"Playfair Display", Georgia, serif', fontSize: 'clamp(2rem, 8vw, 4rem)', fontWeight: 900, margin: '0.5rem 0', letterSpacing: '-0.02em' },
   tagline: { fontStyle: 'italic', color: '#666' },

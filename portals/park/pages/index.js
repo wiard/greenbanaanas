@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import WalletWidget from '../components/WalletWidget';
 import Head from 'next/head';
 
 const MOODS = {
@@ -59,6 +60,7 @@ export default function Park() {
 
       <div style={styles.container}>
         <header style={styles.header}>
+        <div style={{position:"absolute",top:"1rem",right:"1rem"}}><WalletWidget /></div>
           <h1 style={styles.title}>🌳 THE PARK</h1>
           <p style={styles.subtitle}>Where fortunes are made and lost</p>
           
@@ -228,7 +230,7 @@ export default function Park() {
 
 const styles = {
   container: { minHeight: '100vh', background: '#0a1a0a', color: '#fff', fontFamily: '"Space Grotesk", sans-serif' },
-  header: { textAlign: 'center', padding: '2rem 1rem', borderBottom: '1px solid #1a3a1a' },
+  header: { position: 'relative', textAlign: 'center', padding: '2rem 1rem', borderBottom: '1px solid #1a3a1a' },
   title: { fontSize: '2.5rem', margin: 0, color: '#4CAF50' },
   subtitle: { color: '#666', marginTop: '0.5rem' },
   fearIndex: { marginTop: '1.5rem', display: 'inline-block', background: '#111', padding: '1rem 2rem', borderRadius: '8px' },

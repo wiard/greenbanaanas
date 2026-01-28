@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import WalletWidget from '../components/WalletWidget';
 import Head from 'next/head';
 
 const CATEGORIES = {
@@ -60,6 +61,7 @@ export default function BlobsArbs() {
 
       <div style={styles.container}>
         <header style={styles.header}>
+          <div style={{position:"absolute",top:"1rem",right:"1rem"}}><WalletWidget /></div>
           <h1 style={styles.title}>⚖️ BLOBS & ARBS</h1>
           <p style={styles.subtitle}>Matter & Laws · Own & Rule</p>
           
@@ -265,7 +267,7 @@ export default function BlobsArbs() {
 
 const styles = {
   container: { minHeight: '100vh', background: '#0a0a0a', color: '#fff', fontFamily: '"Space Grotesk", sans-serif' },
-  header: { textAlign: 'center', padding: '2rem 1rem', borderBottom: '1px solid #222' },
+  header: { position: 'relative', textAlign: 'center', padding: '2rem 1rem', borderBottom: '1px solid #222' },
   title: { fontSize: '2.5rem', margin: 0, color: '#ff4444' },
   subtitle: { color: '#666', marginTop: '0.5rem' },
   tabs: { display: 'flex', justifyContent: 'center', gap: '1rem', marginTop: '1.5rem' },
