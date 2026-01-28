@@ -125,6 +125,25 @@ async function generateScene() {
   console.log(`   👥 ${participants.map(p => p.name).join(', ')}`);
   console.log(`   📜 ${narrative.substring(0, 100)}...`);
   
+  // Generate scene image
+  try {
+    const imageUrl = await generateAndSaveSceneImage({
+      id: scene.id,
+      title: scene.title,
+      mood: scene.mood,
+      location: location.name,
+      tension: scene.tension,
+      participants: participants.map(p => p.name)
+    });
+    await pool.query(`
+      INSERT INTO scene_images (scene_id, uploader_wallet, uploader_name, image_url, caption, is_featured)
+      VALUES ($1, 'system', 'Gazette Bot', $2, 'Auto-generated scene visualization', true)
+    `, [scene.id, imageUrl]);
+    console.log(`   🖼️ Image generated`);
+  } catch (err) {
+    console.error(`   ⚠️ Image failed: ${err.message}`);
+  }
+  
   return scene;
 }
 
@@ -287,7 +306,7 @@ async function runWorldCycle() {
   const newSceneCount = 2 + Math.floor(Math.random() * 3); // 2-4 scenes
   
   for (let i = 0; i < newSceneCount; i++) {
-    await generateSceneWithImage();
+    await generateScene();
     await new Promise(r => setTimeout(r, 1000)); // Rate limit
   }
   
@@ -317,46 +336,4 @@ if (require.main === module) {
   runWorldCycle()
     .then(() => process.exit(0))
     .catch(err => { console.error('❌ Error:', err); process.exit(1); });
-}
-
-// Image generator
-const { generateAndSaveSceneImage } = require('./scene-image-generator');
-
-// Override generateScene to include image
-const originalGenerateScene = generateScene;
-async function generateSceneWithImage() {
-  const scene = await originalGenerateScene();
-  if (scene) {
-    try {
-      // Get participant names
-      const { rows: participants } = await pool.query(
-        'SELECT name FROM blobs WHERE id = ANY($1)',
-        [scene.participants]
-      );
-      const { rows: [location] } = await pool.query(
-        'SELECT name FROM blobs WHERE id = $1',
-        [scene.location_blob_id]
-      );
-      
-      const imageUrl = await generateAndSaveSceneImage({
-        id: scene.id,
-        title: scene.title,
-        mood: scene.mood,
-        location: location?.name || 'Unknown',
-        tension: scene.tension,
-        participants: participants.map(p => p.name)
-      });
-      
-      // Save to scene_images
-      await pool.query(`
-        INSERT INTO scene_images (scene_id, uploader_wallet, uploader_name, image_url, caption, is_featured)
-        VALUES ($1, 'system', 'Gazette Bot', $2, 'Auto-generated scene visualization', true)
-      `, [scene.id, imageUrl]);
-      
-      console.log(`   🖼️ Generated image: ${imageUrl}`);
-    } catch (err) {
-      console.error('   ⚠️ Image generation failed:', err.message);
-    }
-  }
-  return scene;
 }
