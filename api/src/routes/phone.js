@@ -1,9 +1,11 @@
 const express = require('express');
 const router = express.Router();
 const pool = require('../db/connection');
+const { spendEch, addEch } = require('./ech');
 
 // ═══════════════════════════════════════════════════════════════
 // 📱 PHONE SYSTEM - Burner vs Common Phone hierarchy
+// Uses $ECH internal points system for payments
 // ═══════════════════════════════════════════════════════════════
 
 // Phone costs and benefits
@@ -48,30 +50,23 @@ const PHONE_CONFIG = {
 // GET /api/phone/status - Get user's current phone type
 router.get('/status', async (req, res) => {
   try {
-    const { user_id, wallet_address } = req.query;
+    const { wallet_id } = req.query;
 
-    if (!user_id && !wallet_address) {
-      return res.status(400).json({ error: 'user_id or wallet_address required' });
+    if (!wallet_id) {
+      return res.status(400).json({ error: 'wallet_id required' });
     }
 
-    let query = `
+    const { rows } = await pool.query(`
       SELECT *
       FROM gazette_phone_subscriptions
-      WHERE status = 'active'
-    `;
-    const params = [];
+      WHERE user_id = $1 AND status = 'active'
+      ORDER BY created_at DESC LIMIT 1
+    `, [wallet_id]);
 
-    if (user_id) {
-      query += ` AND user_id = $1`;
-      params.push(user_id);
-    } else {
-      query += ` AND wallet_address = $1`;
-      params.push(wallet_address);
-    }
-
-    query += ` ORDER BY created_at DESC LIMIT 1`;
-
-    const { rows } = await pool.query(query, params);
+    // Get wallet balance
+    const { rows: [wallet] } = await pool.query(`
+      SELECT balance FROM wallets WHERE id = $1
+    `, [wallet_id]);
 
     if (rows.length === 0) {
       // No subscription = common phone
@@ -81,6 +76,7 @@ router.get('/status', async (req, res) => {
         status: 'default',
         ...PHONE_CONFIG.common,
         subscription: null,
+        ech_balance: wallet ? parseFloat(wallet.balance) : 0,
         stats: {
           articles_read_this_month: 0,
           predictions_placed_this_month: 0,
@@ -97,6 +93,7 @@ router.get('/status', async (req, res) => {
       tier: subscription.tier,
       status: subscription.status,
       ...config,
+      ech_balance: wallet ? parseFloat(wallet.balance) : 0,
       subscription: {
         id: subscription.id,
         monthly_cost: subscription.monthly_cost,
@@ -119,10 +116,10 @@ router.get('/status', async (req, res) => {
 
 // POST /api/phone/upgrade - Upgrade to Burner Phone
 router.post('/upgrade', async (req, res) => {
-  const { user_id, wallet_address, tier = 'basic', auto_renew = true } = req.body;
+  const { wallet_id, tier = 'basic', auto_renew = true } = req.body;
 
-  if (!user_id) {
-    return res.status(400).json({ error: 'user_id required' });
+  if (!wallet_id) {
+    return res.status(400).json({ error: 'wallet_id required' });
   }
 
   const cost = PHONE_CONFIG.burner.cost;
@@ -135,34 +132,14 @@ router.post('/upgrade', async (req, res) => {
     const { rows: existing } = await client.query(`
       SELECT id FROM gazette_phone_subscriptions
       WHERE user_id = $1 AND phone_type = 'burner' AND status = 'active'
-    `, [user_id]);
+    `, [wallet_id]);
 
     if (existing.length > 0) {
       throw new Error('Already have an active Burner Phone subscription');
     }
 
-    // Check wallet balance
-    if (wallet_address) {
-      const { rows: [wallet] } = await client.query(`
-        SELECT balance FROM wallets WHERE address = $1 FOR UPDATE
-      `, [wallet_address]);
-
-      if (!wallet || parseFloat(wallet.balance) < cost) {
-        throw new Error(`Insufficient balance. Need ${cost} $ECH for Burner Phone`);
-      }
-
-      // Deduct cost
-      await client.query(`
-        UPDATE wallets SET balance = balance - $1, total_spent = total_spent + $1
-        WHERE address = $2
-      `, [cost, wallet_address]);
-
-      // Record transaction
-      await client.query(`
-        INSERT INTO transactions (from_wallet, to_wallet, amount, tx_type, description)
-        VALUES ($1, 'treasury', $2, 'SUBSCRIPTION', 'Burner Phone upgrade')
-      `, [wallet_address, cost]);
-    }
+    // Spend $ECH using the ECH system
+    await spendEch(wallet_id, cost, 'burner_subscription', 'Burner Phone monthly subscription');
 
     // Calculate expiration (30 days from now)
     const now = new Date();
@@ -174,7 +151,7 @@ router.post('/upgrade', async (req, res) => {
       UPDATE gazette_phone_subscriptions
       SET status = 'upgraded'
       WHERE user_id = $1 AND status = 'active'
-    `, [user_id]);
+    `, [wallet_id]);
 
     // Create burner subscription
     const { rows: [subscription] } = await client.query(`
@@ -182,9 +159,9 @@ router.post('/upgrade', async (req, res) => {
         user_id, wallet_address, phone_type, tier,
         monthly_cost, last_payment_at, next_payment_at, auto_renew,
         status, upgraded_at, expires_at
-      ) VALUES ($1, $2, 'burner', $3, $4, NOW(), $5, $6, 'active', NOW(), $7)
+      ) VALUES ($1, NULL, 'burner', $2, $3, NOW(), $4, $5, 'active', NOW(), $6)
       RETURNING *
-    `, [user_id, wallet_address, tier, cost, nextPayment, auto_renew, expiresAt]);
+    `, [wallet_id, tier, cost, nextPayment, auto_renew, expiresAt]);
 
     await client.query('COMMIT');
 
@@ -207,10 +184,10 @@ router.post('/upgrade', async (req, res) => {
 
 // POST /api/phone/downgrade - Cancel Burner Phone (downgrade to Common)
 router.post('/downgrade', async (req, res) => {
-  const { user_id } = req.body;
+  const { wallet_id } = req.body;
 
-  if (!user_id) {
-    return res.status(400).json({ error: 'user_id required' });
+  if (!wallet_id) {
+    return res.status(400).json({ error: 'wallet_id required' });
   }
 
   try {
@@ -220,7 +197,7 @@ router.post('/downgrade', async (req, res) => {
       SET auto_renew = false
       WHERE user_id = $1 AND phone_type = 'burner' AND status = 'active'
       RETURNING *
-    `, [user_id]);
+    `, [wallet_id]);
 
     if (rows.length === 0) {
       return res.status(400).json({ error: 'No active Burner Phone subscription' });
@@ -280,10 +257,10 @@ router.get('/benefits', async (req, res) => {
 // GET /api/phone/history - User's subscription history
 router.get('/history', async (req, res) => {
   try {
-    const { user_id } = req.query;
+    const { wallet_id } = req.query;
 
-    if (!user_id) {
-      return res.status(400).json({ error: 'user_id required' });
+    if (!wallet_id) {
+      return res.status(400).json({ error: 'wallet_id required' });
     }
 
     const { rows } = await pool.query(`
@@ -291,7 +268,7 @@ router.get('/history', async (req, res) => {
       FROM gazette_phone_subscriptions
       WHERE user_id = $1
       ORDER BY created_at DESC
-    `, [user_id]);
+    `, [wallet_id]);
 
     res.json({
       subscriptions: rows,
@@ -305,10 +282,10 @@ router.get('/history', async (req, res) => {
 
 // POST /api/phone/renew - Manually renew Burner Phone subscription
 router.post('/renew', async (req, res) => {
-  const { user_id, wallet_address } = req.body;
+  const { wallet_id } = req.body;
 
-  if (!user_id) {
-    return res.status(400).json({ error: 'user_id required' });
+  if (!wallet_id) {
+    return res.status(400).json({ error: 'wallet_id required' });
   }
 
   const cost = PHONE_CONFIG.burner.cost;
@@ -323,28 +300,14 @@ router.post('/renew', async (req, res) => {
       WHERE user_id = $1 AND phone_type = 'burner'
       ORDER BY created_at DESC LIMIT 1
       FOR UPDATE
-    `, [user_id]);
+    `, [wallet_id]);
 
     if (!subscription) {
       throw new Error('No Burner Phone subscription found. Use /upgrade instead.');
     }
 
-    // Check wallet balance
-    if (wallet_address) {
-      const { rows: [wallet] } = await client.query(`
-        SELECT balance FROM wallets WHERE address = $1 FOR UPDATE
-      `, [wallet_address]);
-
-      if (!wallet || parseFloat(wallet.balance) < cost) {
-        throw new Error(`Insufficient balance. Need ${cost} $ECH`);
-      }
-
-      // Deduct cost
-      await client.query(`
-        UPDATE wallets SET balance = balance - $1, total_spent = total_spent + $1
-        WHERE address = $2
-      `, [cost, wallet_address]);
-    }
+    // Spend $ECH using the ECH system
+    await spendEch(wallet_id, cost, 'burner_subscription', 'Burner Phone renewal');
 
     // Extend subscription
     const newExpiry = new Date(Math.max(

@@ -56,7 +56,7 @@ const styles = {
     background: 'var(--bg-secondary)',
     border: 'var(--border-thick)',
     padding: 'var(--space-lg)',
-    marginBottom: 'var(--space-lg)'
+    margin: 0  // No margin - controlled by parent
   },
   header: {
     display: 'flex',

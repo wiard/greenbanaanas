@@ -48,7 +48,7 @@ const styles = {
     background: 'var(--bg-dark)',
     border: 'var(--border-thick)',
     overflow: 'hidden',
-    marginBottom: 'var(--space-lg)'
+    margin: 0  // No margin - controlled by parent
   },
   imageSection: {
     position: 'relative',

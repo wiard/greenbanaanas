@@ -62,7 +62,7 @@ const styles = {
     background: 'var(--bg-dark)',
     border: 'var(--border-thick)',
     padding: 'var(--space-lg)',
-    marginBottom: 'var(--space-lg)'
+    margin: 0  // No margin - controlled by parent
   },
   columns: {
     display: 'flex',

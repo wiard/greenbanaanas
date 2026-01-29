@@ -339,8 +339,26 @@ export default function Gazette() {
             </div>
           )}
 
-          {/* EDITORIAL: How It Works - Always shown */}
-          <HowItWorks />
+          {/* ═══════════════════════════════════════════════════════════════ */}
+          {/* FILLER ZONE: NO GAPS > 50px ALLOWED - Stack fillers directly */}
+          {/* ═══════════════════════════════════════════════════════════════ */}
+          <div style={styles.fillerZone}>
+            {/* 1. Dramatic Quote with Image */}
+            <DramaticQuote
+              quote="By the time you read this, someone already profited."
+              author="Burner Phone Alert #4,291"
+              imageUrl={leadStory?.header_image || null}
+            />
+
+            {/* 2. Stats Bar - Today's Movers */}
+            <StatsBar title="TODAY'S MOVERS" />
+
+            {/* 3. Blob vs Arb Comparison */}
+            <BlobVsArb />
+
+            {/* 4. How It Works Editorial */}
+            <HowItWorks />
+          </div>
 
           {/* MANIFESTO BANNER */}
           <div style={styles.manifestoBanner}>
@@ -358,8 +376,15 @@ export default function Gazette() {
             </div>
           </div>
 
-          {/* FILLER: Stats Bar - Always shown to fill space */}
-          <StatsBar title="MARKET PULSE" />
+          {/* FILLER: Portal Promo - The Park */}
+          <PortalPromo promo={{
+            icon: "🎰",
+            title: "THE PARK",
+            tagline: "Where fortunes are made and lost. Predict market moves, race outcomes, and more.",
+            cta: "Place Your Bets",
+            url: "https://park.greenbanaanas.com",
+            style: "dark"
+          }} />
 
           {/* STAR ARTICLE - with fallback if no content */}
           {starArticle ? (
@@ -529,8 +554,8 @@ export default function Gazette() {
             })}
           </div>
 
-          {/* EDITORIAL: Blob vs Arb comparison */}
-          <BlobVsArb />
+          {/* FILLER: Quote Block after secondary stories */}
+          <QuoteBlock />
 
           {/* MARKET INTELLIGENCE - with fallback filler */}
           {financialNews.length > 0 ? (
@@ -598,8 +623,15 @@ export default function Gazette() {
             }} />
           )}
 
-          {/* FILLER: Stats before sections */}
-          <StatsBar title="TODAY'S MOVERS" />
+          {/* FILLER: Portal Promo before sections */}
+          <PortalPromo promo={{
+            icon: "🏦",
+            title: "GREENBANAANAS BANK",
+            tagline: "Stake your $ECH. Earn 5-20% APY. Join the elite.",
+            cta: "Open Account",
+            url: "https://bank.greenbanaanas.com",
+            style: "light"
+          }} />
 
           {/* SECTION DIVIDER */}
           <div style={styles.sectionDivider}>
@@ -778,8 +810,16 @@ const styles = {
   // Lead with Sidebar Layout
   leadWrapper: {
     borderBottom: 'var(--border-thick)',
-    paddingBottom: 'var(--space-lg)',
-    marginBottom: 'var(--space-lg)'
+    paddingBottom: 'var(--space-md)',
+    marginBottom: 0  // No gap - filler touches directly
+  },
+  // Filler Zone - NO GAPS between components
+  fillerZone: {
+    display: 'flex',
+    flexDirection: 'column',
+    gap: 0,  // No gaps between fillers
+    margin: 0,
+    padding: 0
   },
   leadHeader: {
     marginBottom: 'var(--space-md)'
@@ -787,9 +827,12 @@ const styles = {
   leadContentGrid: {
     display: 'grid',
     gridTemplateColumns: '1fr var(--sidebar-width)',
-    gap: 'var(--space-lg)'
+    gap: 'var(--space-lg)',
+    alignItems: 'stretch'  // Both columns same height
   },
-  leadArticle: { },
+  leadArticle: {
+    minHeight: '100%'  // Fill full height
+  },
   leadLink: { textDecoration: 'none', color: 'inherit' },
   articleLink: { textDecoration: 'none', color: 'inherit', cursor: 'pointer' },
   floatImage: { display: 'block', width: '320px', height: '200px', objectFit: 'cover', margin: '0 auto var(--space-md)', border: '1px solid var(--border-medium)', boxShadow: 'var(--shadow-sm)' },
@@ -798,7 +841,8 @@ const styles = {
   leadBody: {
     columns: 2,
     columnGap: 'var(--space-lg)',
-    columnRule: '1px solid var(--border-light)'
+    columnRule: '1px solid var(--border-light)',
+    columnFill: 'balance'  // Distribute text evenly
   },
   leadText: { fontSize: 'var(--text-base)', lineHeight: 'var(--leading-relaxed)', textAlign: 'justify', margin: 0 },
   dropCap: { float: 'left', fontSize: 'var(--text-4xl)', fontFamily: 'var(--font-display)', fontWeight: 900, lineHeight: 0.8, marginRight: 'var(--space-sm)', marginTop: '0.1rem' },
@@ -991,7 +1035,12 @@ const styles = {
   leadSidebar: {
     display: 'flex',
     flexDirection: 'column',
-    gap: 'var(--space-md)'
+    gap: 'var(--space-md)',
+    position: 'sticky',
+    top: 'var(--space-lg)',
+    alignSelf: 'start',
+    maxHeight: 'calc(100vh - var(--space-lg) * 2)',
+    overflowY: 'auto'
   },
   phoneAdBox: {
     background: 'var(--bg-secondary)',

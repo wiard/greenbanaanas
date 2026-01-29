@@ -4,6 +4,7 @@ const pool = require('../db/connection');
 const multer = require('multer');
 const path = require('path');
 const fs = require('fs');
+const { spendEch, addEch } = require('./ech');
 
 // Image upload config
 const uploadDir = '/home/greenbanaanas/greenbanaanas/uploads/scenes';
@@ -564,10 +565,10 @@ router.get('/accessible', async (req, res) => {
 router.post('/read/:article_id', async (req, res) => {
   try {
     const { article_id } = req.params;
-    const { user_id, phone_type = 'common' } = req.body;
+    const { wallet_id, phone_type = 'common' } = req.body;
 
-    if (!user_id) {
-      return res.status(400).json({ error: 'user_id required' });
+    if (!wallet_id) {
+      return res.status(400).json({ error: 'wallet_id required' });
     }
 
     // Get article info
@@ -581,23 +582,27 @@ router.post('/read/:article_id', async (req, res) => {
     }
 
     const article = articleResult.rows[0];
-    const echCost = phone_type === 'burner' ? article.ech_cost_burner : article.ech_cost_common;
+    const echCost = phone_type === 'burner' ? (article.ech_cost_burner || 0) : (article.ech_cost_common || 0);
 
     // Check if already read
     const readCheck = await pool.query(
       'SELECT id FROM user_article_reads WHERE user_id = $1 AND article_id = $2',
-      [user_id, article_id]
+      [wallet_id, article_id]
     );
 
     if (readCheck.rows.length > 0) {
       return res.json({ success: true, message: 'Already read', ech_charged: 0 });
     }
 
-    // Check if user has enough $ECH (would need wallet integration)
-    // For now, just record the read
+    // Spend $ECH if article has a cost
+    if (echCost > 0) {
+      await spendEch(wallet_id, echCost, 'article_read', `Read article #${article_id}`, parseInt(article_id), 'article');
+    }
+
+    // Record the read
     await pool.query(
       'INSERT INTO user_article_reads (user_id, article_id, ech_paid) VALUES ($1, $2, $3)',
-      [user_id, article_id, echCost]
+      [wallet_id, article_id, echCost]
     );
 
     res.json({
@@ -607,7 +612,7 @@ router.post('/read/:article_id', async (req, res) => {
       message: echCost > 0 ? `Charged ${echCost} $ECH` : 'Free article'
     });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    res.status(400).json({ error: err.message });
   }
 });
 
@@ -996,10 +1001,10 @@ router.get('/predictions/:id', async (req, res) => {
 
 // POST /api/gazette/predict - Place a prediction bet
 router.post('/predict', async (req, res) => {
-  const { user_id, wallet_address, prediction_id, choice, amount } = req.body;
+  const { wallet_id, prediction_id, choice, amount } = req.body;
 
-  if (!user_id || !prediction_id || !choice || !amount) {
-    return res.status(400).json({ error: 'user_id, prediction_id, choice, and amount required' });
+  if (!wallet_id || !prediction_id || !choice || !amount) {
+    return res.status(400).json({ error: 'wallet_id, prediction_id, choice, and amount required' });
   }
 
   if (amount <= 0) {
@@ -1037,7 +1042,7 @@ router.post('/predict', async (req, res) => {
     // Check if user already bet
     const { rows: existingBet } = await client.query(`
       SELECT id FROM gazette_user_predictions WHERE user_id = $1 AND prediction_id = $2
-    `, [user_id, prediction_id]);
+    `, [wallet_id, prediction_id]);
 
     if (existingBet.length > 0) {
       throw new Error('Already placed a bet on this prediction');
@@ -1048,7 +1053,7 @@ router.post('/predict', async (req, res) => {
       SELECT phone_type FROM gazette_phone_subscriptions
       WHERE user_id = $1 AND status = 'active'
       ORDER BY created_at DESC LIMIT 1
-    `, [user_id]);
+    `, [wallet_id]);
 
     const phoneType = subscription?.phone_type || 'common';
 
@@ -1064,22 +1069,11 @@ router.post('/predict', async (req, res) => {
     const choicePool = parseFloat(poolStats.choice_pool) + amount;
     const oddsAtTime = totalPool / choicePool;
 
-    // Check user balance (would integrate with wallet system)
-    // For now, just verify they have a wallet entry
-    if (wallet_address) {
-      const { rows: [wallet] } = await client.query(`
-        SELECT balance FROM wallets WHERE address = $1 FOR UPDATE
-      `, [wallet_address]);
+    // Spend $ECH for the bet (uses spendEch helper)
+    await spendEch(wallet_id, amount, 'prediction_bet', `Bet on prediction #${prediction_id}: ${choice}`, prediction_id, 'prediction');
 
-      if (!wallet || parseFloat(wallet.balance) < amount) {
-        throw new Error(`Insufficient balance. Need ${amount} $ECH`);
-      }
-
-      // Deduct from wallet
-      await client.query(`
-        UPDATE wallets SET balance = balance - $1 WHERE address = $2
-      `, [amount, wallet_address]);
-    }
+    // Get wallet address for recording
+    const { rows: [wallet] } = await client.query(`SELECT address FROM wallets WHERE id = $1`, [wallet_id]);
 
     // Place the bet
     const { rows: [bet] } = await client.query(`
@@ -1087,7 +1081,7 @@ router.post('/predict', async (req, res) => {
         (user_id, wallet_address, prediction_id, choice, amount_ech, phone_type_at_time, odds_at_time)
       VALUES ($1, $2, $3, $4, $5, $6, $7)
       RETURNING *
-    `, [user_id, wallet_address, prediction_id, choice, amount, phoneType, oddsAtTime.toFixed(2)]);
+    `, [wallet_id, wallet?.address, prediction_id, choice, amount, phoneType, oddsAtTime.toFixed(2)]);
 
     // Update prediction total pool
     await client.query(`
@@ -1099,7 +1093,7 @@ router.post('/predict', async (req, res) => {
       UPDATE gazette_phone_subscriptions
       SET predictions_placed_this_month = predictions_placed_this_month + 1
       WHERE user_id = $1 AND status = 'active'
-    `, [user_id]);
+    `, [wallet_id]);
 
     await client.query('COMMIT');
 
@@ -1120,10 +1114,10 @@ router.post('/predict', async (req, res) => {
 // GET /api/gazette/my-predictions - User's prediction history
 router.get('/my-predictions', async (req, res) => {
   try {
-    const { user_id, wallet_address, status } = req.query;
+    const { wallet_id, status } = req.query;
 
-    if (!user_id && !wallet_address) {
-      return res.status(400).json({ error: 'user_id or wallet_address required' });
+    if (!wallet_id) {
+      return res.status(400).json({ error: 'wallet_id required' });
     }
 
     let query = `
@@ -1137,22 +1131,10 @@ router.get('/my-predictions', async (req, res) => {
         p.resolves_at
       FROM gazette_user_predictions up
       JOIN gazette_predictions p ON up.prediction_id = p.id
-      WHERE 1=1
+      WHERE up.user_id = $1
     `;
-    const params = [];
-    let paramCount = 0;
-
-    if (user_id) {
-      paramCount++;
-      query += ` AND up.user_id = $${paramCount}`;
-      params.push(user_id);
-    }
-
-    if (wallet_address) {
-      paramCount++;
-      query += ` AND up.wallet_address = $${paramCount}`;
-      params.push(wallet_address);
-    }
+    const params = [wallet_id];
+    let paramCount = 1;
 
     if (status === 'pending') {
       query += ` AND up.won IS NULL`;
@@ -1313,16 +1295,14 @@ router.post('/predictions/resolve/:id', async (req, res) => {
         WHERE prediction_id = $3
       `, [outcome, multiplier, id]);
 
-      // Credit winners' wallets
+      // Credit winners' wallets using addEch
       const { rows: winners } = await client.query(`
-        SELECT wallet_address, payout FROM gazette_user_predictions
-        WHERE prediction_id = $1 AND won = true AND wallet_address IS NOT NULL
+        SELECT user_id, payout FROM gazette_user_predictions
+        WHERE prediction_id = $1 AND won = true AND user_id IS NOT NULL
       `, [id]);
 
       for (const winner of winners) {
-        await client.query(`
-          UPDATE wallets SET balance = balance + $1 WHERE address = $2
-        `, [winner.payout, winner.wallet_address]);
+        await addEch(winner.user_id, winner.payout, 'prediction_win', `Won prediction #${id}`, parseInt(id), 'prediction');
       }
 
       // Update phone subscription stats for winners
