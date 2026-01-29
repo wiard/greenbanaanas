@@ -4,6 +4,7 @@ import Link from 'next/link';
 import AuthModal from '../components/AuthModal';
 import UserMenu from '../components/UserMenu';
 import PostForm from '../components/PostForm';
+import SocialWidget from '../components/SocialWidget';
 import { Ad, AdVintage, AdBanner, AdSidebar } from '../components/Advertisement';
 import { QuoteBlock, StatsBar, PortalPromo, HowItWorks, BlobVsArb, DramaticQuote } from '../components/gazette/fillers';
 import { getRandomQuote, getRandomStats, getRandomPromo } from '../data/gazette-fallbacks';
@@ -351,6 +352,9 @@ export default function Gazette() {
                     🏦 Bank
                   </a>
                 </div>
+
+                {/* Social Widget */}
+                <SocialWidget showTwitter={false} showDiscord={true} limit={3} />
               </aside>
               </div>
             </div>
@@ -863,6 +867,7 @@ export default function Gazette() {
           </div>
           <div style={styles.footerLinks}>
             <a href="https://greenbanaanas.com">Home</a>
+            <a href="/social">Social Feed</a>
             <a href="/post">Write for Us</a>
             <a href="/advertise">Advertise</a>
           </div>

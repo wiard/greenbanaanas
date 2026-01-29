@@ -1821,3 +1821,81 @@ router.post('/posts/:id/reject', async (req, res) => {
     res.status(500).json({ error: err.message });
   }
 });
+
+// ═══════════════════════════════════════════════════════════════
+// 📱 SOCIAL FEED - Discord & Twitter integration
+// ═══════════════════════════════════════════════════════════════
+
+// GET /api/gazette/social - All social posts
+router.get('/social', async (req, res) => {
+  try {
+    const { platform, limit = 20 } = req.query;
+
+    let query = `
+      SELECT * FROM social_posts
+      WHERE is_visible = true
+    `;
+    const params = [];
+
+    if (platform) {
+      params.push(platform);
+      query += ` AND platform = $${params.length}`;
+    }
+
+    query += ` ORDER BY posted_at DESC LIMIT $${params.length + 1}`;
+    params.push(parseInt(limit));
+
+    const { rows } = await pool.query(query, params);
+    res.json(rows);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// GET /api/gazette/social/discord - Discord posts only
+router.get('/social/discord', async (req, res) => {
+  try {
+    const { limit = 20, channel } = req.query;
+
+    let query = `
+      SELECT * FROM social_posts
+      WHERE platform = 'discord' AND is_visible = true
+    `;
+    const params = [];
+
+    if (channel) {
+      params.push(channel);
+      query += ` AND channel = $${params.length}`;
+    }
+
+    query += ` ORDER BY posted_at DESC LIMIT $${params.length + 1}`;
+    params.push(parseInt(limit));
+
+    const { rows } = await pool.query(query, params);
+    res.json(rows);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// GET /api/gazette/social/stats - Social feed statistics
+router.get('/social/stats', async (req, res) => {
+  try {
+    const { rows } = await pool.query(`
+      SELECT
+        platform,
+        COUNT(*) as post_count,
+        MAX(posted_at) as latest_post
+      FROM social_posts
+      WHERE is_visible = true
+      GROUP BY platform
+    `);
+
+    res.json({
+      platforms: rows,
+      total: rows.reduce((sum, r) => sum + parseInt(r.post_count), 0)
+    });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
