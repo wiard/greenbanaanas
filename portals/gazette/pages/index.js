@@ -810,7 +810,7 @@ const styles = {
   // Lead with Sidebar Layout
   leadWrapper: {
     borderBottom: 'var(--border-thick)',
-    paddingBottom: 'var(--space-md)',
+    paddingBottom: 'var(--space-lg)',
     marginBottom: 0  // No gap - filler touches directly
   },
   // Filler Zone - NO GAPS between components
@@ -828,10 +828,10 @@ const styles = {
     display: 'grid',
     gridTemplateColumns: '1fr var(--sidebar-width)',
     gap: 'var(--space-lg)',
-    alignItems: 'stretch'  // Both columns same height
+    alignItems: 'start'  // Sidebar doesn't stretch - KEY FIX
   },
   leadArticle: {
-    minHeight: '100%'  // Fill full height
+    // Article content determines its own height
   },
   leadLink: { textDecoration: 'none', color: 'inherit' },
   articleLink: { textDecoration: 'none', color: 'inherit', cursor: 'pointer' },
@@ -850,15 +850,14 @@ const styles = {
   continueLink: { color: 'var(--text-primary)', fontWeight: 600 },
   ceoTag: { fontStyle: 'italic' },
 
-  // Manifesto Banner - uses gz-manifesto class from tokens
+  // Manifesto Banner - compact, no excessive margins
   manifestoBanner: {
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: 'var(--space-lg)',
     padding: 'var(--space-md) var(--space-lg)',
-    marginBottom: 'var(--space-lg)',
-    maxHeight: 'var(--banner-height)',
+    margin: '0 0 var(--space-md) 0',  // Minimal margin
     background: 'var(--bg-secondary)',
     borderTop: 'var(--border-thin)',
     borderBottom: 'var(--border-thin)',
@@ -907,11 +906,11 @@ const styles = {
     color: 'var(--text-primary)'
   },
 
-  // Star Article Section - uses gz-card class from tokens
+  // Star Article Section - consistent spacing
   starSection: {
     borderBottom: 'var(--border-thick)',
-    paddingBottom: 'var(--space-lg)',
-    marginBottom: 'var(--space-lg)'
+    paddingBottom: 'var(--space-md)',
+    marginBottom: 'var(--space-md)'  // Reduced from lg
   },
   starLabel: {
     display: 'flex',
@@ -1031,16 +1030,15 @@ const styles = {
     color: 'var(--text-primary)'
   },
 
-  // Lead Sidebar - uses gz-sidebar class from tokens
+  // Lead Sidebar - sticky, doesn't stretch
   leadSidebar: {
     display: 'flex',
     flexDirection: 'column',
     gap: 'var(--space-md)',
     position: 'sticky',
-    top: 'var(--space-lg)',
-    alignSelf: 'start',
-    maxHeight: 'calc(100vh - var(--space-lg) * 2)',
-    overflowY: 'auto'
+    top: '20px',
+    alignSelf: 'start',  // Critical: don't stretch to match article
+    height: 'fit-content'  // Only as tall as content
   },
   phoneAdBox: {
     background: 'var(--bg-secondary)',
@@ -1236,7 +1234,7 @@ const styles = {
   moveBadge: { fontFamily: 'var(--font-mono)', fontSize: 'var(--text-lg)', fontWeight: 700 },
   storyTypeBadge: { fontSize: 'var(--text-xs)', padding: 'var(--space-xs) var(--space-sm)', background: 'var(--bg-dark)', color: 'var(--text-inverse)', letterSpacing: 'var(--tracking-wider)' },
 
-  secondaryRow: { display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 'var(--space-lg)', borderBottom: 'var(--border-thin)', paddingBottom: 'var(--space-lg)', marginBottom: 'var(--space-lg)' },
+  secondaryRow: { display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 'var(--space-lg)', borderBottom: 'var(--border-thin)', paddingBottom: 'var(--space-md)', marginBottom: 'var(--space-md)' },
   secondaryArticle: { paddingRight: 'var(--space-lg)', borderRight: 'var(--border-thin)' },
   secondaryMood: { fontSize: 'var(--text-xs)', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: 'var(--tracking-wider)' },
   secondaryLink: { textDecoration: 'none', color: 'inherit' },
@@ -1262,8 +1260,8 @@ const styles = {
   miniEchBadge: { fontSize: 'var(--text-xs)', fontWeight: 600, color: '#92400e' },
   miniPerspectiveBadge: { fontSize: 'var(--text-sm)' },
 
-  // Market Intelligence Section - uses gz-section class from tokens
-  marketSection: { borderTop: 'var(--border-thick)', paddingTop: 'var(--space-md)', marginBottom: 'var(--space-lg)' },
+  // Market Intelligence Section - consistent spacing
+  marketSection: { borderTop: 'var(--border-thick)', paddingTop: 'var(--space-md)', marginBottom: 'var(--space-md)' },
   marketHeader: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: 'var(--border-thin)', paddingBottom: 'var(--space-sm)', marginBottom: 'var(--space-md)', flexWrap: 'wrap', gap: 'var(--space-md)' },
   marketTitle: { fontFamily: 'var(--font-display)', fontSize: 'var(--text-base)', fontWeight: 700, margin: 0, letterSpacing: 'var(--tracking-wider)', textTransform: 'uppercase' },
   sentimentBadge: { display: 'flex', alignItems: 'center', gap: 'var(--space-md)', fontSize: 'var(--text-sm)' },
@@ -1301,9 +1299,9 @@ const styles = {
   legendPrice: { fontFamily: 'var(--font-mono)' },
   legendVolume: { color: 'var(--accent-gold)' },
 
-  sectionDivider: { textAlign: 'center', margin: 'var(--space-lg) 0', fontSize: 'var(--text-sm)', color: 'var(--text-muted)', letterSpacing: 'var(--tracking-widest)' },
+  sectionDivider: { textAlign: 'center', margin: 'var(--space-md) 0', fontSize: 'var(--text-sm)', color: 'var(--text-muted)', letterSpacing: 'var(--tracking-widest)' },
 
-  columnsContainer: { display: 'grid', gridTemplateColumns: '1fr 1.2fr 1fr', gap: 'var(--space-lg)', marginBottom: 'var(--space-lg)' },
+  columnsContainer: { display: 'grid', gridTemplateColumns: '1fr 1.2fr 1fr', gap: 'var(--space-lg)', marginBottom: 'var(--space-md)' },
   columnLeft: { borderRight: 'var(--border-thin)', paddingRight: 'var(--space-lg)' },
   columnCenter: { borderRight: 'var(--border-thin)', paddingRight: 'var(--space-lg)' },
   columnRight: { },
