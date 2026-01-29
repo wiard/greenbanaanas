@@ -15,7 +15,7 @@ const config: Config = {
         },
         neon: {
           orange: '#ff8800',
-          green: '#ff8800',  // Mapped to orange for Common Phone
+          green: '#00ff9f',  // Real green for tension bar
           pink: '#ff6b9d',
           blue: '#4d9fff',
         },

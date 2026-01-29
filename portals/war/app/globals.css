@@ -1,0 +1,142 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=Orbitron:wght@400;500;600;700;800;900&display=swap');
+
+:root {
+  --blob-color: #00ff9f;
+  --arb-color: #ff8800;
+  --void-dark: #12121a;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: #0a0a0f;
+  color: #e0e0e0;
+  font-family: 'Inter', sans-serif;
+}
+
+/* War theme scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #12121a;
+}
+
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, #00ff9f 0%, #ff8800 100%);
+  border-radius: 4px;
+}
+
+/* Glow effects */
+.glow-blob {
+  box-shadow: 0 0 10px #00ff9f, 0 0 20px #00ff9f33;
+}
+
+.glow-arb {
+  box-shadow: 0 0 10px #ff8800, 0 0 20px #ff880033;
+}
+
+.text-glow-blob {
+  text-shadow: 0 0 10px #00ff9f, 0 0 20px #00ff9f66;
+}
+
+.text-glow-arb {
+  text-shadow: 0 0 10px #ff8800, 0 0 20px #ff880066;
+}
+
+/* War banner animation */
+@keyframes warBanner {
+  0%, 100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
+
+.war-banner {
+  background: linear-gradient(90deg, #00ff9f, #ffffff, #ff8800, #ffffff, #00ff9f);
+  background-size: 400% 100%;
+  animation: warBanner 8s ease infinite;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* Tension meter glow */
+.tension-bar {
+  position: relative;
+  overflow: hidden;
+}
+
+.tension-bar::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+  animation: shimmer 2s infinite;
+}
+
+@keyframes shimmer {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(100%); }
+}
+
+/* Territory card hover */
+.territory-card {
+  transition: all 0.3s ease;
+}
+
+.territory-card:hover {
+  transform: translateY(-4px);
+}
+
+.territory-card.blob-controlled {
+  border-color: #00ff9f;
+  background: linear-gradient(180deg, #00ff9f11 0%, transparent 100%);
+}
+
+.territory-card.arb-controlled {
+  border-color: #ff8800;
+  background: linear-gradient(180deg, #ff880011 0%, transparent 100%);
+}
+
+.territory-card.contested {
+  border-color: #808080;
+  background: linear-gradient(135deg, #00ff9f11 0%, #ff880011 100%);
+}
+
+/* Live indicator */
+.live-indicator {
+  animation: pulse 1.5s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.4; }
+}
+
+/* Feed item animation */
+.feed-item {
+  animation: slideIn 0.3s ease-out;
+}
+
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: translateX(-20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}

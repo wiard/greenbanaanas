@@ -15,6 +15,7 @@ const config: Config = {
         },
         neon: {
           green: '#00ff9f',
+          orange: '#ff8800',
           pink: '#ff6b9d',
           blue: '#4d9fff',
         },

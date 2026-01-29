@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { motion } from 'framer-motion';
 import PhoneScreen from '@/components/PhoneScreen';
 import ScenarioCard from '@/components/ScenarioCard';
+import WarTab from '@/components/WarTab';
 import { useBurnerPhone } from '@/lib/store';
 import { generateMockScenario, playSound, vibrate, chainInfo } from '@/lib/utils';
 
@@ -20,7 +21,7 @@ export default function PhonePage({ params }: { params: { number: string } }) {
   } = useBurnerPhone();
   
   const [showBurnConfirm, setShowBurnConfirm] = useState(false);
-  const [activeTab, setActiveTab] = useState<'inbox' | 'contacts' | 'history'>('inbox');
+  const [activeTab, setActiveTab] = useState<'inbox' | 'war' | 'contacts' | 'history'>('inbox');
   
   const unreadCount = scenarios.filter((s) => !s.read).length;
   
@@ -156,7 +157,7 @@ export default function PhonePage({ params }: { params: { number: string } }) {
 
           {/* Navigation tabs */}
           <div className="flex border-2 border-signal-grey mb-6">
-            {(['inbox', 'contacts', 'history'] as const).map((tab) => (
+            {(['inbox', 'war', 'contacts', 'history'] as const).map((tab) => (
               <button
                 key={tab}
                 onClick={() => setActiveTab(tab)}
@@ -196,6 +197,10 @@ export default function PhonePage({ params }: { params: { number: string } }) {
                   ))
                 )}
               </>
+            )}
+
+            {activeTab === 'war' && (
+              <WarTab phoneNumber={phoneNumber} />
             )}
 
             {activeTab === 'contacts' && (
