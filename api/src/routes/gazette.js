@@ -1423,3 +1423,401 @@ router.get('/prediction-stats', async (req, res) => {
     res.status(500).json({ error: err.message });
   }
 });
+
+// ═══════════════════════════════════════════════════════════════
+// 📝 USER POSTS - Paid posts with $ECH
+// ═══════════════════════════════════════════════════════════════
+
+const crypto = require('crypto');
+
+// Post pricing
+const POST_PRICES = {
+  advertisement: 50,   // per day
+  tip: 10,            // one-time
+  bounty: 0,          // user sets amount
+  announcement: 25,   // one-time
+  opinion: 20         // one-time, requires approval
+};
+
+// Auto-approve types (no moderation needed)
+const AUTO_APPROVE_TYPES = ['advertisement', 'tip', 'bounty', 'announcement'];
+
+// POST /api/gazette/posts - Create a new post (returns confirmation token)
+router.post('/posts', async (req, res) => {
+  try {
+    const { wallet_id, type, title, content, duration_days = 1, bounty_amount = 0 } = req.body;
+
+    if (!wallet_id || !type || !content) {
+      return res.status(400).json({ error: 'wallet_id, type, and content required' });
+    }
+
+    if (!POST_PRICES.hasOwnProperty(type)) {
+      return res.status(400).json({ error: `Invalid type. Valid types: ${Object.keys(POST_PRICES).join(', ')}` });
+    }
+
+    // Calculate cost
+    let totalCost = POST_PRICES[type];
+    if (type === 'advertisement') {
+      totalCost = POST_PRICES[type] * Math.max(1, duration_days);
+    } else if (type === 'bounty') {
+      if (bounty_amount < 10) {
+        return res.status(400).json({ error: 'Bounty amount must be at least 10 $ECH' });
+      }
+      totalCost = bounty_amount;
+    }
+
+    // Check wallet balance
+    const { rows: [wallet] } = await pool.query(
+      'SELECT balance FROM wallets WHERE id = $1',
+      [wallet_id]
+    );
+
+    if (!wallet || parseFloat(wallet.balance) < totalCost) {
+      return res.status(400).json({
+        error: `Insufficient balance. Need ${totalCost} $ECH, have ${wallet?.balance || 0}`,
+        cost: totalCost,
+        balance: parseFloat(wallet?.balance || 0)
+      });
+    }
+
+    // Generate confirmation token
+    const token = crypto.randomBytes(32).toString('hex');
+    const expiresAt = new Date(Date.now() + 15 * 60 * 1000); // 15 min
+
+    // Store pending confirmation
+    await pool.query(`
+      INSERT INTO gazette_post_confirmations (token, wallet_id, post_data, total_cost, expires_at)
+      VALUES ($1, $2, $3, $4, $5)
+    `, [token, wallet_id, JSON.stringify({ type, title, content, duration_days, bounty_amount }), totalCost, expiresAt]);
+
+    res.json({
+      success: true,
+      cost: totalCost,
+      type,
+      duration_days: type === 'advertisement' ? duration_days : null,
+      confirm_token: token,
+      confirm_url: `/api/gazette/posts/confirm/${token}`,
+      expires_in_minutes: 15,
+      message: `Confirm to spend ${totalCost} $ECH on this ${type}`
+    });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// POST /api/gazette/posts/confirm/:token - Confirm and pay for post
+router.post('/posts/confirm/:token', async (req, res) => {
+  const { token } = req.params;
+
+  const client = await pool.connect();
+  try {
+    await client.query('BEGIN');
+
+    // Get and lock confirmation
+    const { rows: [confirmation] } = await client.query(`
+      SELECT * FROM gazette_post_confirmations
+      WHERE token = $1 AND confirmed = false AND expires_at > NOW()
+      FOR UPDATE
+    `, [token]);
+
+    if (!confirmation) {
+      throw new Error('Invalid or expired confirmation token');
+    }
+
+    const postData = confirmation.post_data;
+    const { type, title, content, duration_days, bounty_amount } = postData;
+
+    // Spend $ECH
+    await spendEch(
+      confirmation.wallet_id,
+      confirmation.total_cost,
+      `gazette_post_${type}`,
+      `Gazette ${type}: ${title || content.slice(0, 30)}...`
+    );
+
+    // Calculate expiration
+    const expiresAt = type === 'advertisement'
+      ? new Date(Date.now() + duration_days * 24 * 60 * 60 * 1000)
+      : null;
+
+    // Determine initial status
+    const initialStatus = AUTO_APPROVE_TYPES.includes(type) ? 'active' : 'pending';
+
+    // Create post
+    const { rows: [post] } = await client.query(`
+      INSERT INTO gazette_user_posts (
+        wallet_id, type, title, content, ech_paid,
+        bounty_amount, duration_days, expires_at, status
+      ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
+      RETURNING *
+    `, [
+      confirmation.wallet_id, type, title, content, confirmation.total_cost,
+      bounty_amount || 0, duration_days, expiresAt, initialStatus
+    ]);
+
+    // Mark confirmation as used
+    await client.query(`
+      UPDATE gazette_post_confirmations SET confirmed = true WHERE id = $1
+    `, [confirmation.id]);
+
+    await client.query('COMMIT');
+
+    res.json({
+      success: true,
+      post,
+      ech_spent: confirmation.total_cost,
+      status: initialStatus,
+      message: initialStatus === 'active'
+        ? 'Your post is now live!'
+        : 'Your post is pending review'
+    });
+  } catch (err) {
+    await client.query('ROLLBACK');
+    res.status(400).json({ error: err.message });
+  } finally {
+    client.release();
+  }
+});
+
+// GET /api/gazette/posts - Get active posts (optionally by type)
+router.get('/posts', async (req, res) => {
+  try {
+    const { type, limit = 20 } = req.query;
+
+    let query = `
+      SELECT
+        p.*,
+        w.username,
+        w.address as wallet_address
+      FROM gazette_user_posts p
+      JOIN wallets w ON p.wallet_id = w.id
+      WHERE p.status = 'active'
+        AND (p.expires_at IS NULL OR p.expires_at > NOW())
+    `;
+    const params = [];
+
+    if (type) {
+      params.push(type);
+      query += ` AND p.type = $${params.length}`;
+    }
+
+    params.push(parseInt(limit));
+    query += ` ORDER BY p.created_at DESC LIMIT $${params.length}`;
+
+    const { rows } = await pool.query(query, params);
+
+    // Update view counts
+    if (rows.length > 0) {
+      const ids = rows.map(r => r.id);
+      await pool.query(`
+        UPDATE gazette_user_posts SET views = views + 1 WHERE id = ANY($1)
+      `, [ids]);
+    }
+
+    res.json(rows);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// GET /api/gazette/posts/my - Get user's own posts
+router.get('/posts/my', async (req, res) => {
+  try {
+    const { wallet_id } = req.query;
+
+    if (!wallet_id) {
+      return res.status(400).json({ error: 'wallet_id required' });
+    }
+
+    const { rows } = await pool.query(`
+      SELECT * FROM gazette_user_posts
+      WHERE wallet_id = $1
+      ORDER BY created_at DESC
+    `, [wallet_id]);
+
+    res.json(rows);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// GET /api/gazette/posts/prices - Get post pricing
+router.get('/posts/prices', (req, res) => {
+  res.json({
+    prices: POST_PRICES,
+    auto_approve: AUTO_APPROVE_TYPES,
+    notes: {
+      advertisement: 'Price is per day',
+      bounty: 'You set the bounty amount (min 10 $ECH)',
+      opinion: 'Requires moderator approval'
+    }
+  });
+});
+
+// POST /api/gazette/posts/:id/click - Track click
+router.post('/posts/:id/click', async (req, res) => {
+  try {
+    const { id } = req.params;
+    await pool.query(`
+      UPDATE gazette_user_posts SET clicks = clicks + 1 WHERE id = $1
+    `, [id]);
+    res.json({ success: true });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// POST /api/gazette/bounties/:id/claim - Claim a bounty
+router.post('/bounties/:id/claim', async (req, res) => {
+  const { id } = req.params;
+  const { wallet_id, proof } = req.body;
+
+  if (!wallet_id || !proof) {
+    return res.status(400).json({ error: 'wallet_id and proof required' });
+  }
+
+  const client = await pool.connect();
+  try {
+    await client.query('BEGIN');
+
+    // Get bounty
+    const { rows: [bounty] } = await client.query(`
+      SELECT * FROM gazette_user_posts
+      WHERE id = $1 AND type = 'bounty' AND status = 'active'
+      FOR UPDATE
+    `, [id]);
+
+    if (!bounty) {
+      throw new Error('Bounty not found or not active');
+    }
+
+    if (bounty.bounty_claimed_by) {
+      throw new Error('Bounty already claimed');
+    }
+
+    // Mark as claimed (pending verification)
+    await client.query(`
+      UPDATE gazette_user_posts
+      SET bounty_claimed_by = $1, bounty_claimed_at = NOW(), status = 'pending'
+      WHERE id = $2
+    `, [wallet_id, id]);
+
+    await client.query('COMMIT');
+
+    res.json({
+      success: true,
+      message: 'Bounty claim submitted. Awaiting verification.',
+      bounty_amount: bounty.bounty_amount
+    });
+  } catch (err) {
+    await client.query('ROLLBACK');
+    res.status(400).json({ error: err.message });
+  } finally {
+    client.release();
+  }
+});
+
+// POST /api/gazette/bounties/:id/approve - Approve bounty claim (admin)
+router.post('/bounties/:id/approve', async (req, res) => {
+  const { id } = req.params;
+
+  const client = await pool.connect();
+  try {
+    await client.query('BEGIN');
+
+    // Get bounty
+    const { rows: [bounty] } = await client.query(`
+      SELECT * FROM gazette_user_posts
+      WHERE id = $1 AND type = 'bounty' AND bounty_claimed_by IS NOT NULL
+      FOR UPDATE
+    `, [id]);
+
+    if (!bounty) {
+      throw new Error('Bounty not found or not claimed');
+    }
+
+    // Pay out bounty
+    await addEch(
+      bounty.bounty_claimed_by,
+      bounty.bounty_amount,
+      'bounty_reward',
+      `Bounty reward: ${bounty.title || 'Bounty #' + bounty.id}`
+    );
+
+    // Mark as completed
+    await client.query(`
+      UPDATE gazette_user_posts SET status = 'completed' WHERE id = $1
+    `, [id]);
+
+    await client.query('COMMIT');
+
+    res.json({
+      success: true,
+      message: 'Bounty approved and paid out',
+      amount_paid: bounty.bounty_amount,
+      paid_to: bounty.bounty_claimed_by
+    });
+  } catch (err) {
+    await client.query('ROLLBACK');
+    res.status(400).json({ error: err.message });
+  } finally {
+    client.release();
+  }
+});
+
+// POST /api/gazette/posts/:id/approve - Approve pending post (admin)
+router.post('/posts/:id/approve', async (req, res) => {
+  try {
+    const { id } = req.params;
+
+    const { rows: [post] } = await pool.query(`
+      UPDATE gazette_user_posts
+      SET status = 'active', approved_at = NOW()
+      WHERE id = $1 AND status = 'pending'
+      RETURNING *
+    `, [id]);
+
+    if (!post) {
+      return res.status(404).json({ error: 'Post not found or not pending' });
+    }
+
+    res.json({ success: true, post });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// POST /api/gazette/posts/:id/reject - Reject pending post (admin)
+router.post('/posts/:id/reject', async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { reason } = req.body;
+
+    const { rows: [post] } = await pool.query(`
+      UPDATE gazette_user_posts
+      SET status = 'rejected', rejected_reason = $2
+      WHERE id = $1 AND status = 'pending'
+      RETURNING *
+    `, [id, reason || 'No reason provided']);
+
+    if (!post) {
+      return res.status(404).json({ error: 'Post not found or not pending' });
+    }
+
+    // Refund $ECH for rejected posts
+    await addEch(
+      post.wallet_id,
+      post.ech_paid,
+      'post_refund',
+      `Refund for rejected ${post.type}`
+    );
+
+    res.json({
+      success: true,
+      post,
+      refunded: post.ech_paid
+    });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
