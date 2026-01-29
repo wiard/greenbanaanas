@@ -807,22 +807,25 @@ const styles = {
 
   main: { maxWidth: 'var(--content-max-width)', margin: '0 auto', padding: 'var(--space-lg)' },
 
-  // Lead with Sidebar Layout - RELATIVE container for absolute sidebar
+  // Lead with Sidebar Layout - RELATIVE container, overflow hidden clips sidebar
   leadWrapper: {
-    position: 'relative',  // Container for absolute sidebar
+    position: 'relative',
     borderBottom: 'var(--border-thick)',
     paddingBottom: 'var(--space-md)',
-    paddingRight: 'calc(var(--sidebar-width) + var(--space-lg))',  // Make room for sidebar
+    paddingRight: 'calc(var(--sidebar-width) + var(--space-lg))',
     marginBottom: 0,
-    minHeight: 'auto'
+    overflow: 'hidden'  // Sidebar can't extend beyond this container
   },
-  // Filler Zone - NO GAPS between components
+  // Filler Zone - above any overflow, has background to cover
   fillerZone: {
+    position: 'relative',
+    zIndex: 10,
     display: 'flex',
     flexDirection: 'column',
     gap: 0,
     margin: 0,
-    padding: 0
+    padding: 0,
+    background: 'var(--bg-paper)'  // Covers any sidebar overflow
   },
   leadHeader: {
     marginBottom: 'var(--space-md)'
@@ -850,14 +853,16 @@ const styles = {
   continueLink: { color: 'var(--text-primary)', fontWeight: 600 },
   ceoTag: { fontStyle: 'italic' },
 
-  // Manifesto Banner - compact, no excessive margins
+  // Manifesto Banner - above sidebar overflow
   manifestoBanner: {
+    position: 'relative',
+    zIndex: 10,
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: 'var(--space-lg)',
     padding: 'var(--space-md) var(--space-lg)',
-    margin: '0 0 var(--space-md) 0',  // Minimal margin
+    margin: '0 0 var(--space-md) 0',
     background: 'var(--bg-secondary)',
     borderTop: 'var(--border-thin)',
     borderBottom: 'var(--border-thin)',
@@ -906,11 +911,14 @@ const styles = {
     color: 'var(--text-primary)'
   },
 
-  // Star Article Section - consistent spacing
+  // Star Article Section - above sidebar overflow
   starSection: {
+    position: 'relative',
+    zIndex: 10,
+    background: 'var(--bg-paper)',
     borderBottom: 'var(--border-thick)',
     paddingBottom: 'var(--space-md)',
-    marginBottom: 'var(--space-md)'  // Reduced from lg
+    marginBottom: 'var(--space-md)'
   },
   starLabel: {
     display: 'flex',
