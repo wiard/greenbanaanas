@@ -265,15 +265,19 @@ router.get('/market-sentiment', async (req, res) => {
 // GET /api/gazette/market-legends - Epic stock narratives
 router.get('/market-legends', async (req, res) => {
   try {
-    const { limit = 5, type, ticker } = req.query;
+    const { limit = 5, type, ticker, featured } = req.query;
 
     let query = `
       SELECT
         id, ticker, story_type, headline, narrative, move,
         ceo_name, ceo_alias, sentiment, entities, category,
-        price, volume_ratio, created_at
+        price, volume_ratio, location, tension, is_featured,
+        logo_url, header_image, article_type, access_level, perspective,
+        ech_cost_burner, ech_cost_common, release_burner, release_common,
+        parent_id, created_at
       FROM market_legends
       WHERE created_at > NOW() - INTERVAL '48 hours'
+        AND (article_type = 'market_legend' OR article_type IS NULL)
     `;
     const params = [];
     let paramCount = 0;
@@ -290,8 +294,12 @@ router.get('/market-legends', async (req, res) => {
       params.push(ticker.toUpperCase());
     }
 
+    if (featured === 'true') {
+      query += ` AND is_featured = true`;
+    }
+
     paramCount++;
-    query += ` ORDER BY created_at DESC LIMIT $${paramCount}`;
+    query += ` ORDER BY is_featured DESC, created_at DESC LIMIT $${paramCount}`;
     params.push(parseInt(limit));
 
     const { rows } = await pool.query(query, params);
@@ -308,12 +316,350 @@ router.get('/market-legends', async (req, res) => {
       sentiment: row.sentiment,
       entities: row.entities || [],
       category: row.category,
-      price: parseFloat(row.price),
-      volume_ratio: parseFloat(row.volume_ratio),
+      price: parseFloat(row.price) || 0,
+      volume_ratio: parseFloat(row.volume_ratio) || 0,
+      location: row.location || 'Unknown',
+      tension: row.tension || 50,
+      is_featured: row.is_featured || false,
+      logo_url: row.logo_url || null,
+      header_image: row.header_image || null,
+      // Article ecosystem fields
+      article_type: row.article_type || 'market_legend',
+      access_level: row.access_level || 'all',
+      perspective: row.perspective || 'neutral',
+      ech_cost_burner: row.ech_cost_burner || 0,
+      ech_cost_common: row.ech_cost_common || 0,
+      release_burner: row.release_burner || null,
+      release_common: row.release_common || null,
+      parent_id: row.parent_id || null,
       created_at: row.created_at
     }));
 
     res.json(legends);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// GET /api/gazette/market-legend/:id - Single market legend by ID
+router.get('/market-legend/:id', async (req, res) => {
+  try {
+    const { id } = req.params;
+
+    const { rows } = await pool.query(`
+      SELECT
+        id, ticker, story_type, headline, narrative, move,
+        ceo_name, ceo_alias, sentiment, entities, category,
+        price, volume_ratio, location, tension, is_featured,
+        logo_url, header_image, article_type, access_level, perspective,
+        ech_cost_burner, ech_cost_common, release_burner, release_common,
+        parent_id, created_at
+      FROM market_legends
+      WHERE id = $1
+    `, [id]);
+
+    if (rows.length === 0) {
+      return res.status(404).json({ error: 'Article not found' });
+    }
+
+    const row = rows[0];
+    const legend = {
+      id: row.id,
+      ticker: row.ticker,
+      story_type: row.story_type,
+      headline: row.headline,
+      narrative: row.narrative,
+      move: row.move,
+      ceo: row.ceo_name ? { name: row.ceo_name, alias: row.ceo_alias } : null,
+      sentiment: row.sentiment,
+      entities: row.entities || [],
+      category: row.category,
+      price: parseFloat(row.price) || 0,
+      volume_ratio: parseFloat(row.volume_ratio) || 0,
+      location: row.location || 'Unknown',
+      tension: row.tension || 50,
+      is_featured: row.is_featured || false,
+      logo_url: row.logo_url || null,
+      header_image: row.header_image || null,
+      article_type: row.article_type || 'market_legend',
+      access_level: row.access_level || 'all',
+      perspective: row.perspective || 'neutral',
+      ech_cost_burner: row.ech_cost_burner || 0,
+      ech_cost_common: row.ech_cost_common || 0,
+      release_burner: row.release_burner,
+      release_common: row.release_common,
+      parent_id: row.parent_id,
+      created_at: row.created_at
+    };
+
+    res.json(legend);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// GET /api/gazette/articles - All articles with filtering
+router.get('/articles', async (req, res) => {
+  try {
+    const {
+      limit = 20,
+      type,           // article_type filter
+      perspective,    // blob, arb, neutral, insider
+      access,         // burner, common, all
+      ticker
+    } = req.query;
+
+    let query = `
+      SELECT
+        id, ticker, story_type, headline, narrative, move,
+        ceo_name, ceo_alias, sentiment, entities, category,
+        price, volume_ratio, location, tension, is_featured,
+        logo_url, header_image, article_type, access_level, perspective,
+        ech_cost_burner, ech_cost_common, release_burner, release_common,
+        parent_id, created_at
+      FROM market_legends
+      WHERE created_at > NOW() - INTERVAL '7 days'
+    `;
+    const params = [];
+    let paramCount = 0;
+
+    if (type) {
+      paramCount++;
+      query += ` AND article_type = $${paramCount}`;
+      params.push(type);
+    }
+
+    if (perspective) {
+      paramCount++;
+      query += ` AND perspective = $${paramCount}`;
+      params.push(perspective);
+    }
+
+    if (access) {
+      paramCount++;
+      query += ` AND access_level = $${paramCount}`;
+      params.push(access);
+    }
+
+    if (ticker) {
+      paramCount++;
+      query += ` AND ticker = $${paramCount}`;
+      params.push(ticker.toUpperCase());
+    }
+
+    paramCount++;
+    query += ` ORDER BY created_at DESC LIMIT $${paramCount}`;
+    params.push(parseInt(limit));
+
+    const { rows } = await pool.query(query, params);
+
+    const articles = rows.map(row => ({
+      id: row.id,
+      ticker: row.ticker,
+      story_type: row.story_type,
+      headline: row.headline,
+      narrative: row.narrative,
+      move: row.move,
+      ceo: row.ceo_name ? { name: row.ceo_name, alias: row.ceo_alias } : null,
+      sentiment: row.sentiment,
+      entities: row.entities || [],
+      category: row.category,
+      price: parseFloat(row.price) || 0,
+      volume_ratio: parseFloat(row.volume_ratio) || 0,
+      location: row.location || 'Unknown',
+      tension: row.tension || 50,
+      is_featured: row.is_featured || false,
+      logo_url: row.logo_url,
+      header_image: row.header_image,
+      article_type: row.article_type || 'market_legend',
+      access_level: row.access_level || 'all',
+      perspective: row.perspective || 'neutral',
+      ech_cost_burner: row.ech_cost_burner || 0,
+      ech_cost_common: row.ech_cost_common || 0,
+      release_burner: row.release_burner,
+      release_common: row.release_common,
+      parent_id: row.parent_id,
+      created_at: row.created_at
+    }));
+
+    res.json(articles);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// GET /api/gazette/accessible - Articles user can see based on phone type
+router.get('/accessible', async (req, res) => {
+  try {
+    const { user_id, phone_type = 'common', limit = 20 } = req.query;
+    const now = new Date().toISOString();
+
+    // Determine which articles are visible based on phone type
+    let releaseColumn = phone_type === 'burner' ? 'release_burner' : 'release_common';
+    let costColumn = phone_type === 'burner' ? 'ech_cost_burner' : 'ech_cost_common';
+
+    let query = `
+      SELECT
+        id, ticker, story_type, headline,
+        CASE WHEN access_level = 'burner' AND $1 != 'burner'
+             THEN LEFT(narrative, 100) || '... [BURNER EXCLUSIVE]'
+             ELSE narrative END as narrative,
+        move, ceo_name, ceo_alias, sentiment, entities, category,
+        price, volume_ratio, location, tension, is_featured,
+        logo_url, header_image, article_type, access_level, perspective,
+        ${costColumn} as ech_cost,
+        ${releaseColumn} as release_time,
+        parent_id, created_at,
+        CASE WHEN access_level = 'burner' AND $1 != 'burner' THEN true ELSE false END as locked
+      FROM market_legends
+      WHERE ${releaseColumn} <= $2
+      ORDER BY created_at DESC
+      LIMIT $3
+    `;
+
+    const { rows } = await pool.query(query, [phone_type, now, parseInt(limit)]);
+
+    // If user_id provided, mark which articles they've read
+    let readArticles = [];
+    if (user_id) {
+      const readResult = await pool.query(
+        'SELECT article_id FROM user_article_reads WHERE user_id = $1',
+        [user_id]
+      );
+      readArticles = readResult.rows.map(r => r.article_id);
+    }
+
+    const articles = rows.map(row => ({
+      id: row.id,
+      ticker: row.ticker,
+      story_type: row.story_type,
+      headline: row.headline,
+      narrative: row.narrative,
+      move: row.move,
+      ceo: row.ceo_name ? { name: row.ceo_name, alias: row.ceo_alias } : null,
+      sentiment: row.sentiment,
+      category: row.category,
+      article_type: row.article_type,
+      access_level: row.access_level,
+      perspective: row.perspective,
+      ech_cost: row.ech_cost,
+      locked: row.locked,
+      read: readArticles.includes(row.id),
+      logo_url: row.logo_url,
+      header_image: row.header_image,
+      created_at: row.created_at
+    }));
+
+    res.json({
+      phone_type,
+      articles,
+      count: articles.length
+    });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// POST /api/gazette/read/:article_id - Mark article as read (deduct $ECH if needed)
+router.post('/read/:article_id', async (req, res) => {
+  try {
+    const { article_id } = req.params;
+    const { user_id, phone_type = 'common' } = req.body;
+
+    if (!user_id) {
+      return res.status(400).json({ error: 'user_id required' });
+    }
+
+    // Get article info
+    const articleResult = await pool.query(
+      'SELECT access_level, ech_cost_burner, ech_cost_common FROM market_legends WHERE id = $1',
+      [article_id]
+    );
+
+    if (articleResult.rows.length === 0) {
+      return res.status(404).json({ error: 'Article not found' });
+    }
+
+    const article = articleResult.rows[0];
+    const echCost = phone_type === 'burner' ? article.ech_cost_burner : article.ech_cost_common;
+
+    // Check if already read
+    const readCheck = await pool.query(
+      'SELECT id FROM user_article_reads WHERE user_id = $1 AND article_id = $2',
+      [user_id, article_id]
+    );
+
+    if (readCheck.rows.length > 0) {
+      return res.json({ success: true, message: 'Already read', ech_charged: 0 });
+    }
+
+    // Check if user has enough $ECH (would need wallet integration)
+    // For now, just record the read
+    await pool.query(
+      'INSERT INTO user_article_reads (user_id, article_id, ech_paid) VALUES ($1, $2, $3)',
+      [user_id, article_id, echCost]
+    );
+
+    res.json({
+      success: true,
+      article_id: parseInt(article_id),
+      ech_charged: echCost,
+      message: echCost > 0 ? `Charged ${echCost} $ECH` : 'Free article'
+    });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// GET /api/gazette/blob-reports - All Blob perspective articles
+router.get('/blob-reports', async (req, res) => {
+  try {
+    const { limit = 10 } = req.query;
+    const { rows } = await pool.query(`
+      SELECT * FROM market_legends
+      WHERE article_type = 'blob_report' OR perspective = 'blob'
+      ORDER BY created_at DESC LIMIT $1
+    `, [parseInt(limit)]);
+    res.json(rows);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// GET /api/gazette/arb-alerts - All Arb perspective articles
+router.get('/arb-alerts', async (req, res) => {
+  try {
+    const { limit = 10 } = req.query;
+    const { rows } = await pool.query(`
+      SELECT * FROM market_legends
+      WHERE article_type = 'arb_alert' OR perspective = 'arb'
+      ORDER BY created_at DESC LIMIT $1
+    `, [parseInt(limit)]);
+    res.json(rows);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// GET /api/gazette/burner-exclusives - Burner Phone only content
+router.get('/burner-exclusives', async (req, res) => {
+  try {
+    const { limit = 10, phone_type = 'common' } = req.query;
+
+    if (phone_type !== 'burner') {
+      return res.json({
+        message: 'Burner Phone required for this content',
+        locked: true,
+        preview: []
+      });
+    }
+
+    const { rows } = await pool.query(`
+      SELECT * FROM market_legends
+      WHERE access_level = 'burner' OR article_type = 'burner_exclusive'
+      ORDER BY created_at DESC LIMIT $1
+    `, [parseInt(limit)]);
+    res.json({ articles: rows, locked: false });
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
@@ -360,6 +706,48 @@ router.get('/section/:slug', async (req, res) => {
     `, [req.params.slug]);
     
     res.json({ section, posts, ads });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// GET /api/gazette/post/:id - Get a single post by ID
+router.get('/post/:id', async (req, res) => {
+  try {
+    const { id } = req.params;
+
+    const { rows } = await pool.query(`
+      SELECT
+        p.*,
+        w.username as author_name,
+        s.name as section_name,
+        s.slug as section_slug,
+        json_build_object('id', s.id, 'name', s.name, 'slug', s.slug) as section
+      FROM gazette_posts p
+      LEFT JOIN wallets w ON p.author_wallet = w.address
+      LEFT JOIN gazette_sections s ON p.section_id = s.id
+      WHERE p.id = $1
+    `, [id]);
+
+    if (rows.length === 0) {
+      return res.status(404).json({ error: 'Post not found' });
+    }
+
+    const post = rows[0];
+    res.json({
+      id: post.id,
+      title: post.title,
+      content: post.content,
+      image_url: post.image_url,
+      author_wallet: post.author_wallet,
+      author_name: post.author_name || 'Anonymous',
+      section: post.section,
+      post_type: post.post_type,
+      likes: post.likes || 0,
+      views: post.views || 0,
+      is_featured: post.is_featured || false,
+      created_at: post.created_at
+    });
   } catch (err) {
     res.status(500).json({ error: err.message });
   }

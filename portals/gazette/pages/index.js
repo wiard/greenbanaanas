@@ -1,7 +1,16 @@
 import { useState, useEffect } from 'react';
 import Head from 'next/head';
+import Link from 'next/link';
 import AuthModal from '../components/AuthModal';
 import UserMenu from '../components/UserMenu';
+
+// Article type configuration
+const ARTICLE_TYPE_CONFIG = {
+  market_legend: { icon: '📈', label: 'MARKET', color: '#1a1a1a' },
+  blob_report: { icon: '🟢', label: 'BLOB REPORT', color: '#16a34a' },
+  arb_alert: { icon: '🔴', label: 'ARB ALERT', color: '#dc2626' },
+  burner_exclusive: { icon: '📱', label: 'BURNER ONLY', color: '#7c3aed' }
+};
 
 export default function Gazette() {
   const [news, setNews] = useState([]);
@@ -11,12 +20,50 @@ export default function Gazette() {
   const [marketLegends, setMarketLegends] = useState([]);
   const [user, setUser] = useState(null);
   const [showAuth, setShowAuth] = useState(false);
+  const [userPhoneType, setUserPhoneType] = useState('common'); // 'burner' or 'common'
+
+  // Helper: Check if user has access to article
+  const hasAccess = (article) => {
+    if (!article.access_level || article.access_level === 'all') return true;
+    if (article.access_level === 'burner' && userPhoneType === 'burner') return true;
+    if (article.access_level === 'common') return true;
+    return false;
+  };
+
+  // Helper: Get $ECH cost for article based on phone type
+  const getEchCost = (article) => {
+    if (userPhoneType === 'burner') {
+      return article.ech_cost_burner || 0;
+    }
+    return article.ech_cost_common || 0;
+  };
+
+  // Helper: Check if article is early access for burner users
+  const isEarlyAccess = (article) => {
+    if (userPhoneType !== 'burner') return false;
+    if (!article.release_burner || !article.release_common) return false;
+    const now = new Date();
+    const burnerRelease = new Date(article.release_burner);
+    const commonRelease = new Date(article.release_common);
+    return now >= burnerRelease && now < commonRelease;
+  };
+
+  // Helper: Get article type config
+  const getTypeConfig = (article) => {
+    return ARTICLE_TYPE_CONFIG[article.article_type] || ARTICLE_TYPE_CONFIG.market_legend;
+  };
 
   useEffect(() => {
     // Check for existing user
     const stored = localStorage.getItem('ech_user');
     if (stored) {
       setUser(JSON.parse(stored));
+    }
+
+    // Check phone type
+    const phoneType = localStorage.getItem('ech_phone_type');
+    if (phoneType) {
+      setUserPhoneType(phoneType);
     }
 
     // Fetch content
@@ -37,10 +84,19 @@ export default function Gazette() {
     fetch('https://api.greenbanaanas.com/api/gazette/market-sentiment')
       .then(r => r.json()).then(setMarketSentiment).catch(() => null);
 
-    // Fetch Market Legends
-    fetch('https://api.greenbanaanas.com/api/gazette/market-legends?limit=4')
+    // Fetch Market Legends (for main stories)
+    fetch('https://api.greenbanaanas.com/api/gazette/market-legends?limit=6')
       .then(r => r.json()).then(setMarketLegends).catch(() => []);
   }, []);
+
+  // Get lead story - prefer market legend, fallback to scene
+  const leadStory = marketLegends[0] || news[0];
+  const isLeadLegend = marketLegends.length > 0;
+
+  // Get secondary stories - prefer legends, fallback to scenes
+  const secondaryStories = marketLegends.length > 1
+    ? marketLegends.slice(1, 4)
+    : news.slice(1, 4);
 
   const handleLogin = (userData) => {
     setUser(userData);
@@ -80,38 +136,186 @@ export default function Gazette() {
         </header>
 
         <main style={styles.main}>
-          {/* LEAD STORY */}
-          {news[0] && (
+          {/* LEAD STORY - Market Legend or Scene */}
+          {leadStory && (
             <article style={styles.leadArticle}>
-              <a href={`/story/${news[0].id}`} style={styles.leadLink}>
-                <h2 style={styles.leadHeadline}>{news[0].title}</h2>
-              </a>
+              {isLeadLegend && (
+                <div style={styles.leadBadges}>
+                  {/* Article Type Badge */}
+                  {leadStory.article_type && leadStory.article_type !== 'market_legend' && (
+                    <span style={{
+                      ...styles.articleTypeBadge,
+                      background: getTypeConfig(leadStory).color
+                    }}>
+                      {getTypeConfig(leadStory).icon} {getTypeConfig(leadStory).label}
+                    </span>
+                  )}
+                  {/* Early Access Badge */}
+                  {isEarlyAccess(leadStory) && (
+                    <span style={styles.earlyAccessBadge}>⚡ EARLY ACCESS</span>
+                  )}
+                  {/* Access Lock */}
+                  {!hasAccess(leadStory) && (
+                    <span style={styles.lockedBadge}>🔒 BURNER ONLY</span>
+                  )}
+                  {leadStory.logo_url && (
+                    <img
+                      src={leadStory.logo_url}
+                      alt={leadStory.ticker}
+                      style={styles.tickerLogo}
+                      onError={(e) => e.target.style.display = 'none'}
+                    />
+                  )}
+                  <span style={{
+                    ...styles.tickerBadge,
+                    background: leadStory.sentiment === 'bullish' ? '#16a34a' : '#dc2626'
+                  }}>
+                    ${leadStory.ticker}
+                  </span>
+                  <span style={{
+                    ...styles.moveBadge,
+                    color: leadStory.sentiment === 'bullish' ? '#16a34a' : '#dc2626'
+                  }}>
+                    {leadStory.move}
+                  </span>
+                  <span style={styles.storyTypeBadge}>
+                    {leadStory.story_type === 'burner_phone_alert' ? '📱 BURNER ALERT' :
+                     leadStory.story_type === 'winners_circle' ? '🏆 RISE' :
+                     leadStory.story_type === 'losers_lament' ? '💀 FALL' : '⚔️ BATTLE'}
+                  </span>
+                  {/* $ECH Cost Badge */}
+                  {getEchCost(leadStory) > 0 && (
+                    <span style={styles.echCostBadge}>
+                      💰 {getEchCost(leadStory)} $ECH
+                    </span>
+                  )}
+                  {/* Perspective Badge */}
+                  {leadStory.perspective && leadStory.perspective !== 'neutral' && (
+                    <span style={{
+                      ...styles.perspectiveBadge,
+                      background: leadStory.perspective === 'blob' ? '#16a34a' :
+                                  leadStory.perspective === 'arb' ? '#dc2626' : '#7c3aed'
+                    }}>
+                      {leadStory.perspective === 'blob' ? '🟢 BLOB VIEW' :
+                       leadStory.perspective === 'arb' ? '🔴 ARB VIEW' : '👁️ INSIDER'}
+                    </span>
+                  )}
+                </div>
+              )}
+              <Link href={isLeadLegend ? `/article/legend-${leadStory.id}` : `/story/${leadStory.id}`} style={styles.articleLink}>
+                <h2 style={styles.leadHeadline}>
+                  {isLeadLegend ? leadStory.headline : leadStory.title}
+                </h2>
+              </Link>
               <div style={styles.leadBody}>
+                {isLeadLegend && leadStory.header_image && (
+                  <img
+                    src={leadStory.header_image}
+                    alt={leadStory.headline}
+                    style={styles.floatImage}
+                    onError={(e) => e.target.style.display = 'none'}
+                  />
+                )}
                 <p style={styles.leadText}>
-                  <span style={styles.dropCap}>{news[0].narrative?.[0]}</span>
-                  {news[0].narrative?.slice(1, 500)}...
+                  <span style={styles.dropCap}>
+                    {(isLeadLegend ? leadStory.narrative : leadStory.narrative)?.[0]}
+                  </span>
+                  {(isLeadLegend ? leadStory.narrative : leadStory.narrative)?.slice(1)}
                 </p>
                 <div style={styles.leadMeta}>
-                  <span>📍 {news[0].location_name}</span>
-                  <span>🔥 Tension: {Math.round(news[0].tension * 100)}%</span>
-                  <a href={`/story/${news[0].id}`} style={styles.continueLink}>Continue reading →</a>
+                  <span>📍 {isLeadLegend ? leadStory.location : leadStory.location_name}</span>
+                  <span>🔥 Tension: {isLeadLegend ? leadStory.tension : Math.round((leadStory.tension || 0.5) * 100)}%</span>
+                  {isLeadLegend && leadStory.ceo && (
+                    <span style={styles.ceoTag}>👤 {leadStory.ceo.alias}</span>
+                  )}
                 </div>
               </div>
             </article>
           )}
 
-          {/* SECONDARY HEADLINES */}
+          {/* SECONDARY HEADLINES - Market Legends or Scenes */}
           <div style={styles.secondaryRow}>
-            {news.slice(1, 4).map(story => (
-              <article key={story.id} style={styles.secondaryArticle}>
-                <span style={styles.secondaryMood}>{story.mood}</span>
-                <a href={`/story/${story.id}`} style={styles.secondaryLink}>
-                  <h3 style={styles.secondaryHeadline}>{story.title}</h3>
-                </a>
-                <p style={styles.secondaryText}>{story.narrative?.slice(0, 150)}...</p>
-                <span style={styles.secondaryMeta}>📍 {story.location_name}</span>
-              </article>
-            ))}
+            {secondaryStories.map((story, idx) => {
+              const isLegend = story.ticker !== undefined;
+              return (
+                <article key={story.id || idx} style={styles.secondaryArticle}>
+                  {isLegend ? (
+                    <>
+                      <div style={styles.secondaryBadgeRow}>
+                        {/* Article Type Icon */}
+                        {story.article_type && story.article_type !== 'market_legend' && (
+                          <span style={{
+                            ...styles.miniArticleTypeBadge,
+                            background: getTypeConfig(story).color
+                          }}>
+                            {getTypeConfig(story).icon}
+                          </span>
+                        )}
+                        {/* Early Access */}
+                        {isEarlyAccess(story) && (
+                          <span style={styles.miniEarlyBadge}>⚡</span>
+                        )}
+                        {/* Locked */}
+                        {!hasAccess(story) && (
+                          <span style={styles.miniLockedBadge}>🔒</span>
+                        )}
+                        {story.logo_url && (
+                          <img
+                            src={story.logo_url}
+                            alt={story.ticker}
+                            style={styles.miniTickerLogo}
+                            onError={(e) => e.target.style.display = 'none'}
+                          />
+                        )}
+                        <span style={{
+                          ...styles.miniTickerBadge,
+                          background: story.sentiment === 'bullish' ? '#16a34a' : '#dc2626'
+                        }}>
+                          ${story.ticker} {story.move}
+                        </span>
+                        <span style={styles.miniTypeBadge}>
+                          {story.story_type === 'burner_phone_alert' ? '📱' :
+                           story.story_type === 'winners_circle' ? '🏆' :
+                           story.story_type === 'losers_lament' ? '💀' : '⚔️'}
+                        </span>
+                        {/* $ECH Cost */}
+                        {getEchCost(story) > 0 && (
+                          <span style={styles.miniEchBadge}>{getEchCost(story)}💰</span>
+                        )}
+                        {/* Perspective */}
+                        {story.perspective && story.perspective !== 'neutral' && (
+                          <span style={{
+                            ...styles.miniPerspectiveBadge,
+                            color: story.perspective === 'blob' ? '#16a34a' : '#dc2626'
+                          }}>
+                            {story.perspective === 'blob' ? '🟢' : '🔴'}
+                          </span>
+                        )}
+                      </div>
+                      <Link href={`/article/legend-${story.id}`} style={{
+                        ...styles.articleLink,
+                        opacity: hasAccess(story) ? 1 : 0.6
+                      }}>
+                        <h3 style={styles.secondaryHeadline}>{story.headline}</h3>
+                      </Link>
+                      <p style={styles.secondaryText}>{story.narrative?.slice(0, 150)}...</p>
+                      <span style={styles.secondaryMeta}>
+                        📍 {story.location} {story.ceo && `· ${story.ceo.alias}`}
+                      </span>
+                    </>
+                  ) : (
+                    <>
+                      <span style={styles.secondaryMood}>{story.mood}</span>
+                      <Link href={`/story/${story.id}`} style={styles.articleLink}>
+                        <h3 style={styles.secondaryHeadline}>{story.title}</h3>
+                      </Link>
+                      <p style={styles.secondaryText}>{story.narrative?.slice(0, 150)}...</p>
+                      <span style={styles.secondaryMeta}>📍 {story.location_name}</span>
+                    </>
+                  )}
+                </article>
+              );
+            })}
           </div>
 
           {/* MARKET INTELLIGENCE */}
@@ -169,60 +373,6 @@ export default function Gazette() {
             </div>
           )}
 
-          {/* MARKET LEGENDS */}
-          {marketLegends.length > 0 && (
-            <div style={styles.legendsSection}>
-              <div style={styles.legendsHeader}>
-                <h3 style={styles.legendsTitle}>⚔️ MARKET LEGENDS</h3>
-                <span style={styles.legendsSubtitle}>Where fortunes are made and empires fall</span>
-              </div>
-              <div style={styles.legendsGrid}>
-                {marketLegends.map(legend => (
-                  <article
-                    key={legend.id}
-                    style={{
-                      ...styles.legendCard,
-                      borderLeftColor: legend.sentiment === 'bullish' ? '#22c55e' : '#ef4444'
-                    }}
-                  >
-                    <div style={styles.legendTop}>
-                      <span style={{
-                        ...styles.legendType,
-                        background: legend.story_type === 'burner_phone_alert' ? '#dc2626' :
-                                    legend.story_type === 'winners_circle' ? '#16a34a' :
-                                    legend.story_type === 'losers_lament' ? '#7c2d12' : '#1e40af'
-                      }}>
-                        {legend.story_type === 'burner_phone_alert' ? '📱 BURNER' :
-                         legend.story_type === 'winners_circle' ? '🏆 WINNER' :
-                         legend.story_type === 'losers_lament' ? '💀 FALLEN' : '⚔️ BATTLE'}
-                      </span>
-                      <span style={{
-                        ...styles.legendMove,
-                        color: legend.sentiment === 'bullish' ? '#22c55e' : '#ef4444'
-                      }}>
-                        {legend.move}
-                      </span>
-                    </div>
-                    <div style={styles.legendTicker}>
-                      <span style={styles.tickerSymbol}>${legend.ticker}</span>
-                      {legend.ceo && (
-                        <span style={styles.legendCeo}>{legend.ceo.alias}</span>
-                      )}
-                    </div>
-                    <h4 style={styles.legendHeadline}>{legend.headline}</h4>
-                    <p style={styles.legendNarrative}>{legend.narrative}</p>
-                    <div style={styles.legendFooter}>
-                      <span style={styles.legendPrice}>${legend.price}</span>
-                      {legend.volume_ratio > 1.5 && (
-                        <span style={styles.legendVolume}>🔥 {legend.volume_ratio}x vol</span>
-                      )}
-                    </div>
-                  </article>
-                ))}
-              </div>
-            </div>
-          )}
-
           {/* SECTION DIVIDER */}
           <div style={styles.sectionDivider}>
             <span>✦ SECTIONS ✦</span>
@@ -237,17 +387,21 @@ export default function Gazette() {
               </div>
               {(sectionPosts.financial || []).slice(0, 2).map(post => (
                 <article key={post.id} style={styles.columnArticle}>
-                  <h5 style={styles.columnHeadline}>{post.title}</h5>
+                  <Link href={`/article/post-${post.id}`} style={styles.articleLink}>
+                    <h5 style={styles.columnHeadline}>{post.title}</h5>
+                  </Link>
                   <p style={styles.columnText}>{post.content?.slice(0, 200)}...</p>
                 </article>
               ))}
-              
+
               <div style={styles.sectionHeader}>
                 <h4 style={styles.sectionTitle}>🎩 BLOCKAMOTOVERSE</h4>
               </div>
               {(sectionPosts.blockamoto || []).slice(0, 2).map(post => (
                 <article key={post.id} style={styles.columnArticle}>
-                  <h5 style={styles.columnHeadline}>{post.title}</h5>
+                  <Link href={`/article/post-${post.id}`} style={styles.articleLink}>
+                    <h5 style={styles.columnHeadline}>{post.title}</h5>
+                  </Link>
                   <p style={styles.columnText}>{post.content?.slice(0, 200)}...</p>
                 </article>
               ))}
@@ -260,17 +414,21 @@ export default function Gazette() {
               </div>
               {(sectionPosts.sports || []).slice(0, 2).map(post => (
                 <article key={post.id} style={styles.columnArticle}>
-                  <h5 style={styles.columnHeadline}>{post.title}</h5>
+                  <Link href={`/article/post-${post.id}`} style={styles.articleLink}>
+                    <h5 style={styles.columnHeadline}>{post.title}</h5>
+                  </Link>
                   <p style={styles.columnText}>{post.content?.slice(0, 250)}...</p>
                 </article>
               ))}
-              
+
               <div style={styles.sectionHeader}>
                 <h4 style={styles.sectionTitle}>🏎️ AUTOMOTOVERSE</h4>
               </div>
               {(sectionPosts.automoto || []).slice(0, 2).map(post => (
                 <article key={post.id} style={styles.columnArticle}>
-                  <h5 style={styles.columnHeadline}>{post.title}</h5>
+                  <Link href={`/article/post-${post.id}`} style={styles.articleLink}>
+                    <h5 style={styles.columnHeadline}>{post.title}</h5>
+                  </Link>
                   <p style={styles.columnText}>{post.content?.slice(0, 200)}...</p>
                 </article>
               ))}
@@ -283,11 +441,13 @@ export default function Gazette() {
               </div>
               {(sectionPosts.crypto || []).slice(0, 2).map(post => (
                 <article key={post.id} style={styles.columnArticle}>
-                  <h5 style={styles.columnHeadline}>{post.title}</h5>
+                  <Link href={`/article/post-${post.id}`} style={styles.articleLink}>
+                    <h5 style={styles.columnHeadline}>{post.title}</h5>
+                  </Link>
                   <p style={styles.columnText}>{post.content?.slice(0, 200)}...</p>
                 </article>
               ))}
-              
+
               <div style={styles.adBox}>
                 <span style={styles.adLabel}>ADVERTISEMENT</span>
                 <div style={styles.adContent}>
@@ -303,9 +463,9 @@ export default function Gazette() {
           <div style={styles.bottomRow}>
             {news.slice(4, 7).map(story => (
               <article key={story.id} style={styles.bottomArticle}>
-                <a href={`/story/${story.id}`} style={styles.bottomLink}>
+                <Link href={`/story/${story.id}`} style={styles.bottomLink}>
                   <h4 style={styles.bottomHeadline}>{story.title}</h4>
-                </a>
+                </Link>
                 <p style={styles.bottomText}>{story.narrative?.slice(0, 100)}...</p>
               </article>
             ))}
@@ -347,13 +507,23 @@ const styles = {
   
   leadArticle: { borderBottom: '2px solid #1a1a1a', paddingBottom: '2rem', marginBottom: '2rem' },
   leadLink: { textDecoration: 'none', color: 'inherit' },
-  leadHeadline: { fontFamily: '"Playfair Display", serif', fontSize: '3rem', fontWeight: 900, lineHeight: 1.1, margin: '0 0 1.5rem', textAlign: 'center', color: '#1a1a1a' },
-  leadBody: { columns: '2', columnGap: '2rem' },
-  leadText: { fontSize: '1.1rem', lineHeight: 1.8, textAlign: 'justify', margin: 0 },
+  articleLink: { textDecoration: 'none', color: 'inherit', cursor: 'pointer' },
+  floatImage: { display: 'block', width: '320px', height: '200px', objectFit: 'cover', margin: '0 auto 1.5rem', border: '1px solid #999', boxShadow: '2px 2px 6px rgba(0,0,0,0.2)' },
+  leadHeadline: { fontFamily: '"Playfair Display", serif', fontSize: '2.2rem', fontWeight: 700, fontStyle: 'italic', lineHeight: 1.2, margin: '0 0 1.5rem', textAlign: 'center', color: '#1a1a1a' },
+  leadBody: { },
+  leadText: { fontSize: '1.05rem', lineHeight: 1.75, textAlign: 'justify', margin: 0, columns: '2', columnGap: '2rem', columnRule: '1px solid #ddd' },
   dropCap: { float: 'left', fontSize: '4rem', fontFamily: '"Playfair Display", serif', fontWeight: 900, lineHeight: 0.8, marginRight: '0.5rem', marginTop: '0.1rem' },
-  leadMeta: { display: 'flex', gap: '2rem', marginTop: '1.5rem', fontSize: '0.9rem', color: '#666', breakInside: 'avoid' },
+  leadMeta: { display: 'flex', justifyContent: 'center', gap: '2rem', marginTop: '1.5rem', fontSize: '0.9rem', color: '#666', flexWrap: 'wrap' },
   continueLink: { color: '#1a1a1a', fontWeight: 600 },
-  
+  ceoTag: { fontStyle: 'italic' },
+
+  // Lead story badges (for market legends)
+  leadBadges: { display: 'flex', justifyContent: 'center', gap: '1rem', marginBottom: '0.75rem', flexWrap: 'wrap', alignItems: 'center' },
+  tickerLogo: { width: '32px', height: '32px', borderRadius: '4px', objectFit: 'contain', background: 'white', padding: '2px' },
+  tickerBadge: { fontFamily: 'monospace', fontSize: '0.9rem', fontWeight: 700, padding: '0.25rem 0.6rem', color: 'white', letterSpacing: '0.05em' },
+  moveBadge: { fontFamily: 'monospace', fontSize: '1.1rem', fontWeight: 700 },
+  storyTypeBadge: { fontSize: '0.7rem', padding: '0.2rem 0.5rem', background: '#1a1a1a', color: '#f5f5f5', letterSpacing: '0.1em' },
+
   secondaryRow: { display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '2rem', borderBottom: '1px solid #ddd', paddingBottom: '2rem', marginBottom: '2rem' },
   secondaryArticle: { paddingRight: '2rem', borderRight: '1px solid #ddd' },
   secondaryMood: { fontSize: '0.7rem', color: '#888', textTransform: 'uppercase', letterSpacing: '0.1em' },
@@ -361,26 +531,44 @@ const styles = {
   secondaryHeadline: { fontFamily: '"Playfair Display", serif', fontSize: '1.4rem', fontWeight: 700, lineHeight: 1.2, margin: '0.5rem 0' },
   secondaryText: { fontSize: '0.95rem', lineHeight: 1.6, color: '#333', margin: '0.5rem 0' },
   secondaryMeta: { fontSize: '0.8rem', color: '#888' },
+  secondaryBadgeRow: { display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.5rem' },
+  miniTickerLogo: { width: '20px', height: '20px', borderRadius: '2px', objectFit: 'contain', background: 'white', padding: '1px' },
+  miniTickerBadge: { fontFamily: 'monospace', fontSize: '0.75rem', fontWeight: 600, padding: '0.15rem 0.4rem', color: 'white' },
+  miniTypeBadge: { fontSize: '0.9rem' },
+
+  // Article ecosystem badges
+  articleTypeBadge: { fontSize: '0.7rem', fontWeight: 700, padding: '0.25rem 0.6rem', color: 'white', letterSpacing: '0.05em' },
+  earlyAccessBadge: { fontSize: '0.65rem', fontWeight: 700, padding: '0.2rem 0.5rem', background: 'linear-gradient(90deg, #7c3aed, #a855f7)', color: 'white', letterSpacing: '0.05em', animation: 'pulse 2s infinite' },
+  lockedBadge: { fontSize: '0.65rem', fontWeight: 700, padding: '0.2rem 0.5rem', background: '#374151', color: '#9ca3af', letterSpacing: '0.05em' },
+  echCostBadge: { fontSize: '0.7rem', fontWeight: 600, padding: '0.2rem 0.5rem', background: '#fef3c7', color: '#92400e', border: '1px solid #f59e0b' },
+  perspectiveBadge: { fontSize: '0.65rem', fontWeight: 700, padding: '0.2rem 0.5rem', color: 'white', letterSpacing: '0.05em' },
+
+  // Mini badges for secondary articles
+  miniArticleTypeBadge: { fontSize: '0.6rem', fontWeight: 700, padding: '0.1rem 0.3rem', color: 'white', borderRadius: '2px' },
+  miniEarlyBadge: { fontSize: '0.75rem' },
+  miniLockedBadge: { fontSize: '0.75rem', opacity: 0.7 },
+  miniEchBadge: { fontSize: '0.65rem', fontWeight: 600, color: '#92400e' },
+  miniPerspectiveBadge: { fontSize: '0.8rem' },
 
   // Market Intelligence Section
-  marketSection: { background: '#f8f6f0', border: '2px solid #1a1a1a', padding: '1.5rem', marginBottom: '2rem' },
-  marketHeader: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '2px solid #1a1a1a', paddingBottom: '1rem', marginBottom: '1rem', flexWrap: 'wrap', gap: '1rem' },
-  marketTitle: { fontFamily: '"Playfair Display", serif', fontSize: '1.2rem', fontWeight: 700, margin: 0, letterSpacing: '0.05em' },
-  sentimentBadge: { display: 'flex', alignItems: 'center', gap: '1rem', fontSize: '0.85rem' },
-  moodIndicator: { padding: '0.25rem 0.75rem', borderRadius: '2px', color: 'white', fontWeight: 600, fontSize: '0.75rem' },
+  marketSection: { borderTop: '2px solid #1a1a1a', paddingTop: '1.5rem', marginBottom: '2rem' },
+  marketHeader: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid #ccc', paddingBottom: '0.75rem', marginBottom: '1.5rem', flexWrap: 'wrap', gap: '1rem' },
+  marketTitle: { fontFamily: '"Playfair Display", serif', fontSize: '1rem', fontWeight: 700, margin: 0, letterSpacing: '0.1em', textTransform: 'uppercase' },
+  sentimentBadge: { display: 'flex', alignItems: 'center', gap: '1rem', fontSize: '0.8rem' },
+  moodIndicator: { padding: '0.2rem 0.5rem', color: 'white', fontWeight: 600, fontSize: '0.7rem' },
   sentimentScore: { color: '#666' },
-  sentimentStats: { color: '#888', fontSize: '0.8rem' },
-  marketGrid: { display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '1.5rem' },
-  marketArticle: { background: 'white', padding: '1rem', borderLeft: '3px solid #ddd' },
-  marketMeta: { display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.5rem', fontSize: '0.75rem', color: '#888' },
-  sentimentDot: { width: '8px', height: '8px', borderRadius: '50%' },
-  marketSource: { textTransform: 'uppercase', letterSpacing: '0.05em' },
-  marketImpact: { marginLeft: 'auto', fontStyle: 'italic' },
+  sentimentStats: { color: '#888', fontSize: '0.75rem' },
+  marketGrid: { display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '2rem' },
+  marketArticle: { paddingRight: '2rem', borderRight: '1px solid #ddd' },
+  marketMeta: { display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.5rem', fontSize: '0.7rem', color: '#888', textTransform: 'uppercase', letterSpacing: '0.05em' },
+  sentimentDot: { width: '6px', height: '6px', borderRadius: '50%' },
+  marketSource: { },
+  marketImpact: { marginLeft: 'auto', fontStyle: 'italic', textTransform: 'none' },
   marketLink: { textDecoration: 'none', color: 'inherit' },
-  marketHeadline: { fontFamily: '"Playfair Display", serif', fontSize: '1rem', fontWeight: 700, margin: '0 0 0.5rem', lineHeight: 1.3 },
-  marketSummary: { fontSize: '0.85rem', color: '#555', lineHeight: 1.5, margin: '0 0 0.5rem' },
-  marketEntities: { display: 'flex', gap: '0.5rem', flexWrap: 'wrap' },
-  entityTag: { background: '#e8e4d9', padding: '0.15rem 0.5rem', fontSize: '0.7rem', color: '#666' },
+  marketHeadline: { fontFamily: '"Playfair Display", serif', fontSize: '1.1rem', fontWeight: 700, margin: '0 0 0.5rem', lineHeight: 1.3 },
+  marketSummary: { fontSize: '0.9rem', color: '#444', lineHeight: 1.6, margin: '0 0 0.5rem', textAlign: 'justify' },
+  marketEntities: { display: 'flex', gap: '0.5rem', flexWrap: 'wrap', marginTop: '0.5rem' },
+  entityTag: { background: 'transparent', border: '1px solid #ccc', padding: '0.1rem 0.4rem', fontSize: '0.7rem', color: '#666' },
 
   // Market Legends Section
   legendsSection: { background: '#0f0f0f', padding: '2rem', marginBottom: '2rem', borderRadius: '0' },
