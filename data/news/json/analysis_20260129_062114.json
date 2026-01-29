@@ -1,0 +1,240 @@
+{
+  "timestamp": "2026-01-29T06:21:14.404918",
+  "analyses": [
+    {
+      "article": {
+        "id": "ab05ec80d89f72ac",
+        "title": "STMicroelectronics swings to quarterly loss, forecasts sequential revenue drop",
+        "link": "https://www.investing.com/news/earnings/stmicroelectronics-swings-to-quarterly-loss-forecasts-sequential-revenue-drop-4471888",
+        "summary": "",
+        "published": "2026-01-29 06:13:39",
+        "source": "investing_com",
+        "fetched_at": "2026-01-29T06:20:40.978922"
+      },
+      "analysis": {
+        "sentiment_score": -0.7,
+        "market_impact": "medium",
+        "key_entities": {
+          "companies": [
+            "STMicroelectronics"
+          ],
+          "persons": [],
+          "assets": []
+        },
+        "summary": "STMicroelectronics heeft een kwartaalverlies gerapporteerd en voorspelt een sequentiële omzetdaling. Dit negatieve nieuws wijst op operationele uitdagingen voor de halfgeleiderfabrikant.",
+        "analyzed_at": "2026-01-29T06:20:44.424353"
+      }
+    },
+    {
+      "article": {
+        "id": "f0eba3fcef1820c0",
+        "title": "SEB reports Q4 profit miss but higher-than-expected dividend",
+        "link": "https://www.investing.com/news/earnings/seb-reports-q4-profit-miss-but-higherthanexpected-dividend-4471887",
+        "summary": "",
+        "published": "2026-01-29 06:13:31",
+        "source": "investing_com",
+        "fetched_at": "2026-01-29T06:20:40.978951"
+      },
+      "analysis": {
+        "sentiment_score": -0.2,
+        "market_impact": "medium",
+        "key_entities": {
+          "companies": [
+            "SEB"
+          ],
+          "persons": [],
+          "assets": []
+        },
+        "summary": "SEB rapporteerde een winstmissing in Q4 maar kondigde een hoger dan verwacht dividend aan. De gemengde resultaten zorgen voor een licht negatief sentiment, waarbij de dividendverhoging de teleurstellende winst gedeeltelijk compenseert.",
+        "analyzed_at": "2026-01-29T06:20:48.275740"
+      }
+    },
+    {
+      "article": {
+        "id": "77e02edbe01a0bfa",
+        "title": "Global gold demand hits record high in 2025, WGC says",
+        "link": "https://www.investing.com/news/economy-news/global-gold-demand-hits-record-high-in-2025-wgc-says-4471886",
+        "summary": "",
+        "published": "2026-01-29 06:12:54",
+        "source": "investing_com",
+        "fetched_at": "2026-01-29T06:20:40.978965"
+      },
+      "analysis": {
+        "sentiment_score": 0.8,
+        "market_impact": "high",
+        "key_entities": [
+          "WGC (World Gold Council)",
+          "Gold",
+          "Global gold market"
+        ],
+        "summary": "De World Gold Council rapporteert dat de wereldwijde goudvraag in 2025 een recordhoogte heeft bereikt, wat zeer positief nieuws is voor de goudmarkt. Dit duidt op sterke fundamentele vraag naar goud als belegging en veilige haven.",
+        "analyzed_at": "2026-01-29T06:20:51.732997"
+      }
+    },
+    {
+      "article": {
+        "id": "9199e580bc40afd4",
+        "title": "Earnings call transcript: Deutsche Bank’s Q4 2025 earnings reveal strong performance",
+        "link": "https://www.investing.com/news/transcripts/earnings-call-transcript-deutsche-banks-q4-2025-earnings-reveal-strong-performance-93CH-4471885",
+        "summary": "",
+        "published": "2026-01-29 06:12:06",
+        "source": "investing_com",
+        "fetched_at": "2026-01-29T06:20:40.978979"
+      },
+      "analysis": {
+        "sentiment_score": 0.7,
+        "market_impact": "medium",
+        "key_entities": {
+          "companies": [
+            "Deutsche Bank"
+          ],
+          "persons": [],
+          "assets": []
+        },
+        "summary": "Deutsche Bank rapporteerde sterke prestaties in Q4 2025 volgens hun earnings call transcript. De positieve resultaten suggereren een goede financiële positie voor de Duitse bank.",
+        "analyzed_at": "2026-01-29T06:20:54.723395"
+      }
+    },
+    {
+      "article": {
+        "id": "9bc92fe80a4383d7",
+        "title": "Nokia reports Q4 2025 results with 3% sales growth",
+        "link": "https://www.investing.com/news/company-news/nokia-reports-q4-2025-results-with-3-sales-growth-93CH-4471880",
+        "summary": "",
+        "published": "2026-01-29 06:08:08",
+        "source": "investing_com",
+        "fetched_at": "2026-01-29T06:20:40.978991"
+      },
+      "analysis": {
+        "sentiment_score": 0.3,
+        "market_impact": "medium",
+        "key_entities": {
+          "companies": [
+            "Nokia"
+          ],
+          "persons": [],
+          "assets": []
+        },
+        "summary": "Nokia rapporteerde Q4 2025 resultaten met een bescheiden omzetgroei van 3%. De positieve groei suggereert stabiliteit, maar het groeitempo is relatief gematigd voor een technologiebedrijf.",
+        "analyzed_at": "2026-01-29T06:20:57.954807"
+      }
+    },
+    {
+      "article": {
+        "id": "50f2f436f39657f1",
+        "title": "Taiwan stocks higher at close of trade; Taiwan Weighted up 0.79%",
+        "link": "https://www.investing.com/news/stock-market-news/taiwan-stocks-higher-at-close-of-trade-taiwan-weighted-up-079-4471876",
+        "summary": "",
+        "published": "2026-01-29 06:05:03",
+        "source": "investing_com",
+        "fetched_at": "2026-01-29T06:20:40.979003"
+      },
+      "analysis": {
+        "sentiment_score": 0.6,
+        "market_impact": "medium",
+        "key_entities": {
+          "indices": [
+            "Taiwan Weighted"
+          ],
+          "markets": [
+            "Taiwan stocks"
+          ],
+          "companies": [],
+          "persons": []
+        },
+        "summary": "Taiwan aandelenmarkt sloot positief met een stijging van 0.79% voor de Taiwan Weighted index. Dit wijst op een gematigd optimistische stemming in de Taiwanese markt.",
+        "analyzed_at": "2026-01-29T06:21:01.533606"
+      }
+    },
+    {
+      "article": {
+        "id": "1e84c1d3c2a71bda",
+        "title": "Nokia reports 3% revenue growth in Q4 2025, meets annual targets",
+        "link": "https://www.investing.com/news/company-news/nokia-reports-3-revenue-growth-in-q4-2025-meets-annual-targets-93CH-4471870",
+        "summary": "",
+        "published": "2026-01-29 06:01:18",
+        "source": "investing_com",
+        "fetched_at": "2026-01-29T06:20:40.979015"
+      },
+      "analysis": {
+        "sentiment_score": 0.6,
+        "market_impact": "medium",
+        "key_entities": {
+          "companies": [
+            "Nokia"
+          ],
+          "persons": [],
+          "assets": []
+        },
+        "summary": "Nokia rapporteert een positieve 3% omzetgroei in Q4 2025 en heeft haar jaarlijkse doelstellingen behaald. Dit duidt op stabiele bedrijfsprestaties en effectief management van verwachtingen.",
+        "analyzed_at": "2026-01-29T06:21:04.880939"
+      }
+    },
+    {
+      "article": {
+        "id": "95e57f8a775cc48b",
+        "title": "Dollar feeling unloved as investors see mounting risks",
+        "link": "https://www.investing.com/news/economy-news/dollar-whipped-as-markets-wary-of-mounting-risks-4471755",
+        "summary": "",
+        "published": "2026-01-29 06:00:33",
+        "source": "investing_com",
+        "fetched_at": "2026-01-29T06:20:40.979028"
+      },
+      "analysis": {
+        "sentiment_score": -0.6,
+        "market_impact": "medium",
+        "key_entities": [
+          "US Dollar",
+          "investors",
+          "currency markets"
+        ],
+        "summary": "De Amerikaanse dollar staat onder druk doordat beleggers toenemende risico's zien die de valuta minder aantrekkelijk maken. Dit wijst op een negatieve sentiment ten opzichte van de dollar in de huidige marktomstandigheden.",
+        "analyzed_at": "2026-01-29T06:21:08.011245"
+      }
+    },
+    {
+      "article": {
+        "id": "fe639622a68e8001",
+        "title": "Earnings call transcript: Bannerman Energy’s Q2 2026 Progress and Market Position",
+        "link": "https://www.investing.com/news/transcripts/earnings-call-transcript-bannerman-energys-q2-2026-progress-and-market-position-93CH-4471867",
+        "summary": "",
+        "published": "2026-01-29 05:59:35",
+        "source": "investing_com",
+        "fetched_at": "2026-01-29T06:20:40.979053"
+      },
+      "analysis": {
+        "sentiment_score": 0.1,
+        "market_impact": "low",
+        "key_entities": [
+          "Bannerman Energy"
+        ],
+        "summary": "Alleen een titel van een earnings call transcript voor Bannerman Energy Q2 2026 is beschikbaar zonder daadwerkelijke inhoud. Zonder de feitelijke resultaten en details uit de earnings call kan geen betekenisvolle analyse worden uitgevoerd.",
+        "analyzed_at": "2026-01-29T06:21:11.073194"
+      }
+    },
+    {
+      "article": {
+        "id": "53ba2b4a084a0f92",
+        "title": "Givaudan beats 2021-25 strategy targets, sets new 2030 growth goals",
+        "link": "https://www.investing.com/news/earnings/givaudan-beats-202125-strategy-targets-sets-new-2030-growth-goals-4471863",
+        "summary": "",
+        "published": "2026-01-29 05:57:22",
+        "source": "investing_com",
+        "fetched_at": "2026-01-29T06:20:40.979066"
+      },
+      "analysis": {
+        "sentiment_score": 0.7,
+        "market_impact": "medium",
+        "key_entities": {
+          "companies": [
+            "Givaudan"
+          ],
+          "persons": [],
+          "assets": []
+        },
+        "summary": "Givaudan heeft zijn strategische doelstellingen voor 2021-2025 overtroffen en heeft nieuwe groeidoelen voor 2030 vastgesteld. Dit wijst op sterke bedrijfsprestaties en positieve vooruitzichten voor de toekomst.",
+        "analyzed_at": "2026-01-29T06:21:14.400755"
+      }
+    }
+  ]
+}

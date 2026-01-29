@@ -23,6 +23,17 @@
       "category": "finance"
     },
     {
+      "id": "commonphone",
+      "name": "Common Phone",
+      "tagline": "Your gateway to the metaverse",
+      "description": "Standard access line. Free entry to the Greenbanaanas network.",
+      "url": "https://commonphone.greenbanaanas.com",
+      "icon": "📞",
+      "cta": "Get Started",
+      "style": "light",
+      "category": "social"
+    },
+    {
       "id": "burnerphone",
       "name": "Burner Phone",
       "tagline": "See it first. Know it first.",
@@ -221,7 +232,7 @@
       "category": "social"
     }
   ],
-  "featured": ["park", "bank", "burnerphone", "blobs", "mint"],
+  "featured": ["park", "bank", "commonphone", "burnerphone", "blobs", "mint"],
   "categories": {
     "gaming": { "icon": "🎮", "label": "Gaming" },
     "finance": { "icon": "💰", "label": "Finance" },

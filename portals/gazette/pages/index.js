@@ -269,57 +269,51 @@ export default function Gazette() {
 
                 {/* SIDEBAR */}
                 <aside style={styles.leadSidebar}>
-                {/* Phone Upgrade Ad */}
-                <div style={styles.phoneAdBox}>
-                  <div style={styles.phoneAdHeader}>
-                    <span style={styles.phoneAdIcon}>📱</span>
-                    <span style={styles.phoneAdTitle}>CHOOSE YOUR PHONE</span>
+                {/* CHOOSE YOUR PHONE - Comparison Box */}
+                <div style={styles.phoneCompareBox}>
+                  <div style={styles.phoneCompareHeader}>
+                    <span style={styles.phoneCompareTitle}>CHOOSE YOUR PHONE</span>
                   </div>
 
-                  <div style={styles.phoneOptions}>
-                    <div style={{
-                      ...styles.phoneOption,
-                      ...(userPhoneType === 'common' ? styles.phoneOptionActive : {})
-                    }}>
-                      <span style={styles.phoneOptionIcon}>📞</span>
-                      <span style={styles.phoneOptionName}>COMMON</span>
-                      <span style={styles.phoneOptionDesc}>Standard access</span>
+                  <div style={styles.phoneCompareGrid}>
+                    {/* Common Phone */}
+                    <div style={styles.phoneCompareCard}>
+                      <span style={styles.phoneCompareIcon}>📞</span>
+                      <span style={styles.phoneCompareName}>COMMON PHONE</span>
+                      <span style={styles.phoneCompareTagline}>"Wait in line"</span>
+                      <ul style={styles.phoneCompareFeatures}>
+                        <li style={styles.phoneCompareFeature}>✓ Free</li>
+                        <li style={styles.phoneCompareFeature}>✓ Basic news</li>
+                        <li style={styles.phoneCompareFeature}>✓ Standard access</li>
+                      </ul>
+                      <a
+                        href="https://commonphone.greenbanaanas.com"
+                        style={styles.phoneCompareBtnCommon}
+                      >
+                        Enter →
+                      </a>
                     </div>
-                    <div style={{
-                      ...styles.phoneOption,
-                      ...styles.phoneOptionBurner,
-                      ...(userPhoneType === 'burner' ? styles.phoneOptionActive : {})
-                    }}>
-                      <span style={styles.phoneOptionIcon}>📱</span>
-                      <span style={styles.phoneOptionName}>BURNER</span>
-                      <span style={styles.phoneOptionDesc}>24hr early access</span>
+
+                    {/* Burner Phone */}
+                    <div style={{...styles.phoneCompareCard, ...styles.phoneCompareCardBurner}}>
+                      <span style={styles.phoneCompareIcon}>📱</span>
+                      <span style={styles.phoneCompareName}>BURNER PHONE</span>
+                      <span style={styles.phoneCompareTagline}>"See it first"</span>
+                      <ul style={styles.phoneCompareFeatures}>
+                        <li style={styles.phoneCompareFeature}>✓ 24hr early access</li>
+                        <li style={styles.phoneCompareFeature}>✓ Insider hints</li>
+                        <li style={styles.phoneCompareFeature}>✓ Priority</li>
+                      </ul>
+                      <a
+                        href="https://burnerphone.greenbanaanas.com"
+                        style={styles.phoneCompareBtnBurner}
+                      >
+                        Upgrade Now →
+                      </a>
                     </div>
                   </div>
 
-                  <div style={styles.phoneAdDivider}>
-                    <span style={styles.phoneAdDividerLine}></span>
-                    <span style={styles.phoneAdDividerText}>✦</span>
-                    <span style={styles.phoneAdDividerLine}></span>
-                  </div>
-
-                  <p style={styles.phoneAdQuote}>
-                    "The Blobs knew yesterday what the Arbs learn today."
-                  </p>
-
-                  <p style={styles.phoneAdBenefits}>
-                    Early market alerts • Exclusive analysis • Priority access
-                  </p>
-
-                  <a
-                    href="https://burnerphone.greenbanaanas.com"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    style={styles.phoneAdButton}
-                  >
-                    UPGRADE NOW →
-                  </a>
-
-                  <p style={styles.phoneAdPrice}>Starting at 50 $ECH/month</p>
+                  <p style={styles.phoneCompareFooter}>GREENBANAANAS METAVERSE</p>
                 </div>
 
                 {/* $ECH Ad */}
@@ -345,6 +339,12 @@ export default function Gazette() {
 
                 {/* Quick Links */}
                 <div style={styles.sidebarLinks}>
+                  <a href="https://commonphone.greenbanaanas.com" style={styles.sidebarLink}>
+                    📞 Common Phone
+                  </a>
+                  <a href="https://burnerphone.greenbanaanas.com" style={styles.sidebarLink}>
+                    📱 Burner Phone
+                  </a>
                   <a href="https://park.greenbanaanas.com" style={styles.sidebarLink}>
                     🎰 The Park
                   </a>
@@ -797,6 +797,9 @@ export default function Gazette() {
               {/* Sidebar Ads */}
               <AdVintage ad={adsData.portals.find(p => p.id === 'park')} />
               <div style={{ marginTop: '1rem' }}>
+                <AdVintage ad={adsData.portals.find(p => p.id === 'commonphone')} />
+              </div>
+              <div style={{ marginTop: '1rem' }}>
                 <AdVintage ad={adsData.portals.find(p => p.id === 'burnerphone')} />
               </div>
             </div>
@@ -1171,6 +1174,106 @@ const styles = {
     flexDirection: 'column',
     gap: 'var(--space-md)'
   },
+  // CHOOSE YOUR PHONE - Comparison Box Styles
+  phoneCompareBox: {
+    background: '#1a1a1a',
+    border: '2px solid #333',
+    padding: 'var(--space-md)',
+    overflow: 'hidden'
+  },
+  phoneCompareHeader: {
+    textAlign: 'center',
+    marginBottom: 'var(--space-md)',
+    paddingBottom: 'var(--space-sm)',
+    borderBottom: '1px solid #333'
+  },
+  phoneCompareTitle: {
+    fontFamily: 'var(--font-display)',
+    fontSize: 'var(--text-sm)',
+    fontWeight: 700,
+    letterSpacing: 'var(--tracking-widest)',
+    color: '#f5f5f5'
+  },
+  phoneCompareGrid: {
+    display: 'grid',
+    gridTemplateColumns: '1fr 1fr',
+    gap: 'var(--space-sm)'
+  },
+  phoneCompareCard: {
+    background: '#2a2a2a',
+    padding: 'var(--space-sm)',
+    textAlign: 'center',
+    borderTop: '3px solid #ff8800'
+  },
+  phoneCompareCardBurner: {
+    borderTop: '3px solid #00ff88'
+  },
+  phoneCompareIcon: {
+    display: 'block',
+    fontSize: 'var(--text-2xl)',
+    marginBottom: 'var(--space-xs)'
+  },
+  phoneCompareName: {
+    display: 'block',
+    fontFamily: 'var(--font-display)',
+    fontSize: 'var(--text-xs)',
+    fontWeight: 700,
+    letterSpacing: 'var(--tracking-wide)',
+    color: '#f5f5f5',
+    marginBottom: 'var(--space-xs)'
+  },
+  phoneCompareTagline: {
+    display: 'block',
+    fontSize: '0.65rem',
+    fontStyle: 'italic',
+    color: '#888',
+    marginBottom: 'var(--space-sm)'
+  },
+  phoneCompareFeatures: {
+    listStyle: 'none',
+    padding: 0,
+    margin: '0 0 var(--space-sm)',
+    textAlign: 'left'
+  },
+  phoneCompareFeature: {
+    fontSize: '0.65rem',
+    color: '#aaa',
+    marginBottom: '2px'
+  },
+  phoneCompareBtnCommon: {
+    display: 'block',
+    padding: 'var(--space-xs) var(--space-sm)',
+    background: '#ff8800',
+    color: '#1a1a1a',
+    textDecoration: 'none',
+    fontWeight: 700,
+    fontSize: 'var(--text-xs)',
+    letterSpacing: 'var(--tracking-wide)',
+    textAlign: 'center',
+    transition: 'background var(--transition-fast)'
+  },
+  phoneCompareBtnBurner: {
+    display: 'block',
+    padding: 'var(--space-xs) var(--space-sm)',
+    background: '#00ff88',
+    color: '#1a1a1a',
+    textDecoration: 'none',
+    fontWeight: 700,
+    fontSize: 'var(--text-xs)',
+    letterSpacing: 'var(--tracking-wide)',
+    textAlign: 'center',
+    transition: 'background var(--transition-fast)'
+  },
+  phoneCompareFooter: {
+    textAlign: 'center',
+    fontSize: '0.55rem',
+    color: '#666',
+    letterSpacing: 'var(--tracking-widest)',
+    marginTop: 'var(--space-sm)',
+    marginBottom: 0
+  },
+
+  // Legacy phone ad styles (kept for compatibility)
   phoneAdBox: {
     background: 'var(--bg-secondary)',
     color: 'var(--text-primary)',

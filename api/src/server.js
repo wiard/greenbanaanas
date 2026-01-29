@@ -133,9 +133,11 @@ const realityRoutes = require('./routes/reality-engine');
 const phoneRoutes = require('./routes/phones');
 const gazettePhoneRoutes = require('./routes/phone'); // Gazette phone subscription system
 const echRoutes = require('./routes/ech'); // $ECH internal points system
+const phoneActivityRoutes = require('./routes/phone-activity'); // Phone activity feed for World Engine
 
 app.use('/api/auth', authRoutes);
 app.use('/api/reality', realityRoutes);
 app.use('/api/phone', phoneRoutes);
 app.use('/api/gazette-phone', gazettePhoneRoutes); // Burner/Common phone subscriptions
 app.use('/api/ech', echRoutes); // $ECH points: balance, earn, spend, history
+app.use('/api/phone-activity', phoneActivityRoutes); // Phone activity feed

@@ -6,6 +6,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 export default function WorldEngine() {
   const [worldState, setWorldState] = useState(null);
   const [events, setEvents] = useState([]);
+  const [phoneActivities, setPhoneActivities] = useState([]);
   const [wsConnected, setWsConnected] = useState(false);
   const wsRef = useRef(null);
 
@@ -28,6 +29,8 @@ export default function WorldEngine() {
           setWorldState(message.data);
         } else if (message.type === 'world_event') {
           setEvents(prev => [message.data, ...prev].slice(0, 20));
+        } else if (message.type === 'phone_activity') {
+          setPhoneActivities(prev => [message.data, ...prev].slice(0, 20));
         }
       };
 
@@ -50,6 +53,18 @@ export default function WorldEngine() {
         wsRef.current.close();
       }
     };
+  }, []);
+
+  // Fetch initial phone activities
+  useEffect(() => {
+    fetch('https://api.greenbanaanas.com/api/phone-activity/feed?limit=20')
+      .then(r => r.json())
+      .then(data => {
+        if (data.success && data.activities) {
+          setPhoneActivities(data.activities);
+        }
+      })
+      .catch(err => console.error('Failed to fetch phone activities:', err));
   }, []);
 
   const getStressColor = (value) => {
@@ -304,6 +319,103 @@ export default function WorldEngine() {
             </div>
           </div>
 
+        </div>
+
+        {/* Phone Activity Feed */}
+        <div style={{ marginTop: '40px' }}>
+          <h2 style={{ fontSize: '24px', marginBottom: '24px', letterSpacing: '0.1em', textAlign: 'center' }}>
+            📞 PHONE ACTIVITY
+          </h2>
+
+          <div style={{
+            display: 'grid',
+            gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))',
+            gap: '12px'
+          }}>
+            <AnimatePresence mode="popLayout">
+              {phoneActivities.length === 0 && (
+                <div style={{
+                  textAlign: 'center',
+                  padding: '40px 20px',
+                  opacity: 0.4,
+                  fontSize: '12px',
+                  gridColumn: '1 / -1'
+                }}>
+                  No phone activity yet...
+                  <br />
+                  <a href="https://commonphone.greenbanaanas.com" style={{ color: '#ff8800' }}>
+                    Join the line →
+                  </a>
+                </div>
+              )}
+
+              {phoneActivities.map((activity) => {
+                const isCommon = activity.phone_type === 'common';
+                const accentColor = isCommon ? '#ff8800' : '#00ff88';
+
+                return (
+                  <motion.div
+                    key={activity.id}
+                    initial={{ opacity: 0, scale: 0.9 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    exit={{ opacity: 0, scale: 0.9 }}
+                    transition={{ duration: 0.3 }}
+                    style={{
+                      background: `rgba(${isCommon ? '255, 136, 0' : '0, 255, 136'}, 0.05)`,
+                      border: `1px solid ${accentColor}40`,
+                      borderLeft: `3px solid ${accentColor}`,
+                      borderRadius: '8px',
+                      padding: '12px 16px',
+                      fontSize: '11px'
+                    }}
+                  >
+                    <div style={{
+                      display: 'flex',
+                      justifyContent: 'space-between',
+                      alignItems: 'center',
+                      marginBottom: '8px'
+                    }}>
+                      <span style={{
+                        fontSize: '10px',
+                        padding: '2px 6px',
+                        background: `${accentColor}20`,
+                        color: accentColor,
+                        borderRadius: '4px',
+                        fontWeight: 'bold',
+                        letterSpacing: '0.05em'
+                      }}>
+                        {isCommon ? '📞 COMMON' : '📱 BURNER'}
+                      </span>
+                      <span style={{ fontSize: '10px', opacity: 0.5 }}>
+                        {new Date(activity.created_at).toLocaleTimeString()}
+                      </span>
+                    </div>
+
+                    <div style={{
+                      color: accentColor,
+                      fontWeight: 'bold',
+                      marginBottom: '4px',
+                      fontSize: '12px'
+                    }}>
+                      {activity.activity_type?.replace(/_/g, ' ').toUpperCase()}
+                    </div>
+
+                    {activity.content && (
+                      <div style={{ opacity: 0.8 }}>
+                        {activity.content}
+                      </div>
+                    )}
+
+                    {activity.phone_number && (
+                      <div style={{ fontSize: '10px', opacity: 0.5, marginTop: '4px' }}>
+                        {activity.phone_number}
+                      </div>
+                    )}
+                  </motion.div>
+                );
+              })}
+            </AnimatePresence>
+          </div>
         </div>
 
         {/* Footer */}
