@@ -115,8 +115,9 @@ export default function Home() {
           animate={{ opacity: 1, y: 0 }}
           className="mb-8"
         >
-          <h1 className="text-3xl mb-2 text-glow-strong animate-glitch">
-            🌌 GREENBANAANAS
+          <h1 className="text-3xl mb-2 animate-glitch">
+            <span className="inline-block" style={{ textShadow: 'none' }}>🌌</span>{' '}
+            <span className="text-glow-strong">GREENBANAANAS</span>
           </h1>
           <p className="text-sm text-signal-grey">NETWORK</p>
         </motion.div>
