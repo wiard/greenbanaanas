@@ -807,17 +807,20 @@ const styles = {
 
   main: { maxWidth: 'var(--content-max-width)', margin: '0 auto', padding: 'var(--space-lg)' },
 
-  // Lead with Sidebar Layout
+  // Lead with Sidebar Layout - RELATIVE container for absolute sidebar
   leadWrapper: {
+    position: 'relative',  // Container for absolute sidebar
     borderBottom: 'var(--border-thick)',
-    paddingBottom: 'var(--space-lg)',
-    marginBottom: 0  // No gap - filler touches directly
+    paddingBottom: 'var(--space-md)',
+    paddingRight: 'calc(var(--sidebar-width) + var(--space-lg))',  // Make room for sidebar
+    marginBottom: 0,
+    minHeight: 'auto'
   },
   // Filler Zone - NO GAPS between components
   fillerZone: {
     display: 'flex',
     flexDirection: 'column',
-    gap: 0,  // No gaps between fillers
+    gap: 0,
     margin: 0,
     padding: 0
   },
@@ -825,13 +828,10 @@ const styles = {
     marginBottom: 'var(--space-md)'
   },
   leadContentGrid: {
-    display: 'grid',
-    gridTemplateColumns: '1fr var(--sidebar-width)',
-    gap: 'var(--space-lg)',
-    alignItems: 'start'  // Sidebar doesn't stretch - KEY FIX
+    // No grid - just the article, sidebar is absolute
   },
   leadArticle: {
-    // Article content determines its own height
+    // Article determines wrapper height - sidebar doesn't affect it
   },
   leadLink: { textDecoration: 'none', color: 'inherit' },
   articleLink: { textDecoration: 'none', color: 'inherit', cursor: 'pointer' },
@@ -1030,15 +1030,15 @@ const styles = {
     color: 'var(--text-primary)'
   },
 
-  // Lead Sidebar - sticky, doesn't stretch
+  // Lead Sidebar - ABSOLUTE positioned, doesn't affect article height
   leadSidebar: {
+    position: 'absolute',
+    top: 0,
+    right: 0,
+    width: 'var(--sidebar-width)',
     display: 'flex',
     flexDirection: 'column',
-    gap: 'var(--space-md)',
-    position: 'sticky',
-    top: '20px',
-    alignSelf: 'start',  // Critical: don't stretch to match article
-    height: 'fit-content'  // Only as tall as content
+    gap: 'var(--space-md)'
   },
   phoneAdBox: {
     background: 'var(--bg-secondary)',

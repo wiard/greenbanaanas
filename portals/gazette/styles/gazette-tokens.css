@@ -155,13 +155,19 @@
     grid-template-columns: 1fr !important;
   }
 
-  /* Sidebar: not sticky, full width, under content */
+  /* Sidebar: not absolute on mobile, full width, under content */
   aside {
     position: relative !important;
     top: auto !important;
+    right: auto !important;
     width: 100% !important;
     height: auto !important;
     margin-top: var(--space-md) !important;
+  }
+
+  /* Lead wrapper: no padding-right on mobile (sidebar goes below) */
+  [style*="padding-right: calc"] {
+    padding-right: 0 !important;
   }
 
   /* Lead article: single column text */
