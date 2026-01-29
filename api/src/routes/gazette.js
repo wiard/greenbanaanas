@@ -670,6 +670,113 @@ router.get('/burner-exclusives', async (req, res) => {
   }
 });
 
+// ═══════════════════════════════════════════════════════════════
+// ⚔️ CONFLICT WAR REPORTS
+// ═══════════════════════════════════════════════════════════════
+
+const conflictGazette = require('../services/ConflictGazette');
+
+// GET /api/gazette/war-reports - Get conflict result articles
+router.get('/war-reports', async (req, res) => {
+  try {
+    const { limit = 10, offset = 0 } = req.query;
+
+    const { rows } = await pool.query(`
+      SELECT * FROM gazette_articles
+      WHERE type IN ('conflict_result', 'era_change', 'territory_update', 'weekly_recap')
+      ORDER BY published_at DESC
+      LIMIT $1 OFFSET $2
+    `, [parseInt(limit), parseInt(offset)]);
+
+    const { rows: [{ count }] } = await pool.query(`
+      SELECT COUNT(*) FROM gazette_articles
+      WHERE type IN ('conflict_result', 'era_change', 'territory_update', 'weekly_recap')
+    `);
+
+    res.json({
+      articles: rows,
+      total: parseInt(count),
+      limit: parseInt(limit),
+      offset: parseInt(offset)
+    });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// GET /api/gazette/war-reports/latest - Get latest war report
+router.get('/war-reports/latest', async (req, res) => {
+  try {
+    const { rows: [article] } = await pool.query(`
+      SELECT * FROM gazette_articles
+      WHERE type = 'conflict_result'
+      ORDER BY published_at DESC
+      LIMIT 1
+    `);
+
+    if (!article) {
+      return res.json({ article: null, message: 'No war reports yet' });
+    }
+
+    res.json({ article });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// POST /api/gazette/war-reports/weekly-recap - Generate weekly recap (admin)
+router.post('/war-reports/weekly-recap', async (req, res) => {
+  try {
+    const { week_start, week_end } = req.body;
+
+    if (!week_start || !week_end) {
+      return res.status(400).json({ error: 'week_start and week_end required' });
+    }
+
+    const article = await conflictGazette.postWeeklyRecap(week_start, week_end);
+
+    res.json({
+      success: true,
+      article
+    });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// GET /api/gazette/era-status - Current era status with recent changes
+router.get('/era-status', async (req, res) => {
+  try {
+    const { rows: [worldState] } = await pool.query(
+      'SELECT tension_level, current_era FROM world_state WHERE id = 1'
+    );
+
+    // Get most recent era change article
+    const { rows: [latestEraChange] } = await pool.query(`
+      SELECT * FROM gazette_articles
+      WHERE type = 'era_change'
+      ORDER BY published_at DESC
+      LIMIT 1
+    `);
+
+    // Get tension history
+    const { rows: tensionHistory } = await pool.query(`
+      SELECT * FROM tension_history
+      ORDER BY created_at DESC
+      LIMIT 5
+    `);
+
+    res.json({
+      current_tension: worldState?.tension_level || 50,
+      current_era: worldState?.current_era || 'The Balance',
+      latest_era_change: latestEraChange || null,
+      recent_tension_changes: tensionHistory
+    });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
 module.exports = router;
 
 // ═══════════════════════════════════════════════════════════════

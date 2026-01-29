@@ -141,3 +141,16 @@ app.use('/api/phone', phoneRoutes);
 app.use('/api/gazette-phone', gazettePhoneRoutes); // Burner/Common phone subscriptions
 app.use('/api/ech', echRoutes); // $ECH points: balance, earn, spend, history
 app.use('/api/phone-activity', phoneActivityRoutes); // Phone activity feed
+
+// ═══════════════════════════════════
+// CONFLICT SYSTEM - Burner vs Common
+// ═══════════════════════════════════
+const conflictRoutes = require('./routes/conflict');
+const worldRoutes = require('./routes/world');
+const leaderboardRoutes = require('./routes/leaderboard');
+const phoneConflictRoutes = require('./routes/phone-conflict');
+app.use('/api/conflict', conflictRoutes);
+app.use('/api/world', worldRoutes); // Note: /api/world/state also exists above via worldEngine
+app.use('/api/leaderboard', leaderboardRoutes);
+app.use('/api/phone-conflict', phoneConflictRoutes); // Phone app integration
+console.log('⚔️ Conflict System initialized (Blobs vs Arbs)');

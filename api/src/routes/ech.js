@@ -1,6 +1,7 @@
 const express = require('express');
 const router = express.Router();
 const pool = require('../db/connection');
+const tensionEffects = require('../services/TensionEffects');
 
 // ═══════════════════════════════════════════════════════════════
 // $ECH INTERNAL POINTS SYSTEM
@@ -310,11 +311,16 @@ router.post('/earn', async (req, res) => {
     }
 
     // Get rate from DB or use provided amount
-    const earnAmount = amount ?? await getRate(type);
+    const baseAmount = amount ?? await getRate(type);
 
-    if (earnAmount <= 0) {
+    if (baseAmount <= 0) {
       return res.status(400).json({ error: 'Invalid earn amount' });
     }
+
+    // Apply tension effects based on phone type
+    const phoneType = req.body.phone_type || 'common'; // Default to common if not specified
+    const tensionReward = await tensionEffects.calculateEchReward(baseAmount, phoneType);
+    const earnAmount = tensionReward.final_amount;
 
     const result = await addEch(
       wallet_id,
@@ -326,14 +332,29 @@ router.post('/earn', async (req, res) => {
     );
 
     // Log successful earn
-    await logAudit(wallet_id, 'earn', { type, amount: earnAmount, balance: result.balance }, req);
+    await logAudit(wallet_id, 'earn', {
+      type,
+      base_amount: baseAmount,
+      tension_multiplier: tensionReward.multiplier,
+      final_amount: earnAmount,
+      era: tensionReward.era,
+      balance: result.balance
+    }, req);
 
     res.json({
       success: true,
       earned: earnAmount,
+      base_amount: baseAmount,
+      tension_bonus: tensionReward.bonus,
+      tension_multiplier: tensionReward.multiplier,
+      era: tensionReward.era,
       balance: result.balance,
       type,
-      message: `+${earnAmount} $ECH`
+      message: tensionReward.bonus > 0
+        ? `+${earnAmount} $ECH (${tensionReward.era} bonus: +${tensionReward.bonus})`
+        : tensionReward.bonus < 0
+        ? `+${earnAmount} $ECH (${tensionReward.era} penalty: ${tensionReward.bonus})`
+        : `+${earnAmount} $ECH`
     });
   } catch (err) {
     res.status(400).json({ error: err.message });
