@@ -3,6 +3,7 @@ import Head from 'next/head';
 import Link from 'next/link';
 import AuthModal from '../components/AuthModal';
 import UserMenu from '../components/UserMenu';
+import PostForm from '../components/PostForm';
 import { Ad, AdVintage, AdBanner, AdSidebar } from '../components/Advertisement';
 import { QuoteBlock, StatsBar, PortalPromo, HowItWorks, BlobVsArb, DramaticQuote } from '../components/gazette/fillers';
 import { getRandomQuote, getRandomStats, getRandomPromo } from '../data/gazette-fallbacks';
@@ -22,8 +23,10 @@ export default function Gazette() {
   const [financialNews, setFinancialNews] = useState([]);
   const [marketSentiment, setMarketSentiment] = useState(null);
   const [marketLegends, setMarketLegends] = useState([]);
+  const [communityPosts, setCommunityPosts] = useState([]);
   const [user, setUser] = useState(null);
   const [showAuth, setShowAuth] = useState(false);
+  const [showPostForm, setShowPostForm] = useState(false);
   const [userPhoneType, setUserPhoneType] = useState('common'); // 'burner' or 'common'
 
   // Helper: Check if user has access to article
@@ -74,7 +77,7 @@ export default function Gazette() {
     fetch('https://api.greenbanaanas.com/api/gazette/news')
       .then(r => r.json()).then(setNews).catch(() => []);
 
-    ['financial', 'sports', 'crypto', 'blockamoto', 'automoto'].forEach(slug => {
+    ['financial', 'sports', 'crypto', 'blockamoto', 'automoto', 'social'].forEach(slug => {
       fetch(`https://api.greenbanaanas.com/api/gazette/section/${slug}`)
         .then(r => r.json())
         .then(data => setSectionPosts(prev => ({ ...prev, [slug]: data.posts || [] })))
@@ -91,6 +94,10 @@ export default function Gazette() {
     // Fetch Market Legends (for main stories)
     fetch('https://api.greenbanaanas.com/api/gazette/market-legends?limit=6')
       .then(r => r.json()).then(setMarketLegends).catch(() => []);
+
+    // Fetch Community Posts
+    fetch('https://api.greenbanaanas.com/api/gazette/posts?limit=10')
+      .then(r => r.json()).then(setCommunityPosts).catch(() => []);
   }, []);
 
   // Get lead story - prefer market legend, fallback to scene
@@ -134,7 +141,17 @@ export default function Gazette() {
           <div style={styles.topBar}>
             <span style={styles.edition}>METAVERSE EDITION</span>
             <span style={styles.date}>{formatDate()}</span>
-            <UserMenu user={user} onLogout={handleLogout} onOpenAuth={() => setShowAuth(true)} />
+            <div style={styles.topBarRight}>
+              {user && (
+                <button
+                  onClick={() => setShowPostForm(true)}
+                  style={styles.placePostButton}
+                >
+                  + Place a Post
+                </button>
+              )}
+              <UserMenu user={user} onLogout={handleLogout} onOpenAuth={() => setShowAuth(true)} />
+            </div>
           </div>
           <div style={styles.mastheadMain}>
             <div style={styles.mastheadLine}></div>
@@ -557,6 +574,42 @@ export default function Gazette() {
           {/* FILLER: Quote Block after secondary stories */}
           <QuoteBlock />
 
+          {/* COMMUNITY POSTS - User-generated content */}
+          {communityPosts.length > 0 && (
+            <div style={styles.communitySection}>
+              <div style={styles.communityHeader}>
+                <h3 style={styles.communityTitle}>📢 COMMUNITY POSTS</h3>
+                <span style={styles.communitySubtitle}>Paid with $ECH</span>
+              </div>
+              <div style={styles.communityGrid}>
+                {communityPosts.map(post => (
+                  <article key={post.id} style={styles.communityPost}>
+                    <div style={styles.communityPostHeader}>
+                      <span style={styles.communityPostType}>
+                        {post.type === 'tip' ? '💡' :
+                         post.type === 'advertisement' ? '📢' :
+                         post.type === 'bounty' ? '🎯' :
+                         post.type === 'announcement' ? '📣' : '💬'}
+                        {' '}{post.type.toUpperCase()}
+                      </span>
+                      <span style={styles.communityPostMeta}>
+                        {post.username || post.wallet_address?.slice(0, 8) + '...'} · {new Date(post.created_at).toLocaleDateString()}
+                      </span>
+                    </div>
+                    {post.title && <h4 style={styles.communityPostTitle}>{post.title}</h4>}
+                    <p style={styles.communityPostContent}>{post.content}</p>
+                    {post.type === 'bounty' && post.bounty_amount > 0 && (
+                      <div style={styles.communityBounty}>
+                        🎯 Bounty: {post.bounty_amount} $ECH
+                        {post.bounty_claimed_by ? ' (Claimed)' : ' (Open)'}
+                      </div>
+                    )}
+                  </article>
+                ))}
+              </div>
+            </div>
+          )}
+
           {/* MARKET INTELLIGENCE - with fallback filler */}
           {financialNews.length > 0 ? (
             <div style={styles.marketSection}>
@@ -632,6 +685,35 @@ export default function Gazette() {
             url: "https://bank.greenbanaanas.com",
             style: "light"
           }} />
+
+          {/* SOCIAL FEED - User posts */}
+          {(sectionPosts.social || []).length > 0 && (
+            <div style={styles.socialSection}>
+              <div style={styles.socialHeader}>
+                <h3 style={styles.socialTitle}>📸 SOCIAL FEED</h3>
+                <a href="/post" style={styles.socialPostLink}>+ Write a Post</a>
+              </div>
+              <div style={styles.socialGrid}>
+                {(sectionPosts.social || []).slice(0, 6).map(post => (
+                  <article key={post.id} style={styles.socialPost}>
+                    <div style={styles.socialPostTop}>
+                      <span style={styles.socialAuthor}>
+                        {post.author_display || post.author_name || post.author_wallet?.slice(0, 10) + '...'}
+                      </span>
+                      <span style={styles.socialDate}>
+                        {new Date(post.created_at).toLocaleDateString()}
+                      </span>
+                    </div>
+                    <p style={styles.socialContent}>{post.content}</p>
+                    <div style={styles.socialStats}>
+                      <span>❤️ {post.likes || 0}</span>
+                      <span>👁️ {post.views || 0}</span>
+                    </div>
+                  </article>
+                ))}
+              </div>
+            </div>
+          )}
 
           {/* SECTION DIVIDER */}
           <div style={styles.sectionDivider}>
@@ -788,6 +870,30 @@ export default function Gazette() {
         </footer>
       </div>
 
+      {/* Post Form Modal */}
+      {showPostForm && (
+        <div style={styles.modalOverlay} onClick={() => setShowPostForm(false)}>
+          <div style={styles.modalContent} onClick={(e) => e.stopPropagation()}>
+            <button
+              style={styles.modalClose}
+              onClick={() => setShowPostForm(false)}
+            >
+              ×
+            </button>
+            <PostForm
+              walletId={user?.walletId}
+              onSuccess={() => {
+                setShowPostForm(false);
+                // Refresh community posts
+                fetch('https://api.greenbanaanas.com/api/gazette/posts?limit=10')
+                  .then(r => r.json()).then(setCommunityPosts).catch(() => []);
+              }}
+              onClose={() => setShowPostForm(false)}
+            />
+          </div>
+        </div>
+      )}
+
       <AuthModal isOpen={showAuth} onClose={() => setShowAuth(false)} onLogin={handleLogin} />
     </>
   );
@@ -798,6 +904,18 @@ const styles = {
 
   header: { padding: 'var(--space-md) var(--space-lg)', borderBottom: '1px solid var(--border-dark)' },
   topBar: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', maxWidth: 'var(--content-max-width)', margin: '0 auto', fontSize: 'var(--text-xs)', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: 'var(--tracking-wider)' },
+  topBarRight: { display: 'flex', alignItems: 'center', gap: 'var(--space-md)' },
+  placePostButton: {
+    background: 'var(--bg-dark)',
+    color: 'var(--text-inverse)',
+    border: 'none',
+    padding: 'var(--space-xs) var(--space-sm)',
+    fontSize: 'var(--text-xs)',
+    fontWeight: 600,
+    letterSpacing: 'var(--tracking-wide)',
+    cursor: 'pointer',
+    transition: 'background var(--transition-fast)'
+  },
   edition: { },
   date: { },
   mastheadMain: { display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 'var(--space-md)', margin: 'var(--space-md) 0' },
@@ -1268,6 +1386,151 @@ const styles = {
   miniEchBadge: { fontSize: 'var(--text-xs)', fontWeight: 600, color: '#92400e' },
   miniPerspectiveBadge: { fontSize: 'var(--text-sm)' },
 
+  // Social Feed Section
+  socialSection: {
+    borderTop: 'var(--border-thick)',
+    paddingTop: 'var(--space-md)',
+    marginBottom: 'var(--space-lg)'
+  },
+  socialHeader: {
+    display: 'flex',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    borderBottom: 'var(--border-thin)',
+    paddingBottom: 'var(--space-sm)',
+    marginBottom: 'var(--space-md)'
+  },
+  socialTitle: {
+    fontFamily: 'var(--font-display)',
+    fontSize: 'var(--text-base)',
+    fontWeight: 700,
+    margin: 0,
+    letterSpacing: 'var(--tracking-wider)',
+    textTransform: 'uppercase'
+  },
+  socialPostLink: {
+    fontSize: 'var(--text-sm)',
+    color: 'var(--text-primary)',
+    textDecoration: 'none',
+    fontWeight: 600
+  },
+  socialGrid: {
+    display: 'grid',
+    gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))',
+    gap: 'var(--space-md)'
+  },
+  socialPost: {
+    background: 'var(--bg-secondary)',
+    border: 'var(--border-thin)',
+    padding: 'var(--space-md)'
+  },
+  socialPostTop: {
+    display: 'flex',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 'var(--space-sm)',
+    paddingBottom: 'var(--space-sm)',
+    borderBottom: 'var(--border-thin)'
+  },
+  socialAuthor: {
+    fontWeight: 700,
+    fontSize: 'var(--text-sm)'
+  },
+  socialDate: {
+    fontSize: 'var(--text-xs)',
+    color: 'var(--text-muted)'
+  },
+  socialContent: {
+    fontSize: 'var(--text-sm)',
+    lineHeight: 'var(--leading-relaxed)',
+    margin: '0 0 var(--space-sm)',
+    color: 'var(--text-secondary)'
+  },
+  socialStats: {
+    display: 'flex',
+    gap: 'var(--space-md)',
+    fontSize: 'var(--text-xs)',
+    color: 'var(--text-muted)'
+  },
+
+  // Community Posts Section
+  communitySection: {
+    borderTop: 'var(--border-thick)',
+    paddingTop: 'var(--space-md)',
+    marginBottom: 'var(--space-md)'
+  },
+  communityHeader: {
+    display: 'flex',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    borderBottom: 'var(--border-thin)',
+    paddingBottom: 'var(--space-sm)',
+    marginBottom: 'var(--space-md)'
+  },
+  communityTitle: {
+    fontFamily: 'var(--font-display)',
+    fontSize: 'var(--text-base)',
+    fontWeight: 700,
+    margin: 0,
+    letterSpacing: 'var(--tracking-wider)',
+    textTransform: 'uppercase'
+  },
+  communitySubtitle: {
+    fontSize: 'var(--text-xs)',
+    color: 'var(--text-muted)',
+    fontStyle: 'italic'
+  },
+  communityGrid: {
+    display: 'grid',
+    gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))',
+    gap: 'var(--space-md)'
+  },
+  communityPost: {
+    background: 'var(--bg-secondary)',
+    border: 'var(--border-thin)',
+    padding: 'var(--space-md)'
+  },
+  communityPostHeader: {
+    display: 'flex',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 'var(--space-sm)',
+    flexWrap: 'wrap',
+    gap: 'var(--space-xs)'
+  },
+  communityPostType: {
+    fontSize: 'var(--text-xs)',
+    fontWeight: 700,
+    letterSpacing: 'var(--tracking-wide)',
+    color: 'var(--text-primary)'
+  },
+  communityPostMeta: {
+    fontSize: 'var(--text-xs)',
+    color: 'var(--text-muted)'
+  },
+  communityPostTitle: {
+    fontFamily: 'var(--font-display)',
+    fontSize: 'var(--text-base)',
+    fontWeight: 700,
+    margin: '0 0 var(--space-sm)',
+    lineHeight: 'var(--leading-tight)'
+  },
+  communityPostContent: {
+    fontSize: 'var(--text-sm)',
+    lineHeight: 'var(--leading-relaxed)',
+    color: 'var(--text-secondary)',
+    margin: 0
+  },
+  communityBounty: {
+    marginTop: 'var(--space-sm)',
+    padding: 'var(--space-sm)',
+    background: '#fef3c7',
+    border: '1px solid #f59e0b',
+    fontSize: 'var(--text-sm)',
+    fontWeight: 600,
+    color: '#92400e'
+  },
+
   // Market Intelligence Section - consistent spacing
   marketSection: { borderTop: 'var(--border-thick)', paddingTop: 'var(--space-md)', marginBottom: 'var(--space-md)' },
   marketHeader: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: 'var(--border-thin)', paddingBottom: 'var(--space-sm)', marginBottom: 'var(--space-md)', flexWrap: 'wrap', gap: 'var(--space-md)' },
@@ -1407,5 +1670,42 @@ const styles = {
     marginBottom: 'var(--space-md)',
     paddingBottom: 'var(--space-md)',
     borderBottom: 'var(--border-thin)'
+  },
+
+  // Modal Overlay
+  modalOverlay: {
+    position: 'fixed',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    background: 'rgba(0, 0, 0, 0.7)',
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    zIndex: 1000,
+    padding: 'var(--space-lg)'
+  },
+  modalContent: {
+    position: 'relative',
+    background: 'var(--bg-paper)',
+    maxWidth: '600px',
+    width: '100%',
+    maxHeight: '90vh',
+    overflowY: 'auto',
+    border: 'var(--border-thick)'
+  },
+  modalClose: {
+    position: 'absolute',
+    top: 'var(--space-sm)',
+    right: 'var(--space-sm)',
+    background: 'none',
+    border: 'none',
+    fontSize: 'var(--text-2xl)',
+    cursor: 'pointer',
+    color: 'var(--text-muted)',
+    lineHeight: 1,
+    padding: 'var(--space-xs)',
+    zIndex: 10
   }
 };
