@@ -187,6 +187,81 @@ router.get('/scene/:id/images', async (req, res) => {
   }
 });
 
+// ═══════════════════════════════════════════════════════════════
+// 💹 FINANCIAL NEWS (News Analyzer Integration)
+// ═══════════════════════════════════════════════════════════════
+
+// GET /api/gazette/financial-news - Geanalyseerd financieel nieuws
+router.get('/financial-news', async (req, res) => {
+  try {
+    const { source, impact, limit = 20 } = req.query;
+
+    let query = `
+      SELECT
+        id, title, link, source,
+        sentiment_score, market_impact, key_entities,
+        ai_summary, published_at, analyzed_at
+      FROM financial_news
+      WHERE 1=1
+    `;
+    const params = [];
+    let paramCount = 0;
+
+    if (source) {
+      paramCount++;
+      query += ` AND source = $${paramCount}`;
+      params.push(source);
+    }
+
+    if (impact) {
+      paramCount++;
+      query += ` AND market_impact = $${paramCount}`;
+      params.push(impact);
+    }
+
+    paramCount++;
+    query += ` ORDER BY analyzed_at DESC LIMIT $${paramCount}`;
+    params.push(parseInt(limit));
+
+    const { rows } = await pool.query(query, params);
+    res.json(rows);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// GET /api/gazette/market-sentiment - Sentiment summary
+router.get('/market-sentiment', async (req, res) => {
+  try {
+    const { rows: [stats] } = await pool.query(`
+      SELECT
+        ROUND(AVG(sentiment_score)::numeric, 3) as avg_sentiment,
+        MIN(sentiment_score) as min_sentiment,
+        MAX(sentiment_score) as max_sentiment,
+        COUNT(*) as total_articles,
+        SUM(CASE WHEN sentiment_score > 0.3 THEN 1 ELSE 0 END) as bullish_count,
+        SUM(CASE WHEN sentiment_score < -0.3 THEN 1 ELSE 0 END) as bearish_count,
+        SUM(CASE WHEN sentiment_score BETWEEN -0.3 AND 0.3 THEN 1 ELSE 0 END) as neutral_count,
+        SUM(CASE WHEN market_impact = 'high' THEN 1 ELSE 0 END) as high_impact_count
+      FROM financial_news
+      WHERE analyzed_at > NOW() - INTERVAL '24 hours'
+    `);
+
+    // Bepaal markt mood
+    let mood = 'neutral';
+    if (stats.avg_sentiment > 0.2) mood = 'bullish';
+    else if (stats.avg_sentiment < -0.2) mood = 'bearish';
+
+    res.json({
+      ...stats,
+      mood,
+      period: '24h'
+    });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
 module.exports = router;
 
 // ═══════════════════════════════════════════════════════════════

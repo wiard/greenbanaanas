@@ -6,6 +6,8 @@ import UserMenu from '../components/UserMenu';
 export default function Gazette() {
   const [news, setNews] = useState([]);
   const [sectionPosts, setSectionPosts] = useState({});
+  const [financialNews, setFinancialNews] = useState([]);
+  const [marketSentiment, setMarketSentiment] = useState(null);
   const [user, setUser] = useState(null);
   const [showAuth, setShowAuth] = useState(false);
 
@@ -19,13 +21,20 @@ export default function Gazette() {
     // Fetch content
     fetch('https://api.greenbanaanas.com/api/gazette/news')
       .then(r => r.json()).then(setNews).catch(() => []);
-    
+
     ['financial', 'sports', 'crypto', 'blockamoto', 'automoto'].forEach(slug => {
       fetch(`https://api.greenbanaanas.com/api/gazette/section/${slug}`)
         .then(r => r.json())
         .then(data => setSectionPosts(prev => ({ ...prev, [slug]: data.posts || [] })))
         .catch(() => {});
     });
+
+    // Fetch financial news from News Analyzer
+    fetch('https://api.greenbanaanas.com/api/gazette/financial-news?limit=6')
+      .then(r => r.json()).then(setFinancialNews).catch(() => []);
+
+    fetch('https://api.greenbanaanas.com/api/gazette/market-sentiment')
+      .then(r => r.json()).then(setMarketSentiment).catch(() => null);
   }, []);
 
   const handleLogin = (userData) => {
@@ -99,6 +108,61 @@ export default function Gazette() {
               </article>
             ))}
           </div>
+
+          {/* MARKET INTELLIGENCE */}
+          {financialNews.length > 0 && (
+            <div style={styles.marketSection}>
+              <div style={styles.marketHeader}>
+                <h3 style={styles.marketTitle}>📊 MARKET INTELLIGENCE</h3>
+                {marketSentiment && (
+                  <div style={styles.sentimentBadge}>
+                    <span style={{
+                      ...styles.moodIndicator,
+                      background: marketSentiment.mood === 'bullish' ? '#22c55e' :
+                                  marketSentiment.mood === 'bearish' ? '#ef4444' : '#f59e0b'
+                    }}>
+                      {marketSentiment.mood === 'bullish' ? '📈' : marketSentiment.mood === 'bearish' ? '📉' : '➡️'}
+                      {' '}{marketSentiment.mood?.toUpperCase()}
+                    </span>
+                    <span style={styles.sentimentScore}>
+                      Sentiment: {marketSentiment.avg_sentiment > 0 ? '+' : ''}{marketSentiment.avg_sentiment}
+                    </span>
+                    <span style={styles.sentimentStats}>
+                      {marketSentiment.bullish_count}↑ {marketSentiment.bearish_count}↓ {marketSentiment.neutral_count}→
+                    </span>
+                  </div>
+                )}
+              </div>
+              <div style={styles.marketGrid}>
+                {financialNews.map(item => (
+                  <article key={item.id} style={styles.marketArticle}>
+                    <div style={styles.marketMeta}>
+                      <span style={{
+                        ...styles.sentimentDot,
+                        background: item.sentiment_score > 0.3 ? '#22c55e' :
+                                    item.sentiment_score < -0.3 ? '#ef4444' : '#f59e0b'
+                      }}></span>
+                      <span style={styles.marketSource}>{item.source}</span>
+                      <span style={styles.marketImpact}>{item.market_impact} impact</span>
+                    </div>
+                    <a href={item.link} target="_blank" rel="noopener noreferrer" style={styles.marketLink}>
+                      <h5 style={styles.marketHeadline}>{item.title}</h5>
+                    </a>
+                    {item.ai_summary && (
+                      <p style={styles.marketSummary}>{item.ai_summary.slice(0, 150)}...</p>
+                    )}
+                    {item.key_entities && item.key_entities.length > 0 && (
+                      <div style={styles.marketEntities}>
+                        {(typeof item.key_entities === 'string' ? JSON.parse(item.key_entities) : item.key_entities).slice(0, 3).map((entity, i) => (
+                          <span key={i} style={styles.entityTag}>{entity}</span>
+                        ))}
+                      </div>
+                    )}
+                  </article>
+                ))}
+              </div>
+            </div>
+          )}
 
           {/* SECTION DIVIDER */}
           <div style={styles.sectionDivider}>
@@ -238,7 +302,27 @@ const styles = {
   secondaryHeadline: { fontFamily: '"Playfair Display", serif', fontSize: '1.4rem', fontWeight: 700, lineHeight: 1.2, margin: '0.5rem 0' },
   secondaryText: { fontSize: '0.95rem', lineHeight: 1.6, color: '#333', margin: '0.5rem 0' },
   secondaryMeta: { fontSize: '0.8rem', color: '#888' },
-  
+
+  // Market Intelligence Section
+  marketSection: { background: '#f8f6f0', border: '2px solid #1a1a1a', padding: '1.5rem', marginBottom: '2rem' },
+  marketHeader: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '2px solid #1a1a1a', paddingBottom: '1rem', marginBottom: '1rem', flexWrap: 'wrap', gap: '1rem' },
+  marketTitle: { fontFamily: '"Playfair Display", serif', fontSize: '1.2rem', fontWeight: 700, margin: 0, letterSpacing: '0.05em' },
+  sentimentBadge: { display: 'flex', alignItems: 'center', gap: '1rem', fontSize: '0.85rem' },
+  moodIndicator: { padding: '0.25rem 0.75rem', borderRadius: '2px', color: 'white', fontWeight: 600, fontSize: '0.75rem' },
+  sentimentScore: { color: '#666' },
+  sentimentStats: { color: '#888', fontSize: '0.8rem' },
+  marketGrid: { display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '1.5rem' },
+  marketArticle: { background: 'white', padding: '1rem', borderLeft: '3px solid #ddd' },
+  marketMeta: { display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.5rem', fontSize: '0.75rem', color: '#888' },
+  sentimentDot: { width: '8px', height: '8px', borderRadius: '50%' },
+  marketSource: { textTransform: 'uppercase', letterSpacing: '0.05em' },
+  marketImpact: { marginLeft: 'auto', fontStyle: 'italic' },
+  marketLink: { textDecoration: 'none', color: 'inherit' },
+  marketHeadline: { fontFamily: '"Playfair Display", serif', fontSize: '1rem', fontWeight: 700, margin: '0 0 0.5rem', lineHeight: 1.3 },
+  marketSummary: { fontSize: '0.85rem', color: '#555', lineHeight: 1.5, margin: '0 0 0.5rem' },
+  marketEntities: { display: 'flex', gap: '0.5rem', flexWrap: 'wrap' },
+  entityTag: { background: '#e8e4d9', padding: '0.15rem 0.5rem', fontSize: '0.7rem', color: '#666' },
+
   sectionDivider: { textAlign: 'center', margin: '2rem 0', fontSize: '0.8rem', color: '#888', letterSpacing: '0.2em' },
   
   columnsContainer: { display: 'grid', gridTemplateColumns: '1fr 1.2fr 1fr', gap: '2rem', marginBottom: '2rem' },
