@@ -122,30 +122,45 @@ POST /api/ech/referral                -> Process referral (7-day wait)
 
 ---
 
-## The Gazette & Phone System
+## The Gazette
+
+The central hub where stories unfold, predictions are made, and $ECH flows.
+
+### The Flow
+```
+1. GAZETTE ANNOUNCES  ->  "Tomorrow in The Park: NVDA prediction opens"
+2. USERS PREDICT      ->  Place $ECH bets on outcomes
+3. PHONE ADVANTAGE    ->  Burner Phone users get hints 24h early
+4. EVENT HAPPENS      ->  Oracle verifies result
+5. GAZETTE REPORTS    ->  Winners celebrated, losers mourned
+6. $ECH DISTRIBUTED   ->  To those who knew
+```
 
 ### Phone Hierarchy
-```
-+-------------------+     +-------------------+
-|   BURNER PHONE    |     |   COMMON PHONE    |
-|   (50 $ECH/mo)    |     |   (Free)          |
-+-------------------+     +-------------------+
-| See news 24h EARLY|     | See news 24h LATE |
-| Insider hints     |     | No hints          |
-| Lower article cost|     | Higher costs      |
-| ~65% win rate     |     | ~40% win rate     |
-+-------------------+     +-------------------+
-```
+|  | COMMON PHONE | BURNER PHONE |
+|---|---|---|
+| Cost | Free | 50 $ECH/month |
+| News | 24h delayed | First access |
+| Hints | None | Insider tips |
+| Win rate | ~40% | ~65% |
 
-### The Park — Prediction Market
-```
-GET  /api/gazette/predictions              -> List active predictions
-GET  /api/gazette/predictions/:id          -> Single prediction + odds
-POST /api/gazette/predict                  -> Place bet (costs $ECH)
-GET  /api/gazette/my-predictions           -> User's prediction history
-GET  /api/gazette/prediction-leaderboard   -> Top predictors
-POST /api/gazette/predictions/resolve/:id  -> Resolve prediction (admin)
-```
+### Content Types
+| Type | Description |
+|------|-------------|
+| Market Legend | Stock moves & CEO drama |
+| Blob Report | How winners played it |
+| Arb Alert | How losers lost it |
+| Burner Exclusive | Insider scoops (Burner only) |
+| Prediction Result | The Park outcomes |
+
+### Core Principles
+1. **NO EXTERNAL LINKS** — All content internal
+2. **TWO PERSPECTIVES** — Every story has Blob + Arb version
+3. **PHONE GATES** — Burner users see first
+4. **$ECH FLOWS** — Every action has economic consequence
+5. **STORIES > MENUS** — Narrative-driven discovery
+
+Full documentation: [GAZETTE.md](./docs/GAZETTE.md)
 
 ---
 
@@ -304,6 +319,7 @@ Process:    PM2 (20+ services)
 | Document | Content |
 |----------|---------|
 | [ONTOLOGY.md](./docs/ONTOLOGY.md) | Blobs, Arbs, Oracles, The Purchase |
+| [GAZETTE.md](./docs/GAZETTE.md) | The Gazette, Phone System, The Park |
 | [PHILOSOPHY.md](./PHILOSOPHY.md) | Why this exists |
 | [THE_ARC.md](./THE_ARC.md) | From darkness to light |
 
