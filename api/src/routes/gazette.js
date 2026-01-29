@@ -262,6 +262,63 @@ router.get('/market-sentiment', async (req, res) => {
   }
 });
 
+// GET /api/gazette/market-legends - Epic stock narratives
+router.get('/market-legends', async (req, res) => {
+  try {
+    const { limit = 5, type, ticker } = req.query;
+
+    let query = `
+      SELECT
+        id, ticker, story_type, headline, narrative, move,
+        ceo_name, ceo_alias, sentiment, entities, category,
+        price, volume_ratio, created_at
+      FROM market_legends
+      WHERE created_at > NOW() - INTERVAL '48 hours'
+    `;
+    const params = [];
+    let paramCount = 0;
+
+    if (type) {
+      paramCount++;
+      query += ` AND story_type = $${paramCount}`;
+      params.push(type);
+    }
+
+    if (ticker) {
+      paramCount++;
+      query += ` AND ticker = $${paramCount}`;
+      params.push(ticker.toUpperCase());
+    }
+
+    paramCount++;
+    query += ` ORDER BY created_at DESC LIMIT $${paramCount}`;
+    params.push(parseInt(limit));
+
+    const { rows } = await pool.query(query, params);
+
+    // Format response
+    const legends = rows.map(row => ({
+      id: row.id,
+      ticker: row.ticker,
+      story_type: row.story_type,
+      headline: row.headline,
+      narrative: row.narrative,
+      move: row.move,
+      ceo: row.ceo_name ? { name: row.ceo_name, alias: row.ceo_alias } : null,
+      sentiment: row.sentiment,
+      entities: row.entities || [],
+      category: row.category,
+      price: parseFloat(row.price),
+      volume_ratio: parseFloat(row.volume_ratio),
+      created_at: row.created_at
+    }));
+
+    res.json(legends);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
 module.exports = router;
 
 // ═══════════════════════════════════════════════════════════════

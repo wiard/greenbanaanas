@@ -8,6 +8,7 @@ export default function Gazette() {
   const [sectionPosts, setSectionPosts] = useState({});
   const [financialNews, setFinancialNews] = useState([]);
   const [marketSentiment, setMarketSentiment] = useState(null);
+  const [marketLegends, setMarketLegends] = useState([]);
   const [user, setUser] = useState(null);
   const [showAuth, setShowAuth] = useState(false);
 
@@ -35,6 +36,10 @@ export default function Gazette() {
 
     fetch('https://api.greenbanaanas.com/api/gazette/market-sentiment')
       .then(r => r.json()).then(setMarketSentiment).catch(() => null);
+
+    // Fetch Market Legends
+    fetch('https://api.greenbanaanas.com/api/gazette/market-legends?limit=4')
+      .then(r => r.json()).then(setMarketLegends).catch(() => []);
   }, []);
 
   const handleLogin = (userData) => {
@@ -158,6 +163,60 @@ export default function Gazette() {
                         ))}
                       </div>
                     )}
+                  </article>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* MARKET LEGENDS */}
+          {marketLegends.length > 0 && (
+            <div style={styles.legendsSection}>
+              <div style={styles.legendsHeader}>
+                <h3 style={styles.legendsTitle}>⚔️ MARKET LEGENDS</h3>
+                <span style={styles.legendsSubtitle}>Where fortunes are made and empires fall</span>
+              </div>
+              <div style={styles.legendsGrid}>
+                {marketLegends.map(legend => (
+                  <article
+                    key={legend.id}
+                    style={{
+                      ...styles.legendCard,
+                      borderLeftColor: legend.sentiment === 'bullish' ? '#22c55e' : '#ef4444'
+                    }}
+                  >
+                    <div style={styles.legendTop}>
+                      <span style={{
+                        ...styles.legendType,
+                        background: legend.story_type === 'burner_phone_alert' ? '#dc2626' :
+                                    legend.story_type === 'winners_circle' ? '#16a34a' :
+                                    legend.story_type === 'losers_lament' ? '#7c2d12' : '#1e40af'
+                      }}>
+                        {legend.story_type === 'burner_phone_alert' ? '📱 BURNER' :
+                         legend.story_type === 'winners_circle' ? '🏆 WINNER' :
+                         legend.story_type === 'losers_lament' ? '💀 FALLEN' : '⚔️ BATTLE'}
+                      </span>
+                      <span style={{
+                        ...styles.legendMove,
+                        color: legend.sentiment === 'bullish' ? '#22c55e' : '#ef4444'
+                      }}>
+                        {legend.move}
+                      </span>
+                    </div>
+                    <div style={styles.legendTicker}>
+                      <span style={styles.tickerSymbol}>${legend.ticker}</span>
+                      {legend.ceo && (
+                        <span style={styles.legendCeo}>{legend.ceo.alias}</span>
+                      )}
+                    </div>
+                    <h4 style={styles.legendHeadline}>{legend.headline}</h4>
+                    <p style={styles.legendNarrative}>{legend.narrative}</p>
+                    <div style={styles.legendFooter}>
+                      <span style={styles.legendPrice}>${legend.price}</span>
+                      {legend.volume_ratio > 1.5 && (
+                        <span style={styles.legendVolume}>🔥 {legend.volume_ratio}x vol</span>
+                      )}
+                    </div>
                   </article>
                 ))}
               </div>
@@ -322,6 +381,25 @@ const styles = {
   marketSummary: { fontSize: '0.85rem', color: '#555', lineHeight: 1.5, margin: '0 0 0.5rem' },
   marketEntities: { display: 'flex', gap: '0.5rem', flexWrap: 'wrap' },
   entityTag: { background: '#e8e4d9', padding: '0.15rem 0.5rem', fontSize: '0.7rem', color: '#666' },
+
+  // Market Legends Section
+  legendsSection: { background: '#0f0f0f', padding: '2rem', marginBottom: '2rem', borderRadius: '0' },
+  legendsHeader: { borderBottom: '1px solid #333', paddingBottom: '1rem', marginBottom: '1.5rem' },
+  legendsTitle: { fontFamily: '"Playfair Display", serif', fontSize: '1.4rem', fontWeight: 700, margin: 0, color: '#f5f5f5', letterSpacing: '0.1em' },
+  legendsSubtitle: { fontSize: '0.8rem', color: '#666', fontStyle: 'italic', marginTop: '0.25rem', display: 'block' },
+  legendsGrid: { display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '1.5rem' },
+  legendCard: { background: '#1a1a1a', padding: '1.25rem', borderLeft: '4px solid #666', position: 'relative' },
+  legendTop: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.75rem' },
+  legendType: { padding: '0.2rem 0.6rem', fontSize: '0.65rem', fontWeight: 700, color: 'white', letterSpacing: '0.1em', textTransform: 'uppercase' },
+  legendMove: { fontFamily: 'monospace', fontSize: '1.1rem', fontWeight: 700 },
+  legendTicker: { display: 'flex', alignItems: 'baseline', gap: '0.75rem', marginBottom: '0.5rem' },
+  tickerSymbol: { fontFamily: 'monospace', fontSize: '1.3rem', fontWeight: 700, color: '#f5f5f5' },
+  legendCeo: { fontSize: '0.8rem', color: '#888', fontStyle: 'italic' },
+  legendHeadline: { fontFamily: '"Playfair Display", serif', fontSize: '1.1rem', fontWeight: 700, color: '#f5f5f5', margin: '0 0 0.75rem', lineHeight: 1.3 },
+  legendNarrative: { fontSize: '0.9rem', color: '#aaa', lineHeight: 1.6, margin: 0 },
+  legendFooter: { display: 'flex', gap: '1rem', marginTop: '1rem', paddingTop: '0.75rem', borderTop: '1px solid #333', fontSize: '0.8rem', color: '#666' },
+  legendPrice: { fontFamily: 'monospace' },
+  legendVolume: { color: '#f59e0b' },
 
   sectionDivider: { textAlign: 'center', margin: '2rem 0', fontSize: '0.8rem', color: '#888', letterSpacing: '0.2em' },
   
