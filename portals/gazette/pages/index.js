@@ -3,6 +3,10 @@ import Head from 'next/head';
 import Link from 'next/link';
 import AuthModal from '../components/AuthModal';
 import UserMenu from '../components/UserMenu';
+import { Ad, AdVintage, AdBanner, AdSidebar } from '../components/Advertisement';
+import { QuoteBlock, StatsBar, PortalPromo, HowItWorks, BlobVsArb, DramaticQuote } from '../components/gazette/fillers';
+import { getRandomQuote, getRandomStats, getRandomPromo } from '../data/gazette-fallbacks';
+import adsData from '../data/advertisements.json';
 
 // Article type configuration
 const ARTICLE_TYPE_CONFIG = {
@@ -93,10 +97,15 @@ export default function Gazette() {
   const leadStory = marketLegends[0] || news[0];
   const isLeadLegend = marketLegends.length > 0;
 
-  // Get secondary stories - prefer legends, fallback to scenes
-  const secondaryStories = marketLegends.length > 1
-    ? marketLegends.slice(1, 4)
-    : news.slice(1, 4);
+  // Get star article - second legend (preferably with special perspective)
+  const starArticle = marketLegends.length > 1 ? marketLegends[1] : null;
+
+  // Get secondary stories - start from index 2 if we have star article
+  const secondaryStories = marketLegends.length > 2
+    ? marketLegends.slice(2, 5)
+    : marketLegends.length > 1
+      ? marketLegends.slice(1, 4)
+      : news.slice(1, 4);
 
   const handleLogin = (userData) => {
     setUser(userData);
@@ -136,102 +145,304 @@ export default function Gazette() {
         </header>
 
         <main style={styles.main}>
-          {/* LEAD STORY - Market Legend or Scene */}
+          {/* LEAD STORY WITH SIDEBAR */}
           {leadStory && (
-            <article style={styles.leadArticle}>
-              {isLeadLegend && (
-                <div style={styles.leadBadges}>
-                  {/* Article Type Badge */}
-                  {leadStory.article_type && leadStory.article_type !== 'market_legend' && (
+            <div style={styles.leadWrapper}>
+              {/* HEADER - Full Width: Badges + Title */}
+              <div style={styles.leadHeader}>
+                {isLeadLegend && (
+                  <div style={styles.leadBadges}>
+                    {/* Article Type Badge */}
+                    {leadStory.article_type && leadStory.article_type !== 'market_legend' && (
+                      <span style={{
+                        ...styles.articleTypeBadge,
+                        background: getTypeConfig(leadStory).color
+                      }}>
+                        {getTypeConfig(leadStory).icon} {getTypeConfig(leadStory).label}
+                      </span>
+                    )}
+                    {/* Early Access Badge */}
+                    {isEarlyAccess(leadStory) && (
+                      <span style={styles.earlyAccessBadge}>⚡ EARLY ACCESS</span>
+                    )}
+                    {/* Access Lock */}
+                    {!hasAccess(leadStory) && (
+                      <span style={styles.lockedBadge}>🔒 BURNER ONLY</span>
+                    )}
+                    {leadStory.logo_url && (
+                      <img
+                        src={leadStory.logo_url}
+                        alt={leadStory.ticker}
+                        style={styles.tickerLogo}
+                        onError={(e) => e.target.style.display = 'none'}
+                      />
+                    )}
                     <span style={{
-                      ...styles.articleTypeBadge,
-                      background: getTypeConfig(leadStory).color
+                      ...styles.tickerBadge,
+                      background: leadStory.sentiment === 'bullish' ? '#16a34a' : '#dc2626'
                     }}>
-                      {getTypeConfig(leadStory).icon} {getTypeConfig(leadStory).label}
+                      ${leadStory.ticker}
                     </span>
-                  )}
-                  {/* Early Access Badge */}
-                  {isEarlyAccess(leadStory) && (
-                    <span style={styles.earlyAccessBadge}>⚡ EARLY ACCESS</span>
-                  )}
-                  {/* Access Lock */}
-                  {!hasAccess(leadStory) && (
-                    <span style={styles.lockedBadge}>🔒 BURNER ONLY</span>
-                  )}
-                  {leadStory.logo_url && (
-                    <img
-                      src={leadStory.logo_url}
-                      alt={leadStory.ticker}
-                      style={styles.tickerLogo}
-                      onError={(e) => e.target.style.display = 'none'}
-                    />
-                  )}
-                  <span style={{
-                    ...styles.tickerBadge,
-                    background: leadStory.sentiment === 'bullish' ? '#16a34a' : '#dc2626'
-                  }}>
-                    ${leadStory.ticker}
-                  </span>
-                  <span style={{
-                    ...styles.moveBadge,
-                    color: leadStory.sentiment === 'bullish' ? '#16a34a' : '#dc2626'
-                  }}>
-                    {leadStory.move}
-                  </span>
-                  <span style={styles.storyTypeBadge}>
-                    {leadStory.story_type === 'burner_phone_alert' ? '📱 BURNER ALERT' :
-                     leadStory.story_type === 'winners_circle' ? '🏆 RISE' :
-                     leadStory.story_type === 'losers_lament' ? '💀 FALL' : '⚔️ BATTLE'}
-                  </span>
-                  {/* $ECH Cost Badge */}
-                  {getEchCost(leadStory) > 0 && (
-                    <span style={styles.echCostBadge}>
-                      💰 {getEchCost(leadStory)} $ECH
-                    </span>
-                  )}
-                  {/* Perspective Badge */}
-                  {leadStory.perspective && leadStory.perspective !== 'neutral' && (
                     <span style={{
-                      ...styles.perspectiveBadge,
-                      background: leadStory.perspective === 'blob' ? '#16a34a' :
-                                  leadStory.perspective === 'arb' ? '#dc2626' : '#7c3aed'
+                      ...styles.moveBadge,
+                      color: leadStory.sentiment === 'bullish' ? '#16a34a' : '#dc2626'
                     }}>
-                      {leadStory.perspective === 'blob' ? '🟢 BLOB VIEW' :
-                       leadStory.perspective === 'arb' ? '🔴 ARB VIEW' : '👁️ INSIDER'}
+                      {leadStory.move}
                     </span>
-                  )}
-                </div>
-              )}
-              <Link href={isLeadLegend ? `/article/legend-${leadStory.id}` : `/story/${leadStory.id}`} style={styles.articleLink}>
-                <h2 style={styles.leadHeadline}>
-                  {isLeadLegend ? leadStory.headline : leadStory.title}
-                </h2>
-              </Link>
-              <div style={styles.leadBody}>
-                {isLeadLegend && leadStory.header_image && (
-                  <img
-                    src={leadStory.header_image}
-                    alt={leadStory.headline}
-                    style={styles.floatImage}
-                    onError={(e) => e.target.style.display = 'none'}
-                  />
+                    <span style={styles.storyTypeBadge}>
+                      {leadStory.story_type === 'burner_phone_alert' ? '📱 BURNER ALERT' :
+                       leadStory.story_type === 'winners_circle' ? '🏆 RISE' :
+                       leadStory.story_type === 'losers_lament' ? '💀 FALL' : '⚔️ BATTLE'}
+                    </span>
+                    {/* $ECH Cost Badge */}
+                    {getEchCost(leadStory) > 0 && (
+                      <span style={styles.echCostBadge}>
+                        💰 {getEchCost(leadStory)} $ECH
+                      </span>
+                    )}
+                    {/* Perspective Badge */}
+                    {leadStory.perspective && leadStory.perspective !== 'neutral' && (
+                      <span style={{
+                        ...styles.perspectiveBadge,
+                        background: leadStory.perspective === 'blob' ? '#16a34a' :
+                                    leadStory.perspective === 'arb' ? '#dc2626' : '#7c3aed'
+                      }}>
+                        {leadStory.perspective === 'blob' ? '🟢 BLOB VIEW' :
+                         leadStory.perspective === 'arb' ? '🔴 ARB VIEW' : '👁️ INSIDER'}
+                      </span>
+                    )}
+                  </div>
                 )}
-                <p style={styles.leadText}>
-                  <span style={styles.dropCap}>
-                    {(isLeadLegend ? leadStory.narrative : leadStory.narrative)?.[0]}
-                  </span>
-                  {(isLeadLegend ? leadStory.narrative : leadStory.narrative)?.slice(1)}
-                </p>
-                <div style={styles.leadMeta}>
-                  <span>📍 {isLeadLegend ? leadStory.location : leadStory.location_name}</span>
-                  <span>🔥 Tension: {isLeadLegend ? leadStory.tension : Math.round((leadStory.tension || 0.5) * 100)}%</span>
-                  {isLeadLegend && leadStory.ceo && (
-                    <span style={styles.ceoTag}>👤 {leadStory.ceo.alias}</span>
-                  )}
-                </div>
+                <Link href={isLeadLegend ? `/article/legend-${leadStory.id}` : `/story/${leadStory.id}`} style={styles.articleLink}>
+                  <h2 style={styles.leadHeadline}>
+                    {isLeadLegend ? leadStory.headline : leadStory.title}
+                  </h2>
+                </Link>
               </div>
-            </article>
+
+              {/* CONTENT - Grid: Article + Sidebar */}
+              <div style={styles.leadContentGrid}>
+                {/* ARTICLE CONTENT */}
+                <article style={styles.leadArticle}>
+                  <div style={styles.leadBody}>
+                    {isLeadLegend && leadStory.header_image && (
+                      <img
+                        src={leadStory.header_image}
+                        alt={leadStory.headline}
+                        style={styles.floatImageLeft}
+                        onError={(e) => e.target.style.display = 'none'}
+                      />
+                    )}
+                    <p style={styles.leadText}>
+                      <span style={styles.dropCap}>
+                        {(isLeadLegend ? leadStory.narrative : leadStory.narrative)?.[0]}
+                      </span>
+                      {(isLeadLegend ? leadStory.narrative : leadStory.narrative)?.slice(1)}
+                    </p>
+                    <div style={styles.leadMeta}>
+                      <span>📍 {isLeadLegend ? leadStory.location : leadStory.location_name}</span>
+                      <span>🔥 Tension: {isLeadLegend ? leadStory.tension : Math.round((leadStory.tension || 0.5) * 100)}%</span>
+                      {isLeadLegend && leadStory.ceo && (
+                        <span style={styles.ceoTag}>👤 {leadStory.ceo.alias}</span>
+                      )}
+                    </div>
+                  </div>
+                </article>
+
+                {/* SIDEBAR */}
+                <aside style={styles.leadSidebar}>
+                {/* Phone Upgrade Ad */}
+                <div style={styles.phoneAdBox}>
+                  <div style={styles.phoneAdHeader}>
+                    <span style={styles.phoneAdIcon}>📱</span>
+                    <span style={styles.phoneAdTitle}>CHOOSE YOUR PHONE</span>
+                  </div>
+
+                  <div style={styles.phoneOptions}>
+                    <div style={{
+                      ...styles.phoneOption,
+                      ...(userPhoneType === 'common' ? styles.phoneOptionActive : {})
+                    }}>
+                      <span style={styles.phoneOptionIcon}>📞</span>
+                      <span style={styles.phoneOptionName}>COMMON</span>
+                      <span style={styles.phoneOptionDesc}>Standard access</span>
+                    </div>
+                    <div style={{
+                      ...styles.phoneOption,
+                      ...styles.phoneOptionBurner,
+                      ...(userPhoneType === 'burner' ? styles.phoneOptionActive : {})
+                    }}>
+                      <span style={styles.phoneOptionIcon}>📱</span>
+                      <span style={styles.phoneOptionName}>BURNER</span>
+                      <span style={styles.phoneOptionDesc}>24hr early access</span>
+                    </div>
+                  </div>
+
+                  <div style={styles.phoneAdDivider}>
+                    <span style={styles.phoneAdDividerLine}></span>
+                    <span style={styles.phoneAdDividerText}>✦</span>
+                    <span style={styles.phoneAdDividerLine}></span>
+                  </div>
+
+                  <p style={styles.phoneAdQuote}>
+                    "The Blobs knew yesterday what the Arbs learn today."
+                  </p>
+
+                  <p style={styles.phoneAdBenefits}>
+                    Early market alerts • Exclusive analysis • Priority access
+                  </p>
+
+                  <a
+                    href="https://burnerphone.greenbanaanas.com"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    style={styles.phoneAdButton}
+                  >
+                    UPGRADE NOW →
+                  </a>
+
+                  <p style={styles.phoneAdPrice}>Starting at 50 $ECH/month</p>
+                </div>
+
+                {/* $ECH Ad */}
+                <div style={styles.echAdBox}>
+                  <div style={styles.echAdHeader}>
+                    <span style={styles.echAdIcon}>💰</span>
+                    <span style={styles.echAdTitle}>$ECH</span>
+                  </div>
+                  <p style={styles.echAdTagline}>The currency of knowing</p>
+                  <div style={styles.echAdDivider}></div>
+                  <p style={styles.echAdDesc}>
+                    Earn by reading, predicting, and participating in the metaverse economy.
+                  </p>
+                  <a
+                    href="https://wallet.greenbanaanas.com"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    style={styles.echAdButton}
+                  >
+                    Get $ECH →
+                  </a>
+                </div>
+
+                {/* Quick Links */}
+                <div style={styles.sidebarLinks}>
+                  <a href="https://park.greenbanaanas.com" style={styles.sidebarLink}>
+                    🎰 The Park
+                  </a>
+                  <a href="https://bank.greenbanaanas.com" style={styles.sidebarLink}>
+                    🏦 Bank
+                  </a>
+                </div>
+              </aside>
+              </div>
+            </div>
           )}
+
+          {/* EDITORIAL: How It Works - Always shown */}
+          <HowItWorks />
+
+          {/* MANIFESTO BANNER */}
+          <div style={styles.manifestoBanner}>
+            <div style={styles.manifestoLeft}>
+              <span style={styles.manifestoTitle}>THE GREENBANAANAS UNIVERSE</span>
+              <span style={styles.manifestoSubtitle}>An Experiment in Digital Reality</span>
+            </div>
+            <div style={styles.manifestoCenter}>
+              <span style={styles.manifestoText}>
+                <strong>BURNER PHONES</strong> see first. <strong>BLOBS</strong> win. <strong>ARBS</strong> lose. <strong>$ECH</strong> flows to those who know.
+              </span>
+            </div>
+            <div style={styles.manifestoRight}>
+              <span style={styles.manifestoWelcome}>Welcome to Greenbanaanas.</span>
+            </div>
+          </div>
+
+          {/* FILLER: Stats Bar - Always shown to fill space */}
+          <StatsBar title="MARKET PULSE" />
+
+          {/* STAR ARTICLE - with fallback if no content */}
+          {starArticle ? (
+            <div style={styles.starSection}>
+              <div style={styles.starLabel}>
+                <span style={styles.starIcon}>⭐</span>
+                <span style={styles.starLabelText}>STAR ARTICLE</span>
+                <span style={styles.starLine}></span>
+              </div>
+              <Link href={`/article/legend-${starArticle.id}`} style={styles.starLink}>
+                <article style={styles.starArticle}>
+                  {/* Left: Image */}
+                  {starArticle.header_image && (
+                    <div style={styles.starImageWrapper}>
+                      <img
+                        src={starArticle.header_image}
+                        alt={starArticle.headline}
+                        style={styles.starImage}
+                        onError={(e) => e.target.style.display = 'none'}
+                      />
+                    </div>
+                  )}
+
+                  {/* Right: Content */}
+                  <div style={styles.starContent}>
+                    {/* Badges */}
+                    <div style={styles.starBadges}>
+                      {starArticle.logo_url && (
+                        <img
+                          src={starArticle.logo_url}
+                          alt={starArticle.ticker}
+                          style={styles.starLogo}
+                          onError={(e) => e.target.style.display = 'none'}
+                        />
+                      )}
+                      <span style={{
+                        ...styles.starTickerBadge,
+                        background: starArticle.sentiment === 'bullish' ? '#16a34a' : '#dc2626'
+                      }}>
+                        ${starArticle.ticker} {starArticle.move}
+                      </span>
+                      <span style={{
+                        ...styles.starTypeBadge,
+                        background: starArticle.perspective === 'blob' ? '#16a34a' :
+                                    starArticle.perspective === 'arb' ? '#dc2626' :
+                                    starArticle.article_type === 'burner_exclusive' ? '#7c3aed' : '#1a1a1a'
+                      }}>
+                        {starArticle.perspective === 'blob' ? '🟢 BLOB REPORT' :
+                         starArticle.perspective === 'arb' ? '🔴 ARB ALERT' :
+                         starArticle.article_type === 'burner_exclusive' ? '📱 BURNER EXCLUSIVE' :
+                         starArticle.story_type === 'winners_circle' ? '🏆 WINNERS CIRCLE' :
+                         starArticle.story_type === 'losers_lament' ? '💀 LOSERS LAMENT' : '📈 MARKET LEGEND'}
+                      </span>
+                    </div>
+
+                    {/* Headline */}
+                    <h3 style={styles.starHeadline}>"{starArticle.headline}"</h3>
+
+                    {/* Narrative excerpt */}
+                    <p style={styles.starNarrative}>
+                      {starArticle.narrative?.slice(0, 250)}...
+                    </p>
+
+                    {/* Meta */}
+                    <div style={styles.starMeta}>
+                      <span style={styles.starMetaItem}>📍 {starArticle.location}</span>
+                      <span style={styles.starMetaItem}>🔥 Tension: {starArticle.tension}%</span>
+                      {starArticle.ceo && (
+                        <span style={styles.starMetaItem}>👤 {starArticle.ceo.alias}</span>
+                      )}
+                      <span style={styles.starReadMore}>Read more →</span>
+                    </div>
+                  </div>
+                </article>
+              </Link>
+            </div>
+          ) : (
+            /* FILLER: Portal Promo when no star article */
+            <PortalPromo />
+          )}
+
+          {/* FILLER: Dramatic Quote after star */}
+          <DramaticQuote />
 
           {/* SECONDARY HEADLINES - Market Legends or Scenes */}
           <div style={styles.secondaryRow}>
@@ -318,8 +529,11 @@ export default function Gazette() {
             })}
           </div>
 
-          {/* MARKET INTELLIGENCE */}
-          {financialNews.length > 0 && (
+          {/* EDITORIAL: Blob vs Arb comparison */}
+          <BlobVsArb />
+
+          {/* MARKET INTELLIGENCE - with fallback filler */}
+          {financialNews.length > 0 ? (
             <div style={styles.marketSection}>
               <div style={styles.marketHeader}>
                 <h3 style={styles.marketTitle}>📊 MARKET INTELLIGENCE</h3>
@@ -371,7 +585,21 @@ export default function Gazette() {
                 ))}
               </div>
             </div>
+          ) : (
+            /* FILLER: Portal Promo when no market data */
+            <PortalPromo promo={{
+              id: "reality",
+              title: "REALITY ENGINE",
+              tagline: "Watch the market unfold",
+              cta: "Enter Reality",
+              url: "https://reality.greenbanaanas.com",
+              icon: "🌐",
+              style: "neon"
+            }} />
           )}
+
+          {/* FILLER: Stats before sections */}
+          <StatsBar title="TODAY'S MOVERS" />
 
           {/* SECTION DIVIDER */}
           <div style={styles.sectionDivider}>
@@ -448,41 +676,83 @@ export default function Gazette() {
                 </article>
               ))}
 
-              <div style={styles.adBox}>
-                <span style={styles.adLabel}>ADVERTISEMENT</span>
-                <div style={styles.adContent}>
-                  <p style={styles.adText}>Your message here</p>
-                  <p style={styles.adPrice}>50 $ECH/day</p>
-                  <a href="/advertise" style={styles.adButton}>Place Ad</a>
-                </div>
+              {/* Sidebar Ads */}
+              <AdVintage ad={adsData.portals.find(p => p.id === 'park')} />
+              <div style={{ marginTop: '1rem' }}>
+                <AdVintage ad={adsData.portals.find(p => p.id === 'burnerphone')} />
               </div>
             </div>
           </div>
 
-          {/* BOTTOM STORIES */}
-          <div style={styles.bottomRow}>
-            {news.slice(4, 7).map(story => (
-              <article key={story.id} style={styles.bottomArticle}>
-                <Link href={`/story/${story.id}`} style={styles.bottomLink}>
-                  <h4 style={styles.bottomHeadline}>{story.title}</h4>
-                </Link>
-                <p style={styles.bottomText}>{story.narrative?.slice(0, 100)}...</p>
-              </article>
-            ))}
+          {/* BANNER AD - Between sections */}
+          <div style={{ margin: '2rem 0' }}>
+            <AdBanner ad={adsData.portals.find(p => p.id === 'bank')} />
+          </div>
+
+          {/* BOTTOM STORIES - with fallback if empty */}
+          {news.length > 4 ? (
+            <div style={styles.bottomRow}>
+              {news.slice(4, 7).map(story => (
+                <article key={story.id} style={styles.bottomArticle}>
+                  <Link href={`/story/${story.id}`} style={styles.bottomLink}>
+                    <h4 style={styles.bottomHeadline}>{story.title}</h4>
+                  </Link>
+                  <p style={styles.bottomText}>{story.narrative?.slice(0, 100)}...</p>
+                </article>
+              ))}
+            </div>
+          ) : (
+            /* FILLER: Quote when no bottom stories */
+            <QuoteBlock quote={{
+              text: "Every story starts with a rumor. Every legend ends with a headline.",
+              author: "The Gazette Archives",
+              icon: "📰"
+            }} />
+          )}
+
+          {/* FILLER: Quote before portal showcase */}
+          <QuoteBlock />
+
+          {/* PORTAL SHOWCASE */}
+          <div style={styles.portalShowcase}>
+            <div style={styles.portalHeader}>
+              <span>✦</span>
+              <h3 style={styles.portalTitle}>EXPLORE THE METAVERSE</h3>
+              <span>✦</span>
+            </div>
+            <div style={styles.portalGrid}>
+              {adsData.portals.filter(p => adsData.featured.includes(p.id)).map(portal => (
+                <a
+                  key={portal.id}
+                  href={portal.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  style={styles.portalCard}
+                >
+                  <span style={styles.portalIcon}>{portal.icon}</span>
+                  <span style={styles.portalName}>{portal.name}</span>
+                  <span style={styles.portalTagline}>{portal.tagline}</span>
+                </a>
+              ))}
+            </div>
           </div>
         </main>
 
         {/* FOOTER */}
         <footer style={styles.footer}>
+          <div style={styles.footerPortals}>
+            {adsData.portals.slice(0, 10).map(portal => (
+              <a key={portal.id} href={portal.url} target="_blank" rel="noopener noreferrer">
+                {portal.icon} {portal.name}
+              </a>
+            ))}
+          </div>
           <div style={styles.footerLinks}>
             <a href="https://greenbanaanas.com">Home</a>
-            <a href="https://park.greenbanaanas.com">The Park</a>
-            <a href="https://wallet.greenbanaanas.com">Wallet</a>
-            <a href="https://bank.greenbanaanas.com">Bank</a>
-            <a href="https://burnerphone.greenbanaanas.com">📱 Phone</a>
             <a href="/post">Write for Us</a>
+            <a href="/advertise">Advertise</a>
           </div>
-          <p style={styles.footerText}>© 2026 The Greenbanaanas Gazette · Metaverse Edition</p>
+          <p style={styles.footerText}>© 2026 The Greenbanaanas Gazette · Metaverse Edition · Your window into the metaverse</p>
         </footer>
       </div>
 
@@ -492,131 +762,595 @@ export default function Gazette() {
 }
 
 const styles = {
-  container: { minHeight: '100vh', background: '#FDF5E6', fontFamily: '"Libre Baskerville", Georgia, serif', color: '#1a1a1a' },
-  
-  header: { padding: '1rem 2rem', borderBottom: '1px solid #1a1a1a' },
-  topBar: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', maxWidth: '1200px', margin: '0 auto', fontSize: '0.75rem', color: '#666', textTransform: 'uppercase', letterSpacing: '0.1em' },
+  container: { minHeight: '100vh', background: 'var(--bg-paper)', fontFamily: 'var(--font-body)', color: 'var(--text-primary)' },
+
+  header: { padding: 'var(--space-md) var(--space-lg)', borderBottom: '1px solid var(--border-dark)' },
+  topBar: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', maxWidth: 'var(--content-max-width)', margin: '0 auto', fontSize: 'var(--text-xs)', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: 'var(--tracking-wider)' },
   edition: { },
   date: { },
-  mastheadMain: { display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '1rem', margin: '1rem 0' },
-  mastheadLine: { flex: 1, height: '2px', background: '#1a1a1a', maxWidth: '200px' },
-  masthead: { fontFamily: '"Playfair Display", serif', fontSize: '3.5rem', fontWeight: 900, margin: 0, textAlign: 'center', letterSpacing: '-0.02em', color: '#1a1a1a' },
-  tagline: { textAlign: 'center', fontStyle: 'italic', color: '#666', margin: '0.5rem 0 0' },
-  
-  main: { maxWidth: '1200px', margin: '0 auto', padding: '2rem' },
-  
-  leadArticle: { borderBottom: '2px solid #1a1a1a', paddingBottom: '2rem', marginBottom: '2rem' },
+  mastheadMain: { display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 'var(--space-md)', margin: 'var(--space-md) 0' },
+  mastheadLine: { flex: 1, height: '2px', background: 'var(--border-dark)', maxWidth: '200px' },
+  masthead: { fontFamily: 'var(--font-display)', fontSize: 'var(--text-4xl)', fontWeight: 900, margin: 0, textAlign: 'center', letterSpacing: 'var(--tracking-tight)', color: 'var(--text-primary)' },
+  tagline: { textAlign: 'center', fontStyle: 'italic', color: 'var(--text-muted)', margin: 'var(--space-sm) 0 0' },
+
+  main: { maxWidth: 'var(--content-max-width)', margin: '0 auto', padding: 'var(--space-lg)' },
+
+  // Lead with Sidebar Layout
+  leadWrapper: {
+    borderBottom: 'var(--border-thick)',
+    paddingBottom: 'var(--space-lg)',
+    marginBottom: 'var(--space-lg)'
+  },
+  leadHeader: {
+    marginBottom: 'var(--space-md)'
+  },
+  leadContentGrid: {
+    display: 'grid',
+    gridTemplateColumns: '1fr var(--sidebar-width)',
+    gap: 'var(--space-lg)'
+  },
+  leadArticle: { },
   leadLink: { textDecoration: 'none', color: 'inherit' },
   articleLink: { textDecoration: 'none', color: 'inherit', cursor: 'pointer' },
-  floatImage: { display: 'block', width: '320px', height: '200px', objectFit: 'cover', margin: '0 auto 1.5rem', border: '1px solid #999', boxShadow: '2px 2px 6px rgba(0,0,0,0.2)' },
-  leadHeadline: { fontFamily: '"Playfair Display", serif', fontSize: '2.2rem', fontWeight: 700, fontStyle: 'italic', lineHeight: 1.2, margin: '0 0 1.5rem', textAlign: 'center', color: '#1a1a1a' },
-  leadBody: { },
-  leadText: { fontSize: '1.05rem', lineHeight: 1.75, textAlign: 'justify', margin: 0, columns: '2', columnGap: '2rem', columnRule: '1px solid #ddd' },
-  dropCap: { float: 'left', fontSize: '4rem', fontFamily: '"Playfair Display", serif', fontWeight: 900, lineHeight: 0.8, marginRight: '0.5rem', marginTop: '0.1rem' },
-  leadMeta: { display: 'flex', justifyContent: 'center', gap: '2rem', marginTop: '1.5rem', fontSize: '0.9rem', color: '#666', flexWrap: 'wrap' },
-  continueLink: { color: '#1a1a1a', fontWeight: 600 },
+  floatImage: { display: 'block', width: '320px', height: '200px', objectFit: 'cover', margin: '0 auto var(--space-md)', border: '1px solid var(--border-medium)', boxShadow: 'var(--shadow-sm)' },
+  floatImageLeft: { float: 'left', width: '200px', height: '140px', objectFit: 'cover', marginRight: 'var(--space-md)', marginBottom: 'var(--space-sm)', border: '1px solid var(--border-medium)', boxShadow: 'var(--shadow-sm)' },
+  leadHeadline: { fontFamily: 'var(--font-display)', fontSize: 'var(--text-2xl)', fontWeight: 700, fontStyle: 'italic', lineHeight: 'var(--leading-tight)', margin: '0 0 var(--space-md)', textAlign: 'center', color: 'var(--text-primary)' },
+  leadBody: {
+    columns: 2,
+    columnGap: 'var(--space-lg)',
+    columnRule: '1px solid var(--border-light)'
+  },
+  leadText: { fontSize: 'var(--text-base)', lineHeight: 'var(--leading-relaxed)', textAlign: 'justify', margin: 0 },
+  dropCap: { float: 'left', fontSize: 'var(--text-4xl)', fontFamily: 'var(--font-display)', fontWeight: 900, lineHeight: 0.8, marginRight: 'var(--space-sm)', marginTop: '0.1rem' },
+  leadMeta: { display: 'flex', justifyContent: 'center', gap: 'var(--space-lg)', marginTop: 'var(--space-md)', fontSize: 'var(--text-sm)', color: 'var(--text-muted)', flexWrap: 'wrap', columnSpan: 'all', breakInside: 'avoid' },
+  continueLink: { color: 'var(--text-primary)', fontWeight: 600 },
   ceoTag: { fontStyle: 'italic' },
 
-  // Lead story badges (for market legends)
-  leadBadges: { display: 'flex', justifyContent: 'center', gap: '1rem', marginBottom: '0.75rem', flexWrap: 'wrap', alignItems: 'center' },
+  // Manifesto Banner - uses gz-manifesto class from tokens
+  manifestoBanner: {
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 'var(--space-lg)',
+    padding: 'var(--space-md) var(--space-lg)',
+    marginBottom: 'var(--space-lg)',
+    maxHeight: 'var(--banner-height)',
+    background: 'var(--bg-secondary)',
+    borderTop: 'var(--border-thin)',
+    borderBottom: 'var(--border-thin)',
+    overflow: 'hidden'
+  },
+  manifestoLeft: {
+    display: 'flex',
+    flexDirection: 'column',
+    gap: 'var(--space-xs)',
+    flexShrink: 0
+  },
+  manifestoTitle: {
+    fontFamily: 'var(--font-display)',
+    fontSize: 'var(--text-sm)',
+    fontWeight: 900,
+    letterSpacing: 'var(--tracking-wider)',
+    color: 'var(--text-primary)'
+  },
+  manifestoSubtitle: {
+    fontSize: 'var(--text-xs)',
+    fontStyle: 'italic',
+    color: 'var(--text-muted)'
+  },
+  manifestoCenter: {
+    flex: 1,
+    textAlign: 'center',
+    overflow: 'hidden',
+    display: '-webkit-box',
+    WebkitLineClamp: 3,
+    WebkitBoxOrient: 'vertical'
+  },
+  manifestoText: {
+    fontSize: 'var(--text-sm)',
+    color: 'var(--text-secondary)',
+    lineHeight: 'var(--leading-normal)'
+  },
+  manifestoRight: {
+    textAlign: 'right',
+    flexShrink: 0
+  },
+  manifestoWelcome: {
+    fontFamily: 'var(--font-display)',
+    fontSize: 'var(--text-sm)',
+    fontWeight: 700,
+    fontStyle: 'italic',
+    color: 'var(--text-primary)'
+  },
+
+  // Star Article Section - uses gz-card class from tokens
+  starSection: {
+    borderBottom: 'var(--border-thick)',
+    paddingBottom: 'var(--space-lg)',
+    marginBottom: 'var(--space-lg)'
+  },
+  starLabel: {
+    display: 'flex',
+    alignItems: 'center',
+    gap: 'var(--space-sm)',
+    marginBottom: 'var(--space-md)'
+  },
+  starIcon: {
+    fontSize: 'var(--text-lg)'
+  },
+  starLabelText: {
+    fontFamily: 'var(--font-display)',
+    fontSize: 'var(--text-sm)',
+    fontWeight: 700,
+    letterSpacing: 'var(--tracking-widest)',
+    color: 'var(--text-primary)'
+  },
+  starLine: {
+    flex: 1,
+    height: '1px',
+    background: 'var(--border-medium)'
+  },
+  starLink: {
+    textDecoration: 'none',
+    color: 'inherit',
+    display: 'block'
+  },
+  starArticle: {
+    display: 'grid',
+    gridTemplateColumns: 'var(--sidebar-width) 1fr',
+    gap: 'var(--space-lg)',
+    background: 'var(--bg-secondary)',
+    border: 'var(--border-thick)',
+    padding: 'var(--space-md)',
+    transition: 'box-shadow var(--transition-normal)'
+  },
+  starImageWrapper: {
+    position: 'relative'
+  },
+  starImage: {
+    width: '100%',
+    height: '200px',
+    objectFit: 'cover',
+    border: '1px solid var(--border-medium)'
+  },
+  starContent: {
+    display: 'flex',
+    flexDirection: 'column'
+  },
+  starBadges: {
+    display: 'flex',
+    alignItems: 'center',
+    gap: 'var(--space-sm)',
+    marginBottom: 'var(--space-sm)',
+    flexWrap: 'wrap'
+  },
+  starLogo: {
+    width: '28px',
+    height: '28px',
+    borderRadius: '4px',
+    objectFit: 'contain',
+    background: 'white',
+    padding: '2px'
+  },
+  starTickerBadge: {
+    fontFamily: 'var(--font-mono)',
+    fontSize: 'var(--text-base)',
+    fontWeight: 700,
+    padding: 'var(--space-xs) var(--space-sm)',
+    color: 'var(--text-inverse)'
+  },
+  starTypeBadge: {
+    fontSize: 'var(--text-xs)',
+    fontWeight: 700,
+    padding: 'var(--space-xs) var(--space-sm)',
+    color: 'var(--text-inverse)',
+    letterSpacing: 'var(--tracking-wide)'
+  },
+  starHeadline: {
+    fontFamily: 'var(--font-display)',
+    fontSize: 'var(--text-xl)',
+    fontWeight: 700,
+    fontStyle: 'italic',
+    lineHeight: 'var(--leading-tight)',
+    margin: '0 0 var(--space-sm)',
+    color: 'var(--text-primary)',
+    overflow: 'hidden',
+    display: '-webkit-box',
+    WebkitLineClamp: 3,
+    WebkitBoxOrient: 'vertical'
+  },
+  starNarrative: {
+    fontSize: 'var(--text-sm)',
+    lineHeight: 'var(--leading-relaxed)',
+    color: 'var(--text-secondary)',
+    margin: '0 0 var(--space-md)',
+    flex: 1,
+    overflow: 'hidden',
+    display: '-webkit-box',
+    WebkitLineClamp: 4,
+    WebkitBoxOrient: 'vertical'
+  },
+  starMeta: {
+    display: 'flex',
+    alignItems: 'center',
+    gap: 'var(--space-md)',
+    fontSize: 'var(--text-sm)',
+    color: 'var(--text-muted)',
+    flexWrap: 'wrap',
+    paddingTop: 'var(--space-sm)',
+    borderTop: 'var(--border-thin)'
+  },
+  starMetaItem: {},
+  starReadMore: {
+    marginLeft: 'auto',
+    fontWeight: 600,
+    color: 'var(--text-primary)'
+  },
+
+  // Lead Sidebar - uses gz-sidebar class from tokens
+  leadSidebar: {
+    display: 'flex',
+    flexDirection: 'column',
+    gap: 'var(--space-md)'
+  },
+  phoneAdBox: {
+    background: 'var(--bg-secondary)',
+    color: 'var(--text-primary)',
+    padding: 'var(--space-md)',
+    border: 'var(--border-thick)'
+  },
+  phoneAdHeader: {
+    display: 'flex',
+    alignItems: 'center',
+    gap: 'var(--space-sm)',
+    marginBottom: 'var(--space-sm)',
+    paddingBottom: 'var(--space-sm)',
+    borderBottom: 'var(--border-thin)'
+  },
+  phoneAdIcon: {
+    fontSize: 'var(--text-lg)'
+  },
+  phoneAdTitle: {
+    fontFamily: 'var(--font-display)',
+    fontSize: 'var(--text-sm)',
+    fontWeight: 700,
+    letterSpacing: 'var(--tracking-wider)'
+  },
+  phoneOptions: {
+    display: 'flex',
+    gap: 'var(--space-sm)',
+    marginBottom: 'var(--space-sm)'
+  },
+  phoneOption: {
+    flex: 1,
+    padding: 'var(--space-sm) var(--space-xs)',
+    textAlign: 'center',
+    background: 'var(--bg-paper)',
+    border: '1px solid var(--border-medium)',
+    cursor: 'pointer',
+    transition: 'all var(--transition-fast)'
+  },
+  phoneOptionBurner: {
+    background: '#f0e6f5',
+    borderColor: '#7c3aed'
+  },
+  phoneOptionActive: {
+    borderColor: 'var(--border-dark)',
+    borderWidth: '2px'
+  },
+  phoneOptionIcon: {
+    display: 'block',
+    fontSize: 'var(--text-base)',
+    marginBottom: 'var(--space-xs)'
+  },
+  phoneOptionName: {
+    display: 'block',
+    fontSize: 'var(--text-xs)',
+    fontWeight: 700,
+    letterSpacing: 'var(--tracking-wider)',
+    color: 'var(--text-primary)'
+  },
+  phoneOptionDesc: {
+    display: 'block',
+    fontSize: '0.55rem',
+    color: 'var(--text-muted)',
+    marginTop: 'var(--space-xs)'
+  },
+  phoneAdDivider: {
+    display: 'flex',
+    alignItems: 'center',
+    gap: 'var(--space-sm)',
+    margin: 'var(--space-sm) 0'
+  },
+  phoneAdDividerLine: {
+    flex: 1,
+    height: '1px',
+    background: 'var(--border-medium)'
+  },
+  phoneAdDividerText: {
+    color: 'var(--text-muted)',
+    fontSize: 'var(--text-xs)'
+  },
+  phoneAdQuote: {
+    fontStyle: 'italic',
+    fontSize: 'var(--text-sm)',
+    lineHeight: 'var(--leading-normal)',
+    margin: '0 0 var(--space-sm)',
+    color: 'var(--text-secondary)',
+    textAlign: 'center'
+  },
+  phoneAdBenefits: {
+    fontSize: 'var(--text-xs)',
+    color: 'var(--text-muted)',
+    textAlign: 'center',
+    margin: '0 0 var(--space-sm)',
+    lineHeight: 'var(--leading-normal)'
+  },
+  phoneAdButton: {
+    display: 'block',
+    width: '100%',
+    padding: 'var(--space-sm)',
+    background: 'var(--bg-dark)',
+    color: 'var(--text-inverse)',
+    textAlign: 'center',
+    textDecoration: 'none',
+    fontWeight: 700,
+    fontSize: 'var(--text-xs)',
+    letterSpacing: 'var(--tracking-wide)',
+    border: 'none',
+    cursor: 'pointer',
+    transition: 'background var(--transition-fast)'
+  },
+  phoneAdPrice: {
+    fontSize: 'var(--text-xs)',
+    color: 'var(--text-muted)',
+    textAlign: 'center',
+    margin: 'var(--space-xs) 0 0',
+    letterSpacing: 'var(--tracking-wide)'
+  },
+
+  // $ECH Ad Box
+  echAdBox: {
+    background: 'var(--bg-secondary)',
+    color: 'var(--text-primary)',
+    padding: 'var(--space-md)',
+    border: 'var(--border-thick)',
+    textAlign: 'center'
+  },
+  echAdHeader: {
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 'var(--space-xs)',
+    marginBottom: 'var(--space-xs)'
+  },
+  echAdIcon: {
+    fontSize: 'var(--text-lg)'
+  },
+  echAdTitle: {
+    fontFamily: 'var(--font-display)',
+    fontSize: 'var(--text-lg)',
+    fontWeight: 900,
+    letterSpacing: 'var(--tracking-wide)'
+  },
+  echAdTagline: {
+    fontStyle: 'italic',
+    fontSize: 'var(--text-sm)',
+    color: 'var(--text-muted)',
+    margin: '0 0 var(--space-sm)'
+  },
+  echAdDivider: {
+    width: '60%',
+    height: '1px',
+    background: 'var(--border-medium)',
+    margin: 'var(--space-sm) auto'
+  },
+  echAdDesc: {
+    fontSize: 'var(--text-xs)',
+    lineHeight: 'var(--leading-normal)',
+    color: 'var(--text-secondary)',
+    margin: '0 0 var(--space-sm)'
+  },
+  echAdButton: {
+    display: 'inline-block',
+    padding: 'var(--space-sm) var(--space-md)',
+    background: 'var(--bg-dark)',
+    color: 'var(--text-inverse)',
+    textDecoration: 'none',
+    fontWeight: 600,
+    fontSize: 'var(--text-xs)',
+    letterSpacing: 'var(--tracking-wide)',
+    transition: 'background var(--transition-fast)'
+  },
+
+  sidebarLinks: {
+    display: 'flex',
+    flexDirection: 'column',
+    gap: 'var(--space-xs)'
+  },
+  sidebarLink: {
+    display: 'block',
+    padding: 'var(--space-sm)',
+    background: 'var(--bg-secondary)',
+    border: '1px solid var(--border-medium)',
+    color: 'var(--text-primary)',
+    textDecoration: 'none',
+    fontSize: 'var(--text-sm)',
+    fontWeight: 500,
+    transition: 'background var(--transition-fast)'
+  },
+
+  // Lead story badges (for market legends) - uses gz-badge class from tokens
+  leadBadges: { display: 'flex', justifyContent: 'center', gap: 'var(--space-md)', marginBottom: 'var(--space-sm)', flexWrap: 'wrap', alignItems: 'center' },
   tickerLogo: { width: '32px', height: '32px', borderRadius: '4px', objectFit: 'contain', background: 'white', padding: '2px' },
-  tickerBadge: { fontFamily: 'monospace', fontSize: '0.9rem', fontWeight: 700, padding: '0.25rem 0.6rem', color: 'white', letterSpacing: '0.05em' },
-  moveBadge: { fontFamily: 'monospace', fontSize: '1.1rem', fontWeight: 700 },
-  storyTypeBadge: { fontSize: '0.7rem', padding: '0.2rem 0.5rem', background: '#1a1a1a', color: '#f5f5f5', letterSpacing: '0.1em' },
+  tickerBadge: { fontFamily: 'var(--font-mono)', fontSize: 'var(--text-sm)', fontWeight: 700, padding: 'var(--space-xs) var(--space-sm)', color: 'var(--text-inverse)', letterSpacing: 'var(--tracking-wide)' },
+  moveBadge: { fontFamily: 'var(--font-mono)', fontSize: 'var(--text-lg)', fontWeight: 700 },
+  storyTypeBadge: { fontSize: 'var(--text-xs)', padding: 'var(--space-xs) var(--space-sm)', background: 'var(--bg-dark)', color: 'var(--text-inverse)', letterSpacing: 'var(--tracking-wider)' },
 
-  secondaryRow: { display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '2rem', borderBottom: '1px solid #ddd', paddingBottom: '2rem', marginBottom: '2rem' },
-  secondaryArticle: { paddingRight: '2rem', borderRight: '1px solid #ddd' },
-  secondaryMood: { fontSize: '0.7rem', color: '#888', textTransform: 'uppercase', letterSpacing: '0.1em' },
+  secondaryRow: { display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 'var(--space-lg)', borderBottom: 'var(--border-thin)', paddingBottom: 'var(--space-lg)', marginBottom: 'var(--space-lg)' },
+  secondaryArticle: { paddingRight: 'var(--space-lg)', borderRight: 'var(--border-thin)' },
+  secondaryMood: { fontSize: 'var(--text-xs)', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: 'var(--tracking-wider)' },
   secondaryLink: { textDecoration: 'none', color: 'inherit' },
-  secondaryHeadline: { fontFamily: '"Playfair Display", serif', fontSize: '1.4rem', fontWeight: 700, lineHeight: 1.2, margin: '0.5rem 0' },
-  secondaryText: { fontSize: '0.95rem', lineHeight: 1.6, color: '#333', margin: '0.5rem 0' },
-  secondaryMeta: { fontSize: '0.8rem', color: '#888' },
-  secondaryBadgeRow: { display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.5rem' },
+  secondaryHeadline: { fontFamily: 'var(--font-display)', fontSize: 'var(--text-xl)', fontWeight: 700, lineHeight: 'var(--leading-tight)', margin: 'var(--space-sm) 0', overflow: 'hidden', display: '-webkit-box', WebkitLineClamp: 3, WebkitBoxOrient: 'vertical' },
+  secondaryText: { fontSize: 'var(--text-sm)', lineHeight: 'var(--leading-relaxed)', color: 'var(--text-secondary)', margin: 'var(--space-sm) 0', overflow: 'hidden', display: '-webkit-box', WebkitLineClamp: 4, WebkitBoxOrient: 'vertical' },
+  secondaryMeta: { fontSize: 'var(--text-sm)', color: 'var(--text-muted)' },
+  secondaryBadgeRow: { display: 'flex', alignItems: 'center', gap: 'var(--space-sm)', marginBottom: 'var(--space-sm)' },
   miniTickerLogo: { width: '20px', height: '20px', borderRadius: '2px', objectFit: 'contain', background: 'white', padding: '1px' },
-  miniTickerBadge: { fontFamily: 'monospace', fontSize: '0.75rem', fontWeight: 600, padding: '0.15rem 0.4rem', color: 'white' },
-  miniTypeBadge: { fontSize: '0.9rem' },
+  miniTickerBadge: { fontFamily: 'var(--font-mono)', fontSize: 'var(--text-xs)', fontWeight: 600, padding: '0.15rem 0.4rem', color: 'var(--text-inverse)' },
+  miniTypeBadge: { fontSize: 'var(--text-sm)' },
 
-  // Article ecosystem badges
-  articleTypeBadge: { fontSize: '0.7rem', fontWeight: 700, padding: '0.25rem 0.6rem', color: 'white', letterSpacing: '0.05em' },
-  earlyAccessBadge: { fontSize: '0.65rem', fontWeight: 700, padding: '0.2rem 0.5rem', background: 'linear-gradient(90deg, #7c3aed, #a855f7)', color: 'white', letterSpacing: '0.05em', animation: 'pulse 2s infinite' },
-  lockedBadge: { fontSize: '0.65rem', fontWeight: 700, padding: '0.2rem 0.5rem', background: '#374151', color: '#9ca3af', letterSpacing: '0.05em' },
-  echCostBadge: { fontSize: '0.7rem', fontWeight: 600, padding: '0.2rem 0.5rem', background: '#fef3c7', color: '#92400e', border: '1px solid #f59e0b' },
-  perspectiveBadge: { fontSize: '0.65rem', fontWeight: 700, padding: '0.2rem 0.5rem', color: 'white', letterSpacing: '0.05em' },
+  // Article ecosystem badges - uses gz-badge class from tokens
+  articleTypeBadge: { fontSize: 'var(--text-xs)', fontWeight: 700, padding: 'var(--space-xs) var(--space-sm)', color: 'var(--text-inverse)', letterSpacing: 'var(--tracking-wide)' },
+  earlyAccessBadge: { fontSize: 'var(--text-xs)', fontWeight: 700, padding: 'var(--space-xs) var(--space-sm)', background: 'linear-gradient(90deg, #7c3aed, #a855f7)', color: 'var(--text-inverse)', letterSpacing: 'var(--tracking-wide)', animation: 'pulse 2s infinite' },
+  lockedBadge: { fontSize: 'var(--text-xs)', fontWeight: 700, padding: 'var(--space-xs) var(--space-sm)', background: '#374151', color: '#9ca3af', letterSpacing: 'var(--tracking-wide)' },
+  echCostBadge: { fontSize: 'var(--text-xs)', fontWeight: 600, padding: 'var(--space-xs) var(--space-sm)', background: '#fef3c7', color: '#92400e', border: '1px solid #f59e0b' },
+  perspectiveBadge: { fontSize: 'var(--text-xs)', fontWeight: 700, padding: 'var(--space-xs) var(--space-sm)', color: 'var(--text-inverse)', letterSpacing: 'var(--tracking-wide)' },
 
   // Mini badges for secondary articles
-  miniArticleTypeBadge: { fontSize: '0.6rem', fontWeight: 700, padding: '0.1rem 0.3rem', color: 'white', borderRadius: '2px' },
-  miniEarlyBadge: { fontSize: '0.75rem' },
-  miniLockedBadge: { fontSize: '0.75rem', opacity: 0.7 },
-  miniEchBadge: { fontSize: '0.65rem', fontWeight: 600, color: '#92400e' },
-  miniPerspectiveBadge: { fontSize: '0.8rem' },
+  miniArticleTypeBadge: { fontSize: '0.6rem', fontWeight: 700, padding: '0.1rem 0.3rem', color: 'var(--text-inverse)', borderRadius: '2px' },
+  miniEarlyBadge: { fontSize: 'var(--text-xs)' },
+  miniLockedBadge: { fontSize: 'var(--text-xs)', opacity: 0.7 },
+  miniEchBadge: { fontSize: 'var(--text-xs)', fontWeight: 600, color: '#92400e' },
+  miniPerspectiveBadge: { fontSize: 'var(--text-sm)' },
 
-  // Market Intelligence Section
-  marketSection: { borderTop: '2px solid #1a1a1a', paddingTop: '1.5rem', marginBottom: '2rem' },
-  marketHeader: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid #ccc', paddingBottom: '0.75rem', marginBottom: '1.5rem', flexWrap: 'wrap', gap: '1rem' },
-  marketTitle: { fontFamily: '"Playfair Display", serif', fontSize: '1rem', fontWeight: 700, margin: 0, letterSpacing: '0.1em', textTransform: 'uppercase' },
-  sentimentBadge: { display: 'flex', alignItems: 'center', gap: '1rem', fontSize: '0.8rem' },
-  moodIndicator: { padding: '0.2rem 0.5rem', color: 'white', fontWeight: 600, fontSize: '0.7rem' },
-  sentimentScore: { color: '#666' },
-  sentimentStats: { color: '#888', fontSize: '0.75rem' },
-  marketGrid: { display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '2rem' },
-  marketArticle: { paddingRight: '2rem', borderRight: '1px solid #ddd' },
-  marketMeta: { display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.5rem', fontSize: '0.7rem', color: '#888', textTransform: 'uppercase', letterSpacing: '0.05em' },
+  // Market Intelligence Section - uses gz-section class from tokens
+  marketSection: { borderTop: 'var(--border-thick)', paddingTop: 'var(--space-md)', marginBottom: 'var(--space-lg)' },
+  marketHeader: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: 'var(--border-thin)', paddingBottom: 'var(--space-sm)', marginBottom: 'var(--space-md)', flexWrap: 'wrap', gap: 'var(--space-md)' },
+  marketTitle: { fontFamily: 'var(--font-display)', fontSize: 'var(--text-base)', fontWeight: 700, margin: 0, letterSpacing: 'var(--tracking-wider)', textTransform: 'uppercase' },
+  sentimentBadge: { display: 'flex', alignItems: 'center', gap: 'var(--space-md)', fontSize: 'var(--text-sm)' },
+  moodIndicator: { padding: 'var(--space-xs) var(--space-sm)', color: 'var(--text-inverse)', fontWeight: 600, fontSize: 'var(--text-xs)' },
+  sentimentScore: { color: 'var(--text-muted)' },
+  sentimentStats: { color: 'var(--text-muted)', fontSize: 'var(--text-xs)' },
+  marketGrid: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(var(--card-min-width), 1fr))', gap: 'var(--space-lg)' },
+  marketArticle: { paddingRight: 'var(--space-lg)', borderRight: 'var(--border-thin)' },
+  marketMeta: { display: 'flex', alignItems: 'center', gap: 'var(--space-sm)', marginBottom: 'var(--space-sm)', fontSize: 'var(--text-xs)', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: 'var(--tracking-wide)' },
   sentimentDot: { width: '6px', height: '6px', borderRadius: '50%' },
   marketSource: { },
   marketImpact: { marginLeft: 'auto', fontStyle: 'italic', textTransform: 'none' },
   marketLink: { textDecoration: 'none', color: 'inherit' },
-  marketHeadline: { fontFamily: '"Playfair Display", serif', fontSize: '1.1rem', fontWeight: 700, margin: '0 0 0.5rem', lineHeight: 1.3 },
-  marketSummary: { fontSize: '0.9rem', color: '#444', lineHeight: 1.6, margin: '0 0 0.5rem', textAlign: 'justify' },
-  marketEntities: { display: 'flex', gap: '0.5rem', flexWrap: 'wrap', marginTop: '0.5rem' },
-  entityTag: { background: 'transparent', border: '1px solid #ccc', padding: '0.1rem 0.4rem', fontSize: '0.7rem', color: '#666' },
+  marketHeadline: { fontFamily: 'var(--font-display)', fontSize: 'var(--text-lg)', fontWeight: 700, margin: '0 0 var(--space-sm)', lineHeight: 'var(--leading-tight)', overflow: 'hidden', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical' },
+  marketSummary: { fontSize: 'var(--text-sm)', color: 'var(--text-secondary)', lineHeight: 'var(--leading-relaxed)', margin: '0 0 var(--space-sm)', textAlign: 'justify', overflow: 'hidden', display: '-webkit-box', WebkitLineClamp: 3, WebkitBoxOrient: 'vertical' },
+  marketEntities: { display: 'flex', gap: 'var(--space-sm)', flexWrap: 'wrap', marginTop: 'var(--space-sm)' },
+  entityTag: { background: 'transparent', border: '1px solid var(--border-medium)', padding: '0.1rem 0.4rem', fontSize: 'var(--text-xs)', color: 'var(--text-muted)' },
 
   // Market Legends Section
-  legendsSection: { background: '#0f0f0f', padding: '2rem', marginBottom: '2rem', borderRadius: '0' },
-  legendsHeader: { borderBottom: '1px solid #333', paddingBottom: '1rem', marginBottom: '1.5rem' },
-  legendsTitle: { fontFamily: '"Playfair Display", serif', fontSize: '1.4rem', fontWeight: 700, margin: 0, color: '#f5f5f5', letterSpacing: '0.1em' },
-  legendsSubtitle: { fontSize: '0.8rem', color: '#666', fontStyle: 'italic', marginTop: '0.25rem', display: 'block' },
-  legendsGrid: { display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '1.5rem' },
-  legendCard: { background: '#1a1a1a', padding: '1.25rem', borderLeft: '4px solid #666', position: 'relative' },
-  legendTop: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.75rem' },
-  legendType: { padding: '0.2rem 0.6rem', fontSize: '0.65rem', fontWeight: 700, color: 'white', letterSpacing: '0.1em', textTransform: 'uppercase' },
-  legendMove: { fontFamily: 'monospace', fontSize: '1.1rem', fontWeight: 700 },
-  legendTicker: { display: 'flex', alignItems: 'baseline', gap: '0.75rem', marginBottom: '0.5rem' },
-  tickerSymbol: { fontFamily: 'monospace', fontSize: '1.3rem', fontWeight: 700, color: '#f5f5f5' },
-  legendCeo: { fontSize: '0.8rem', color: '#888', fontStyle: 'italic' },
-  legendHeadline: { fontFamily: '"Playfair Display", serif', fontSize: '1.1rem', fontWeight: 700, color: '#f5f5f5', margin: '0 0 0.75rem', lineHeight: 1.3 },
-  legendNarrative: { fontSize: '0.9rem', color: '#aaa', lineHeight: 1.6, margin: 0 },
-  legendFooter: { display: 'flex', gap: '1rem', marginTop: '1rem', paddingTop: '0.75rem', borderTop: '1px solid #333', fontSize: '0.8rem', color: '#666' },
-  legendPrice: { fontFamily: 'monospace' },
-  legendVolume: { color: '#f59e0b' },
+  legendsSection: { background: 'var(--bg-dark)', padding: 'var(--space-lg)', marginBottom: 'var(--space-lg)', borderRadius: '0' },
+  legendsHeader: { borderBottom: '1px solid #333', paddingBottom: 'var(--space-md)', marginBottom: 'var(--space-md)' },
+  legendsTitle: { fontFamily: 'var(--font-display)', fontSize: 'var(--text-xl)', fontWeight: 700, margin: 0, color: 'var(--text-inverse)', letterSpacing: 'var(--tracking-wider)' },
+  legendsSubtitle: { fontSize: 'var(--text-sm)', color: 'var(--text-muted)', fontStyle: 'italic', marginTop: 'var(--space-xs)', display: 'block' },
+  legendsGrid: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(var(--card-min-width), 1fr))', gap: 'var(--space-md)' },
+  legendCard: { background: 'var(--bg-dark-alt)', padding: 'var(--space-md)', borderLeft: '4px solid var(--text-muted)', position: 'relative' },
+  legendTop: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 'var(--space-sm)' },
+  legendType: { padding: 'var(--space-xs) var(--space-sm)', fontSize: 'var(--text-xs)', fontWeight: 700, color: 'var(--text-inverse)', letterSpacing: 'var(--tracking-wider)', textTransform: 'uppercase' },
+  legendMove: { fontFamily: 'var(--font-mono)', fontSize: 'var(--text-lg)', fontWeight: 700 },
+  legendTicker: { display: 'flex', alignItems: 'baseline', gap: 'var(--space-sm)', marginBottom: 'var(--space-sm)' },
+  tickerSymbol: { fontFamily: 'var(--font-mono)', fontSize: 'var(--text-lg)', fontWeight: 700, color: 'var(--text-inverse)' },
+  legendCeo: { fontSize: 'var(--text-sm)', color: 'var(--text-muted)', fontStyle: 'italic' },
+  legendHeadline: { fontFamily: 'var(--font-display)', fontSize: 'var(--text-lg)', fontWeight: 700, color: 'var(--text-inverse)', margin: '0 0 var(--space-sm)', lineHeight: 'var(--leading-tight)', overflow: 'hidden', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical' },
+  legendNarrative: { fontSize: 'var(--text-sm)', color: '#aaa', lineHeight: 'var(--leading-relaxed)', margin: 0, overflow: 'hidden', display: '-webkit-box', WebkitLineClamp: 3, WebkitBoxOrient: 'vertical' },
+  legendFooter: { display: 'flex', gap: 'var(--space-md)', marginTop: 'var(--space-md)', paddingTop: 'var(--space-sm)', borderTop: '1px solid #333', fontSize: 'var(--text-sm)', color: 'var(--text-muted)' },
+  legendPrice: { fontFamily: 'var(--font-mono)' },
+  legendVolume: { color: 'var(--accent-gold)' },
 
-  sectionDivider: { textAlign: 'center', margin: '2rem 0', fontSize: '0.8rem', color: '#888', letterSpacing: '0.2em' },
-  
-  columnsContainer: { display: 'grid', gridTemplateColumns: '1fr 1.2fr 1fr', gap: '2rem', marginBottom: '2rem' },
-  columnLeft: { borderRight: '1px solid #ddd', paddingRight: '2rem' },
-  columnCenter: { borderRight: '1px solid #ddd', paddingRight: '2rem' },
+  sectionDivider: { textAlign: 'center', margin: 'var(--space-lg) 0', fontSize: 'var(--text-sm)', color: 'var(--text-muted)', letterSpacing: 'var(--tracking-widest)' },
+
+  columnsContainer: { display: 'grid', gridTemplateColumns: '1fr 1.2fr 1fr', gap: 'var(--space-lg)', marginBottom: 'var(--space-lg)' },
+  columnLeft: { borderRight: 'var(--border-thin)', paddingRight: 'var(--space-lg)' },
+  columnCenter: { borderRight: 'var(--border-thin)', paddingRight: 'var(--space-lg)' },
   columnRight: { },
-  
-  sectionHeader: { borderBottom: '2px solid #1a1a1a', marginBottom: '1rem', paddingBottom: '0.5rem' },
-  sectionTitle: { fontFamily: '"Playfair Display", serif', fontSize: '0.9rem', fontWeight: 700, margin: 0, letterSpacing: '0.05em' },
-  
-  columnArticle: { marginBottom: '1.5rem', paddingBottom: '1.5rem', borderBottom: '1px solid #eee' },
-  columnHeadline: { fontFamily: '"Playfair Display", serif', fontSize: '1.1rem', fontWeight: 700, margin: '0 0 0.5rem', lineHeight: 1.3 },
-  columnText: { fontSize: '0.9rem', lineHeight: 1.6, color: '#444', margin: 0, textAlign: 'justify' },
-  
-  adBox: { background: '#f5f5f0', border: '1px solid #ddd', padding: '1rem', marginTop: '1.5rem' },
-  adLabel: { fontSize: '0.65rem', color: '#888', letterSpacing: '0.15em', display: 'block', marginBottom: '0.5rem' },
+
+  sectionHeader: { borderBottom: 'var(--border-thick)', marginBottom: 'var(--space-md)', paddingBottom: 'var(--space-sm)' },
+  sectionTitle: { fontFamily: 'var(--font-display)', fontSize: 'var(--text-sm)', fontWeight: 700, margin: 0, letterSpacing: 'var(--tracking-wide)' },
+
+  columnArticle: { marginBottom: 'var(--space-md)', paddingBottom: 'var(--space-md)', borderBottom: 'var(--border-thin)' },
+  columnHeadline: { fontFamily: 'var(--font-display)', fontSize: 'var(--text-lg)', fontWeight: 700, margin: '0 0 var(--space-sm)', lineHeight: 'var(--leading-tight)', overflow: 'hidden', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical' },
+  columnText: { fontSize: 'var(--text-sm)', lineHeight: 'var(--leading-relaxed)', color: 'var(--text-secondary)', margin: 0, textAlign: 'justify', overflow: 'hidden', display: '-webkit-box', WebkitLineClamp: 4, WebkitBoxOrient: 'vertical' },
+
+  adBox: { background: 'var(--bg-secondary)', border: 'var(--border-thin)', padding: 'var(--space-md)', marginTop: 'var(--space-md)' },
+  adLabel: { fontSize: 'var(--text-xs)', color: 'var(--text-muted)', letterSpacing: 'var(--tracking-widest)', display: 'block', marginBottom: 'var(--space-sm)' },
   adContent: { textAlign: 'center' },
-  adText: { fontStyle: 'italic', color: '#666', margin: '0.5rem 0' },
-  adPrice: { fontWeight: 700, fontSize: '1.1rem', margin: '0.5rem 0' },
-  adButton: { display: 'inline-block', padding: '0.5rem 1rem', background: '#1a1a1a', color: '#FDF5E6', textDecoration: 'none', fontSize: '0.85rem' },
-  
-  bottomRow: { display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '2rem', borderTop: '2px solid #1a1a1a', paddingTop: '2rem' },
+  adText: { fontStyle: 'italic', color: 'var(--text-muted)', margin: 'var(--space-sm) 0' },
+  adPrice: { fontWeight: 700, fontSize: 'var(--text-lg)', margin: 'var(--space-sm) 0' },
+  adButton: { display: 'inline-block', padding: 'var(--space-sm) var(--space-md)', background: 'var(--bg-dark)', color: 'var(--bg-paper)', textDecoration: 'none', fontSize: 'var(--text-sm)', transition: 'background var(--transition-fast)' },
+
+  bottomRow: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(var(--card-min-width), 1fr))', gap: 'var(--space-lg)', borderTop: 'var(--border-thick)', paddingTop: 'var(--space-lg)' },
   bottomArticle: { },
   bottomLink: { textDecoration: 'none', color: 'inherit' },
-  bottomHeadline: { fontFamily: '"Playfair Display", serif', fontSize: '1.1rem', fontWeight: 700, margin: '0 0 0.5rem', lineHeight: 1.3 },
-  bottomText: { fontSize: '0.9rem', color: '#555', lineHeight: 1.5, margin: 0 },
-  
-  footer: { borderTop: '3px double #1a1a1a', padding: '2rem', textAlign: 'center', background: '#f5efe0' },
-  footerLinks: { display: 'flex', justifyContent: 'center', gap: '2rem', marginBottom: '1rem', fontSize: '0.9rem', flexWrap: 'wrap' },
-  footerText: { fontSize: '0.8rem', color: '#888', margin: 0 }
+  bottomHeadline: { fontFamily: 'var(--font-display)', fontSize: 'var(--text-lg)', fontWeight: 700, margin: '0 0 var(--space-sm)', lineHeight: 'var(--leading-tight)', overflow: 'hidden', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical' },
+  bottomText: { fontSize: 'var(--text-sm)', color: 'var(--text-secondary)', lineHeight: 'var(--leading-normal)', margin: 0, overflow: 'hidden', display: '-webkit-box', WebkitLineClamp: 3, WebkitBoxOrient: 'vertical' },
+
+  footer: { borderTop: 'var(--border-double)', padding: 'var(--space-lg)', textAlign: 'center', background: 'var(--bg-tertiary)' },
+  footerLinks: { display: 'flex', justifyContent: 'center', gap: 'var(--space-lg)', marginBottom: 'var(--space-md)', fontSize: 'var(--text-sm)', flexWrap: 'wrap' },
+  footerText: { fontSize: 'var(--text-sm)', color: 'var(--text-muted)', margin: 0 },
+
+  // Portal Showcase - uses gz-grid class from tokens
+  portalShowcase: {
+    borderTop: 'var(--border-double)',
+    paddingTop: 'var(--space-lg)',
+    marginTop: 'var(--space-lg)'
+  },
+  portalHeader: {
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 'var(--space-md)',
+    marginBottom: 'var(--space-md)',
+    color: 'var(--text-muted)',
+    fontSize: 'var(--text-sm)'
+  },
+  portalTitle: {
+    fontFamily: 'var(--font-display)',
+    fontSize: 'var(--text-base)',
+    fontWeight: 700,
+    margin: 0,
+    letterSpacing: 'var(--tracking-widest)',
+    color: 'var(--text-primary)'
+  },
+  portalGrid: {
+    display: 'grid',
+    gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))',
+    gap: 'var(--space-md)'
+  },
+  portalCard: {
+    display: 'flex',
+    flexDirection: 'column',
+    alignItems: 'center',
+    textAlign: 'center',
+    padding: 'var(--space-md) var(--space-sm)',
+    background: 'var(--bg-secondary)',
+    border: 'var(--border-thick)',
+    textDecoration: 'none',
+    color: 'var(--text-primary)',
+    transition: 'transform var(--transition-normal), box-shadow var(--transition-normal)'
+  },
+  portalIcon: {
+    fontSize: 'var(--text-2xl)',
+    marginBottom: 'var(--space-sm)'
+  },
+  portalName: {
+    fontFamily: 'var(--font-display)',
+    fontSize: 'var(--text-sm)',
+    fontWeight: 700,
+    marginBottom: 'var(--space-xs)'
+  },
+  portalTagline: {
+    fontSize: 'var(--text-xs)',
+    color: 'var(--text-muted)',
+    fontStyle: 'italic',
+    overflow: 'hidden',
+    display: '-webkit-box',
+    WebkitLineClamp: 2,
+    WebkitBoxOrient: 'vertical'
+  },
+
+  // Footer Portals
+  footerPortals: {
+    display: 'flex',
+    flexWrap: 'wrap',
+    justifyContent: 'center',
+    gap: 'var(--space-md)',
+    marginBottom: 'var(--space-md)',
+    paddingBottom: 'var(--space-md)',
+    borderBottom: 'var(--border-thin)'
+  }
 };

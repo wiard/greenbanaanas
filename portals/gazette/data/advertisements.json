@@ -1,0 +1,235 @@
+{
+  "portals": [
+    {
+      "id": "park",
+      "name": "The Park",
+      "tagline": "Where fortunes are made and lost",
+      "description": "Place your bets. Watch the Blobs compete. Win $ECH.",
+      "url": "https://park.greenbanaanas.com",
+      "icon": "🎰",
+      "cta": "Enter The Park",
+      "style": "dark",
+      "category": "gaming"
+    },
+    {
+      "id": "bank",
+      "name": "Greenbanaanas Bank",
+      "tagline": "Your $ECH, growing",
+      "description": "Stake your tokens. Earn 5-20% APY. DeFi made simple.",
+      "url": "https://bank.greenbanaanas.com",
+      "icon": "🏦",
+      "cta": "Open Account",
+      "style": "light",
+      "category": "finance"
+    },
+    {
+      "id": "burnerphone",
+      "name": "Burner Phone",
+      "tagline": "See it first. Know it first.",
+      "description": "Early access to market alerts. 24hr head start on every move.",
+      "url": "https://burnerphone.greenbanaanas.com",
+      "icon": "📱",
+      "cta": "Upgrade Now",
+      "style": "neon",
+      "category": "premium"
+    },
+    {
+      "id": "wallet",
+      "name": "Wallet",
+      "tagline": "Your identity in the metaverse",
+      "description": "Manage your $ECH. Track your holdings. One wallet, all portals.",
+      "url": "https://wallet.greenbanaanas.com",
+      "icon": "💰",
+      "cta": "Connect Wallet",
+      "style": "light",
+      "category": "finance"
+    },
+    {
+      "id": "blobs",
+      "name": "Blobs Portal",
+      "tagline": "Meet the winners",
+      "description": "The elite circle. Browse Blob profiles. See who's winning.",
+      "url": "https://blobs.greenbanaanas.com",
+      "icon": "🟢",
+      "cta": "View Blobs",
+      "style": "dark",
+      "category": "social"
+    },
+    {
+      "id": "mint",
+      "name": "The Mint",
+      "tagline": "Create. Own. Trade.",
+      "description": "Mint NFTs on the Greenbanaanas blockchain. Unique assets, real value.",
+      "url": "https://mint.greenbanaanas.com",
+      "icon": "🎨",
+      "cta": "Start Minting",
+      "style": "neon",
+      "category": "nft"
+    },
+    {
+      "id": "profile",
+      "name": "Profile",
+      "tagline": "Your metaverse identity",
+      "description": "Customize your presence. Show your achievements. Build your reputation.",
+      "url": "https://profile.greenbanaanas.com",
+      "icon": "👤",
+      "cta": "Edit Profile",
+      "style": "light",
+      "category": "social"
+    },
+    {
+      "id": "console",
+      "name": "Console",
+      "tagline": "Power user access",
+      "description": "Advanced controls. Direct API access. For those who know.",
+      "url": "https://console.greenbanaanas.com",
+      "icon": "⌨️",
+      "cta": "Open Console",
+      "style": "dark",
+      "category": "tools"
+    },
+    {
+      "id": "dashboard",
+      "name": "Dashboard",
+      "tagline": "Everything at a glance",
+      "description": "Your portfolio. Your bets. Your earnings. All in one place.",
+      "url": "https://dashboard.greenbanaanas.com",
+      "icon": "📊",
+      "cta": "View Dashboard",
+      "style": "light",
+      "category": "tools"
+    },
+    {
+      "id": "reality",
+      "name": "Reality Engine",
+      "tagline": "The world simulator",
+      "description": "Watch reality unfold. Market events. Blob movements. Live data.",
+      "url": "https://reality.greenbanaanas.com",
+      "icon": "🌐",
+      "cta": "Enter Reality",
+      "style": "neon",
+      "category": "gaming"
+    },
+    {
+      "id": "oracle",
+      "name": "Oracles",
+      "tagline": "Truth from the source",
+      "description": "Real-time market data. Price feeds. The oracle never lies.",
+      "url": "https://oracle.greenbanaanas.com",
+      "icon": "🔮",
+      "cta": "Query Oracle",
+      "style": "dark",
+      "category": "data"
+    },
+    {
+      "id": "blockrunner",
+      "name": "Blockrunner",
+      "tagline": "Chase the blocks",
+      "description": "Explore the blockchain. Track transactions. See the flow.",
+      "url": "https://blockrunner.greenbanaanas.com",
+      "icon": "⛓️",
+      "cta": "Run Blocks",
+      "style": "dark",
+      "category": "data"
+    },
+    {
+      "id": "quest",
+      "name": "Quest Terminal",
+      "tagline": "Earn while you learn",
+      "description": "Complete quests. Earn $ECH. Level up your metaverse journey.",
+      "url": "https://quest.greenbanaanas.com",
+      "icon": "🎯",
+      "cta": "Start Quest",
+      "style": "neon",
+      "category": "gaming"
+    },
+    {
+      "id": "automotoverse",
+      "name": "Automotoverse",
+      "tagline": "Speed meets destiny",
+      "description": "Racing, vehicles, high-octane action in the metaverse.",
+      "url": "https://automotoverse.greenbanaanas.com",
+      "icon": "🏎️",
+      "cta": "Race Now",
+      "style": "dark",
+      "category": "gaming"
+    },
+    {
+      "id": "play",
+      "name": "Play Hub",
+      "tagline": "Games. Rewards. Fun.",
+      "description": "Mini-games, challenges, and entertainment. Play to earn.",
+      "url": "https://play.greenbanaanas.com",
+      "icon": "🎮",
+      "cta": "Play Now",
+      "style": "neon",
+      "category": "gaming"
+    },
+    {
+      "id": "build",
+      "name": "Build Hub",
+      "tagline": "Create the future",
+      "description": "Developer tools. APIs. Build on Greenbanaanas.",
+      "url": "https://build.greenbanaanas.com",
+      "icon": "🔧",
+      "cta": "Start Building",
+      "style": "light",
+      "category": "tools"
+    },
+    {
+      "id": "watch",
+      "name": "Watch Hub",
+      "tagline": "Never miss a moment",
+      "description": "Live streams. Replays. The metaverse in motion.",
+      "url": "https://watch.greenbanaanas.com",
+      "icon": "📺",
+      "cta": "Watch Now",
+      "style": "dark",
+      "category": "media"
+    },
+    {
+      "id": "unify",
+      "name": "Unify",
+      "tagline": "All channels, one feed",
+      "description": "Unified communications. Messages. Alerts. Everything connected.",
+      "url": "https://unify.greenbanaanas.com",
+      "icon": "🔗",
+      "cta": "Connect",
+      "style": "light",
+      "category": "social"
+    },
+    {
+      "id": "worldengine",
+      "name": "World Engine",
+      "tagline": "Shape the world",
+      "description": "The engine that powers reality. For advanced users only.",
+      "url": "https://worldengine.greenbanaanas.com",
+      "icon": "⚙️",
+      "cta": "Access Engine",
+      "style": "dark",
+      "category": "tools"
+    },
+    {
+      "id": "arbs",
+      "name": "Arbs Portal",
+      "tagline": "The other side",
+      "description": "Meet the Arbs. The underdogs. The ones who bet against the Blobs.",
+      "url": "https://arbs.greenbanaanas.com",
+      "icon": "🔴",
+      "cta": "View Arbs",
+      "style": "dark",
+      "category": "social"
+    }
+  ],
+  "featured": ["park", "bank", "burnerphone", "blobs", "mint"],
+  "categories": {
+    "gaming": { "icon": "🎮", "label": "Gaming" },
+    "finance": { "icon": "💰", "label": "Finance" },
+    "social": { "icon": "👥", "label": "Social" },
+    "tools": { "icon": "🔧", "label": "Tools" },
+    "data": { "icon": "📊", "label": "Data" },
+    "media": { "icon": "📺", "label": "Media" },
+    "nft": { "icon": "🎨", "label": "NFT" },
+    "premium": { "icon": "⭐", "label": "Premium" }
+  }
+}

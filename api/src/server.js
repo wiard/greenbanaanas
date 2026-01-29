@@ -131,7 +131,9 @@ app.use('/uploads', require('express').static('/home/greenbanaanas/greenbanaanas
 const authRoutes = require('./routes/auth');
 const realityRoutes = require('./routes/reality-engine');
 const phoneRoutes = require('./routes/phones');
+const gazettePhoneRoutes = require('./routes/phone'); // Gazette phone subscription system
 
 app.use('/api/auth', authRoutes);
 app.use('/api/reality', realityRoutes);
 app.use('/api/phone', phoneRoutes);
+app.use('/api/gazette-phone', gazettePhoneRoutes); // Burner/Common phone subscriptions

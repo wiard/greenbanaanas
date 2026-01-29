@@ -873,11 +873,572 @@ router.post('/post/:id/like', async (req, res) => {
 router.get('/ads/active', async (req, res) => {
   try {
     const { rows } = await pool.query(`
-      SELECT * FROM gazette_ads 
+      SELECT * FROM gazette_ads
       WHERE is_active = true AND (end_date IS NULL OR end_date > NOW())
       ORDER BY created_at DESC
     `);
     res.json(rows);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// ═══════════════════════════════════════════════════════════════
+// 🎰 GAZETTE PREDICTIONS (The Park betting system)
+// ═══════════════════════════════════════════════════════════════
+
+// GET /api/gazette/predictions - List active predictions
+router.get('/predictions', async (req, res) => {
+  try {
+    const { type, status = 'open', phone_type = 'common', limit = 20 } = req.query;
+    const now = new Date().toISOString();
+
+    // Determine which predictions are visible based on phone type
+    const opensColumn = phone_type === 'burner' ? 'opens_burner' : 'opens_common';
+
+    let query = `
+      SELECT
+        p.*,
+        CASE WHEN $1 = 'burner' THEN p.hint_burner ELSE NULL END as hint,
+        (SELECT COUNT(*) FROM gazette_user_predictions WHERE prediction_id = p.id) as total_bets,
+        (SELECT COALESCE(SUM(amount_ech), 0) FROM gazette_user_predictions WHERE prediction_id = p.id) as total_pool
+      FROM gazette_predictions p
+      WHERE ${opensColumn} <= $2
+    `;
+    const params = [phone_type, now];
+    let paramCount = 2;
+
+    if (status) {
+      paramCount++;
+      query += ` AND p.status = $${paramCount}`;
+      params.push(status);
+    }
+
+    if (type) {
+      paramCount++;
+      query += ` AND p.type = $${paramCount}`;
+      params.push(type);
+    }
+
+    paramCount++;
+    query += ` ORDER BY p.is_featured DESC, p.closes_at ASC LIMIT $${paramCount}`;
+    params.push(parseInt(limit));
+
+    const { rows } = await pool.query(query, params);
+
+    res.json({
+      phone_type,
+      predictions: rows,
+      count: rows.length
+    });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// GET /api/gazette/predictions/:id - Single prediction
+router.get('/predictions/:id', async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { phone_type = 'common' } = req.query;
+
+    const { rows } = await pool.query(`
+      SELECT
+        p.*,
+        CASE WHEN $1 = 'burner' THEN p.hint_burner ELSE NULL END as hint,
+        (SELECT COUNT(*) FROM gazette_user_predictions WHERE prediction_id = p.id) as total_bets,
+        (SELECT COALESCE(SUM(amount_ech), 0) FROM gazette_user_predictions WHERE prediction_id = p.id) as total_pool
+      FROM gazette_predictions p
+      WHERE p.id = $2
+    `, [phone_type, id]);
+
+    if (rows.length === 0) {
+      return res.status(404).json({ error: 'Prediction not found' });
+    }
+
+    // Get odds breakdown per option
+    const prediction = rows[0];
+    const options = prediction.options || [];
+
+    const { rows: bets } = await pool.query(`
+      SELECT
+        choice,
+        COUNT(*) as bet_count,
+        COALESCE(SUM(amount_ech), 0) as bet_amount
+      FROM gazette_user_predictions
+      WHERE prediction_id = $1
+      GROUP BY choice
+    `, [id]);
+
+    const totalPool = bets.reduce((sum, b) => sum + parseFloat(b.bet_amount), 0);
+
+    const oddsBreakdown = options.map(opt => {
+      const betData = bets.find(b => b.choice === opt.id) || { bet_count: 0, bet_amount: 0 };
+      const amount = parseFloat(betData.bet_amount);
+      return {
+        ...opt,
+        bet_count: parseInt(betData.bet_count),
+        bet_amount: amount,
+        odds: totalPool > 0 && amount > 0 ? (totalPool / amount).toFixed(2) : '∞',
+        percentage: totalPool > 0 ? ((amount / totalPool) * 100).toFixed(1) : '0'
+      };
+    });
+
+    res.json({
+      ...prediction,
+      odds_breakdown: oddsBreakdown,
+      total_pool: totalPool
+    });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// POST /api/gazette/predict - Place a prediction bet
+router.post('/predict', async (req, res) => {
+  const { user_id, wallet_address, prediction_id, choice, amount } = req.body;
+
+  if (!user_id || !prediction_id || !choice || !amount) {
+    return res.status(400).json({ error: 'user_id, prediction_id, choice, and amount required' });
+  }
+
+  if (amount <= 0) {
+    return res.status(400).json({ error: 'Amount must be positive' });
+  }
+
+  const client = await pool.connect();
+  try {
+    await client.query('BEGIN');
+
+    // Get prediction and check if open
+    const { rows: [prediction] } = await client.query(`
+      SELECT * FROM gazette_predictions WHERE id = $1 FOR UPDATE
+    `, [prediction_id]);
+
+    if (!prediction) {
+      throw new Error('Prediction not found');
+    }
+
+    if (prediction.status !== 'open') {
+      throw new Error(`Prediction is ${prediction.status}, not accepting bets`);
+    }
+
+    const now = new Date();
+    if (new Date(prediction.closes_at) < now) {
+      throw new Error('Prediction has closed');
+    }
+
+    // Validate choice is valid option
+    const validOptions = (prediction.options || []).map(o => o.id);
+    if (!validOptions.includes(choice)) {
+      throw new Error(`Invalid choice. Valid options: ${validOptions.join(', ')}`);
+    }
+
+    // Check if user already bet
+    const { rows: existingBet } = await client.query(`
+      SELECT id FROM gazette_user_predictions WHERE user_id = $1 AND prediction_id = $2
+    `, [user_id, prediction_id]);
+
+    if (existingBet.length > 0) {
+      throw new Error('Already placed a bet on this prediction');
+    }
+
+    // Get user's phone type
+    const { rows: [subscription] } = await client.query(`
+      SELECT phone_type FROM gazette_phone_subscriptions
+      WHERE user_id = $1 AND status = 'active'
+      ORDER BY created_at DESC LIMIT 1
+    `, [user_id]);
+
+    const phoneType = subscription?.phone_type || 'common';
+
+    // Calculate current odds
+    const { rows: [poolStats] } = await client.query(`
+      SELECT
+        COALESCE(SUM(amount_ech), 0) as total_pool,
+        COALESCE(SUM(CASE WHEN choice = $1 THEN amount_ech ELSE 0 END), 0) as choice_pool
+      FROM gazette_user_predictions WHERE prediction_id = $2
+    `, [choice, prediction_id]);
+
+    const totalPool = parseFloat(poolStats.total_pool) + amount;
+    const choicePool = parseFloat(poolStats.choice_pool) + amount;
+    const oddsAtTime = totalPool / choicePool;
+
+    // Check user balance (would integrate with wallet system)
+    // For now, just verify they have a wallet entry
+    if (wallet_address) {
+      const { rows: [wallet] } = await client.query(`
+        SELECT balance FROM wallets WHERE address = $1 FOR UPDATE
+      `, [wallet_address]);
+
+      if (!wallet || parseFloat(wallet.balance) < amount) {
+        throw new Error(`Insufficient balance. Need ${amount} $ECH`);
+      }
+
+      // Deduct from wallet
+      await client.query(`
+        UPDATE wallets SET balance = balance - $1 WHERE address = $2
+      `, [amount, wallet_address]);
+    }
+
+    // Place the bet
+    const { rows: [bet] } = await client.query(`
+      INSERT INTO gazette_user_predictions
+        (user_id, wallet_address, prediction_id, choice, amount_ech, phone_type_at_time, odds_at_time)
+      VALUES ($1, $2, $3, $4, $5, $6, $7)
+      RETURNING *
+    `, [user_id, wallet_address, prediction_id, choice, amount, phoneType, oddsAtTime.toFixed(2)]);
+
+    // Update prediction total pool
+    await client.query(`
+      UPDATE gazette_predictions SET total_pool = total_pool + $1 WHERE id = $2
+    `, [amount, prediction_id]);
+
+    // Update phone subscription stats
+    await client.query(`
+      UPDATE gazette_phone_subscriptions
+      SET predictions_placed_this_month = predictions_placed_this_month + 1
+      WHERE user_id = $1 AND status = 'active'
+    `, [user_id]);
+
+    await client.query('COMMIT');
+
+    res.json({
+      success: true,
+      bet,
+      odds_at_time: oddsAtTime.toFixed(2),
+      message: `Bet placed: ${amount} $ECH on "${choice}"`
+    });
+  } catch (err) {
+    await client.query('ROLLBACK');
+    res.status(400).json({ error: err.message });
+  } finally {
+    client.release();
+  }
+});
+
+// GET /api/gazette/my-predictions - User's prediction history
+router.get('/my-predictions', async (req, res) => {
+  try {
+    const { user_id, wallet_address, status } = req.query;
+
+    if (!user_id && !wallet_address) {
+      return res.status(400).json({ error: 'user_id or wallet_address required' });
+    }
+
+    let query = `
+      SELECT
+        up.*,
+        p.event_name,
+        p.type as prediction_type,
+        p.status as prediction_status,
+        p.outcome,
+        p.closes_at,
+        p.resolves_at
+      FROM gazette_user_predictions up
+      JOIN gazette_predictions p ON up.prediction_id = p.id
+      WHERE 1=1
+    `;
+    const params = [];
+    let paramCount = 0;
+
+    if (user_id) {
+      paramCount++;
+      query += ` AND up.user_id = $${paramCount}`;
+      params.push(user_id);
+    }
+
+    if (wallet_address) {
+      paramCount++;
+      query += ` AND up.wallet_address = $${paramCount}`;
+      params.push(wallet_address);
+    }
+
+    if (status === 'pending') {
+      query += ` AND up.won IS NULL`;
+    } else if (status === 'resolved') {
+      query += ` AND up.won IS NOT NULL`;
+    }
+
+    query += ` ORDER BY up.placed_at DESC`;
+
+    const { rows } = await pool.query(query, params);
+
+    // Calculate stats
+    const stats = {
+      total_bets: rows.length,
+      pending: rows.filter(r => r.won === null).length,
+      wins: rows.filter(r => r.won === true).length,
+      losses: rows.filter(r => r.won === false).length,
+      total_wagered: rows.reduce((sum, r) => sum + parseFloat(r.amount_ech), 0),
+      total_winnings: rows.reduce((sum, r) => sum + (r.payout || 0), 0)
+    };
+    stats.win_rate = stats.wins + stats.losses > 0
+      ? ((stats.wins / (stats.wins + stats.losses)) * 100).toFixed(1)
+      : '0';
+    stats.net_profit = stats.total_winnings - stats.total_wagered;
+
+    res.json({
+      predictions: rows,
+      stats
+    });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// GET /api/gazette/prediction-leaderboard - Top predictors
+router.get('/prediction-leaderboard', async (req, res) => {
+  try {
+    const { limit = 20, period = 'all' } = req.query;
+
+    let timeFilter = '';
+    if (period === 'week') {
+      timeFilter = 'AND up.placed_at > NOW() - INTERVAL \'7 days\'';
+    } else if (period === 'month') {
+      timeFilter = 'AND up.placed_at > NOW() - INTERVAL \'30 days\'';
+    }
+
+    const { rows } = await pool.query(`
+      SELECT
+        up.user_id,
+        up.wallet_address,
+        w.username,
+        COUNT(*) as total_predictions,
+        COUNT(*) FILTER (WHERE up.won = true) as correct_predictions,
+        COUNT(*) FILTER (WHERE up.won = false) as incorrect_predictions,
+        COALESCE(SUM(up.amount_ech), 0) as total_wagered,
+        COALESCE(SUM(up.payout), 0) as total_winnings,
+        COALESCE(SUM(up.payout), 0) - COALESCE(SUM(up.amount_ech), 0) as net_profit,
+        CASE
+          WHEN COUNT(*) FILTER (WHERE up.won IS NOT NULL) > 0
+          THEN ROUND((COUNT(*) FILTER (WHERE up.won = true)::DECIMAL /
+                      COUNT(*) FILTER (WHERE up.won IS NOT NULL)::DECIMAL) * 100, 2)
+          ELSE 0
+        END as win_rate
+      FROM gazette_user_predictions up
+      LEFT JOIN wallets w ON up.wallet_address = w.address
+      WHERE up.won IS NOT NULL ${timeFilter}
+      GROUP BY up.user_id, up.wallet_address, w.username
+      HAVING COUNT(*) >= 3
+      ORDER BY net_profit DESC, win_rate DESC
+      LIMIT $1
+    `, [parseInt(limit)]);
+
+    // Add rank
+    const leaderboard = rows.map((row, index) => ({
+      rank: index + 1,
+      ...row
+    }));
+
+    res.json({
+      period,
+      leaderboard
+    });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// GET /api/gazette/prediction-results - Recent resolved predictions
+router.get('/prediction-results', async (req, res) => {
+  try {
+    const { limit = 10 } = req.query;
+
+    const { rows } = await pool.query(`
+      SELECT
+        p.*,
+        (SELECT COUNT(*) FROM gazette_user_predictions WHERE prediction_id = p.id) as total_bets,
+        (SELECT COUNT(*) FROM gazette_user_predictions WHERE prediction_id = p.id AND won = true) as winners,
+        (SELECT COALESCE(SUM(payout), 0) FROM gazette_user_predictions WHERE prediction_id = p.id AND won = true) as total_payout
+      FROM gazette_predictions p
+      WHERE p.status = 'resolved'
+      ORDER BY p.resolves_at DESC
+      LIMIT $1
+    `, [parseInt(limit)]);
+
+    res.json(rows);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// POST /api/gazette/predictions/resolve/:id - Admin: Resolve a prediction
+router.post('/predictions/resolve/:id', async (req, res) => {
+  const { id } = req.params;
+  const { outcome, outcome_details } = req.body;
+
+  if (!outcome) {
+    return res.status(400).json({ error: 'outcome required' });
+  }
+
+  const client = await pool.connect();
+  try {
+    await client.query('BEGIN');
+
+    // Get prediction
+    const { rows: [prediction] } = await client.query(`
+      SELECT * FROM gazette_predictions WHERE id = $1 FOR UPDATE
+    `, [id]);
+
+    if (!prediction) {
+      throw new Error('Prediction not found');
+    }
+
+    if (prediction.status === 'resolved') {
+      throw new Error('Already resolved');
+    }
+
+    // Get pool totals
+    const { rows: [pools] } = await client.query(`
+      SELECT
+        COALESCE(SUM(amount_ech), 0) as total_pool,
+        COALESCE(SUM(CASE WHEN choice = $1 THEN amount_ech ELSE 0 END), 0) as winner_pool
+      FROM gazette_user_predictions WHERE prediction_id = $2
+    `, [outcome, id]);
+
+    const totalPool = parseFloat(pools.total_pool);
+    const winnerPool = parseFloat(pools.winner_pool);
+
+    // Calculate and assign payouts
+    if (winnerPool > 0) {
+      const multiplier = totalPool / winnerPool;
+
+      await client.query(`
+        UPDATE gazette_user_predictions
+        SET
+          won = (choice = $1),
+          payout = CASE WHEN choice = $1 THEN ROUND(amount_ech * $2) ELSE 0 END,
+          resolved_at = NOW()
+        WHERE prediction_id = $3
+      `, [outcome, multiplier, id]);
+
+      // Credit winners' wallets
+      const { rows: winners } = await client.query(`
+        SELECT wallet_address, payout FROM gazette_user_predictions
+        WHERE prediction_id = $1 AND won = true AND wallet_address IS NOT NULL
+      `, [id]);
+
+      for (const winner of winners) {
+        await client.query(`
+          UPDATE wallets SET balance = balance + $1 WHERE address = $2
+        `, [winner.payout, winner.wallet_address]);
+      }
+
+      // Update phone subscription stats for winners
+      await client.query(`
+        UPDATE gazette_phone_subscriptions ps
+        SET total_winnings = total_winnings + up.payout
+        FROM gazette_user_predictions up
+        WHERE ps.user_id = up.user_id
+          AND up.prediction_id = $1
+          AND up.won = true
+      `, [id]);
+    } else {
+      // No winners - mark all as lost
+      await client.query(`
+        UPDATE gazette_user_predictions
+        SET won = false, payout = 0, resolved_at = NOW()
+        WHERE prediction_id = $1
+      `, [id]);
+    }
+
+    // Update prediction
+    await client.query(`
+      UPDATE gazette_predictions
+      SET status = 'resolved', outcome = $1, outcome_details = $2, resolves_at = NOW()
+      WHERE id = $3
+    `, [outcome, JSON.stringify(outcome_details || {}), id]);
+
+    await client.query('COMMIT');
+
+    res.json({
+      success: true,
+      outcome,
+      total_pool: totalPool,
+      winner_pool: winnerPool,
+      payout_multiplier: winnerPool > 0 ? (totalPool / winnerPool).toFixed(2) : 0
+    });
+  } catch (err) {
+    await client.query('ROLLBACK');
+    res.status(400).json({ error: err.message });
+  } finally {
+    client.release();
+  }
+});
+
+// POST /api/gazette/predictions/create - Admin: Create a new prediction
+router.post('/predictions/create', async (req, res) => {
+  try {
+    const {
+      type,
+      event_name,
+      description,
+      options,
+      hint_burner,
+      opens_burner,
+      opens_common,
+      closes_at,
+      oracle_source,
+      oracle_data,
+      is_featured,
+      tags
+    } = req.body;
+
+    if (!type || !event_name || !options || !opens_burner || !opens_common || !closes_at) {
+      return res.status(400).json({
+        error: 'type, event_name, options, opens_burner, opens_common, and closes_at required'
+      });
+    }
+
+    const { rows: [prediction] } = await pool.query(`
+      INSERT INTO gazette_predictions (
+        type, event_name, description, options, hint_burner,
+        opens_burner, opens_common, closes_at, oracle_source, oracle_data,
+        is_featured, tags, status
+      ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, 'upcoming')
+      RETURNING *
+    `, [
+      type, event_name, description, JSON.stringify(options), hint_burner,
+      opens_burner, opens_common, closes_at, oracle_source, JSON.stringify(oracle_data || {}),
+      is_featured || false, JSON.stringify(tags || [])
+    ]);
+
+    res.json({ success: true, prediction });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// GET /api/gazette/prediction-stats - Overall prediction statistics
+router.get('/prediction-stats', async (req, res) => {
+  try {
+    const { rows: [stats] } = await pool.query(`
+      SELECT
+        (SELECT COUNT(*) FROM gazette_predictions) as total_predictions,
+        (SELECT COUNT(*) FROM gazette_predictions WHERE status = 'open') as active_predictions,
+        (SELECT COUNT(*) FROM gazette_predictions WHERE status = 'resolved') as resolved_predictions,
+        (SELECT COALESCE(SUM(total_pool), 0) FROM gazette_predictions) as total_volume,
+        (SELECT COUNT(DISTINCT user_id) FROM gazette_user_predictions) as unique_bettors,
+        (SELECT COUNT(*) FROM gazette_user_predictions) as total_bets
+    `);
+
+    // Get phone type stats
+    const { rows: [phoneStats] } = await pool.query(`
+      SELECT
+        COUNT(*) FILTER (WHERE phone_type_at_time = 'burner') as burner_bets,
+        COUNT(*) FILTER (WHERE phone_type_at_time = 'common') as common_bets,
+        ROUND(AVG(CASE WHEN phone_type_at_time = 'burner' AND won = true THEN 100
+                       WHEN phone_type_at_time = 'burner' AND won = false THEN 0 END), 2) as burner_win_rate,
+        ROUND(AVG(CASE WHEN phone_type_at_time = 'common' AND won = true THEN 100
+                       WHEN phone_type_at_time = 'common' AND won = false THEN 0 END), 2) as common_win_rate
+      FROM gazette_user_predictions WHERE won IS NOT NULL
+    `);
+
+    res.json({
+      ...stats,
+      phone_advantage: phoneStats
+    });
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
