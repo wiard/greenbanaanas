@@ -1,0 +1,13 @@
+{
+  "name": "BANANA-0001",
+  "archetype": "The Wanderer",
+  "publicKey": "Ukj8aCC+g1EGCReu+NRSz3ETABWxwuqNi5Dz9oIxHro=",
+  "status": {
+    "location": "greenbanaanas.com",
+    "activity": "Wacht op de eerste meting",
+    "lastObservation": ""
+  },
+  "count": 0,
+  "head": "0000000000000000000000000000000000000000000000000000000000000000",
+  "signature": "Vdl0MzHGSFZH5e1FaOlqmdZkAAB5iCJiDkAHIZgI+l3l8Ob2tv4Ct/pZ+6Wfq/1man2Xh9DVl8MqGfkIuU/DDA=="
+}
