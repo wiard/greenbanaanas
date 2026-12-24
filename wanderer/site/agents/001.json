@@ -3,11 +3,11 @@
   "archetype": "The Wanderer",
   "publicKey": "Ukj8aCC+g1EGCReu+NRSz3ETABWxwuqNi5Dz9oIxHro=",
   "status": {
-    "location": "https://wiard.github.io/greenbanaanas/wanderer/",
+    "location": "https://wanderer.greenbanaanas.com/",
     "activity": "Wacht op de eerste meting",
     "lastObservation": ""
   },
   "count": 0,
   "head": "0000000000000000000000000000000000000000000000000000000000000000",
-  "signature": "A21QJBpiCpX3fV4BLMv9oK09n9w+ktCVNLVU1S/6dovomwYJEy45FbfHpOy2A1va2KQpzDBMYaetXvGAgIzaAQ=="
+  "signature": "wJFDCEbhSZtIs2xPLC96nlWhP6azCxnHMng1onumyNnA9QpuzCZpoy+bUFdRzcZoGpzVhEs6+OdZIBzopZNeBA=="
 }
