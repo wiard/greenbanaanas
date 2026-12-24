@@ -1,0 +1,87 @@
+name: The Wanderer
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 6 * * *'
+  push:
+    branches: [main]
+    paths:
+      - 'wanderer/**'
+      - '.github/workflows/wanderer.yml'
+
+permissions: {}
+concurrency:
+  group: wanderer-main
+  cancel-in-progress: false
+
+jobs:
+  journal:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    permissions:
+      contents: write
+    outputs:
+      publish: ${{ steps.gate.outputs.publish }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: main
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - name: Test and verify history
+        run: |
+          node --test wanderer/observe.test.mjs
+          node wanderer/observe.mjs verify
+      - name: Wait for first manual observation
+        id: gate
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = schedule ] && node -e "process.exit(require('./wanderer/site/wanderer/log.json').length ? 1 : 0)"; then
+            echo "Waiting for workflow_dispatch" >> "$GITHUB_STEP_SUMMARY"
+            echo "publish=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "publish=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Observe and sign once per UTC day
+        if: github.event_name != 'push' && steps.gate.outputs.publish == 'true'
+        env:
+          WANDERER_PRIVATE_KEY: ${{ secrets.WANDERER_PRIVATE_KEY }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          WANDERER_MODEL: ${{ vars.WANDERER_MODEL }}
+        run: node wanderer/observe.mjs run
+      - name: Commit all three files together
+        if: github.event_name != 'push' && steps.gate.outputs.publish == 'true'
+        run: |
+          node wanderer/observe.mjs verify
+          git add -- wanderer/site/agents/001.json wanderer/site/wanderer/log.json wanderer/memory.json
+          if ! git diff --cached --quiet; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit -m "The Wanderer · $(date -u +%F)"
+            git push origin HEAD:main
+          fi
+      - name: Stage only public files
+        if: steps.gate.outputs.publish == 'true'
+        run: |
+          mkdir -p public/agents public/wanderer
+          cp wanderer/site/agents/001.json public/agents/
+          cp wanderer/site/wanderer/{index.html,style.css,journal.mjs,chain.mjs,log.json} public/wanderer/
+      - uses: actions/upload-pages-artifact@v4
+        if: steps.gate.outputs.publish == 'true'
+        with:
+          path: public
+  deploy:
+    needs: journal
+    if: needs.journal.outputs.publish == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}wanderer/
+    steps:
+      - uses: actions/deploy-pages@v4
+        id: pages
