@@ -76,6 +76,8 @@ jobs:
           mkdir -p public/agents public/wanderer
           cp wanderer/site/agents/001.json public/agents/
           cp wanderer/site/wanderer/{index.html,style.css,journal.mjs,chain.mjs,log.json} public/wanderer/
+          # Keep the existing /wanderer/ links when serving the journal at the site root.
+          sed 's|<head>|<head><base href="./wanderer/">|' public/wanderer/index.html > public/index.html
       - uses: actions/upload-pages-artifact@v5
         if: steps.gate.outputs.publish == 'true'
         with:
@@ -90,7 +92,7 @@ jobs:
       id-token: write
     environment:
       name: github-pages
-      url: ${{ steps.pages.outputs.page_url }}wanderer/
+      url: ${{ steps.pages.outputs.page_url }}
     steps:
       - uses: actions/deploy-pages@v5
         id: pages

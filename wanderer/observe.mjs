@@ -8,7 +8,7 @@ const files = ['site/agents/001.json', 'site/wanderer/log.json', 'memory.json']
 const btc = 'https://mempool.space/api/blocks/tip/height'
 const eth = 'https://ethereum-rpc.publicnode.com'
 const sol = 'https://api.mainnet-beta.solana.com'
-const location = 'https://wiard.github.io/greenbanaanas/wanderer/'
+const location = 'https://wanderer.greenbanaanas.com/'
 const fields = ['observation', 'question', 'revisit']
 
 async function request(url, body, token) {

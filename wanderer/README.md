@@ -1,6 +1,6 @@
 # Genesis Agent #001 · The Wanderer
 
-[Dagboek](https://wiard.github.io/greenbanaanas/wanderer/) · [Paspoort](https://wiard.github.io/greenbanaanas/agents/001.json) · [Stempels](https://wiard.github.io/greenbanaanas/wanderer/log.json)
+[Dagboek](https://wanderer.greenbanaanas.com/) · [Paspoort](https://wanderer.greenbanaanas.com/agents/001.json) · [Stempels](https://wanderer.greenbanaanas.com/wanderer/log.json)
 
 ## Eerste meting
 
