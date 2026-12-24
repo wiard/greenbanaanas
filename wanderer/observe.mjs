@@ -8,6 +8,7 @@ const files = ['site/agents/001.json', 'site/wanderer/log.json', 'memory.json']
 const btc = 'https://mempool.space/api/blocks/tip/height'
 const eth = 'https://ethereum-rpc.publicnode.com'
 const sol = 'https://api.mainnet-beta.solana.com'
+const location = 'https://wiard.github.io/greenbanaanas/wanderer/'
 const fields = ['observation', 'question', 'revisit']
 
 async function request(url, body, token) {
@@ -87,7 +88,7 @@ async function seal(key, log) {
   const data = {
     name: 'BANANA-0001', archetype: 'The Wanderer',
     publicKey: createPublicKey(key).export({ format: 'jwk' }).x,
-    status: { location: 'greenbanaanas.com', activity: log.length ? 'Laatste meting afgerond' : 'Wacht op de eerste meting',
+    status: { location, activity: log.length ? 'Laatste meting afgerond' : 'Wacht op de eerste meting',
       lastObservation: log.at(-1)?.time ?? '' },
     count: log.length, head: memory.head
   }
@@ -146,7 +147,15 @@ async function main(command) {
     console.log(passport.count, 'stempels gecontroleerd.', passport.head)
     return
   }
-  if (command !== 'run') throw Error('Kies verify, sources of run')
+  if (command === 'passport') {
+    await check(state)
+    if (passport.status.location === location) return
+    const next = await seal(createPrivateKey(process.env.WANDERER_PRIVATE_KEY || ''), log)
+    if (next.passport.publicKey !== passport.publicKey) throw Error('Verkeerde agentsleutel')
+    save(next)
+    return
+  }
+  if (command !== 'run') throw Error('Kies verify, passport, sources of run')
   const next = await observe(state, () => createPrivateKey(process.env.WANDERER_PRIVATE_KEY || ''))
   if (next !== state) save(next)
   console.log(next === state ? 'Vandaag al gemeten (UTC).' : 'Drie observaties ondertekend.')

@@ -43,6 +43,11 @@ jobs:
           else
             echo "publish=true" >> "$GITHUB_OUTPUT"
           fi
+      - name: Sign a changed publication address without making observations
+        if: github.event_name == 'push'
+        env:
+          WANDERER_PRIVATE_KEY: ${{ secrets.WANDERER_PRIVATE_KEY }}
+        run: node wanderer/observe.mjs passport
       - name: Observe and sign once per UTC day
         if: github.event_name != 'push' && steps.gate.outputs.publish == 'true'
         env:
@@ -51,14 +56,18 @@ jobs:
           WANDERER_MODEL: ${{ vars.WANDERER_MODEL }}
         run: node wanderer/observe.mjs run
       - name: Commit all three files together
-        if: github.event_name != 'push' && steps.gate.outputs.publish == 'true'
+        if: steps.gate.outputs.publish == 'true'
         run: |
           node wanderer/observe.mjs verify
           git add -- wanderer/site/agents/001.json wanderer/site/wanderer/log.json wanderer/memory.json
           if ! git diff --cached --quiet; then
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git commit -m "The Wanderer · $(date -u +%F)"
+            if [ "$GITHUB_EVENT_NAME" = push ]; then
+              git commit -m "Update signed publication address for BANANA-0001"
+            else
+              git commit -m "The Wanderer · $(date -u +%F)"
+            fi
             git push origin HEAD:main
           fi
       - name: Stage only public files
@@ -67,7 +76,7 @@ jobs:
           mkdir -p public/agents public/wanderer
           cp wanderer/site/agents/001.json public/agents/
           cp wanderer/site/wanderer/{index.html,style.css,journal.mjs,chain.mjs,log.json} public/wanderer/
-      - uses: actions/upload-pages-artifact@v4
+      - uses: actions/upload-pages-artifact@v5
         if: steps.gate.outputs.publish == 'true'
         with:
           path: public
@@ -83,5 +92,5 @@ jobs:
       name: github-pages
       url: ${{ steps.pages.outputs.page_url }}wanderer/
     steps:
-      - uses: actions/deploy-pages@v4
+      - uses: actions/deploy-pages@v5
         id: pages
